@@ -5,8 +5,9 @@ const PT=[];let ptLast=performance.now();function pT(f,ms){PT.push({f,t:+ms||0})
 setInterval(()=>{const now=performance.now(),dt=now-ptLast;ptLast=now;if(typeof away==='function'&&away())return;if(typeof manualPaused!=='undefined'&&manualPaused)return;for(const x of PT.slice()){x.t-=dt;if(x.t<=0){PT.splice(PT.indexOf(x),1);try{x.f()}catch(e){console.error(e)}}}},16);
 const cv=document.getElementById('c'),ctx=cv.getContext('2d'),$=id=>document.getElementById(id);
 const secLen=n=>SEC_L; // section length unchanged (3000)
-const T=30,GY=360,GRAV=.5,JV=-12.5,SPD=3.5,SEC_L=3000,CROWD=30,MAXB=30;
+const JHOLD_MAX=14,JHOLD_LIFT=.0145;const T=30,GY=360,GRAV=.5,JV=-12.5,SPD=3.5,SEC_L=3000,CROWD=30,MAXB=30,CROWD_ADD=20; // t2983u: 30 + 20 = 50 humans per normal section (+66.7%)
 // belly stages: 0 normal, 1 fat waddle (FAT_AT+ eaten), 2 rolling ball (ROLL_AT+ eaten)
+const SPIT_NOEAT=60; // t2983u: frames a spat human cannot be re-eaten (~1 s, covers the whole air arc)
 const FAT_AT=12,ROLL_AT=22,FAT_SPD=.72,FAT_JMP=.83,ROLL_JMP=.83,ROLL_MAX=2.3,ROLL_ACC=.09,ROLL_FRIC=.988,ROLL_CAP=11;
 const R=(a,b)=>a+Math.random()*(b-a),RI=(a,b)=>Math.floor(R(a,b+1)),pickA=a=>a[Math.random()*a.length|0];
 const PEOPLE=['🧍','🧍‍♀️','🧑','👧','👦','👩','👨','🧓'];
@@ -86,7 +87,35 @@ function boomSnd(n){if(!snd)return;try{const a=ac(),t=a.currentTime,o=a.createOs
 function barfSnd(){beep(220,.5,'sawtooth',70);pT(()=>beep(160,.25,'square',300),250)}
 // ---- input ----
 const keys={},btn={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if([' ','arrowup','arrowdown'].includes(e.key.toLowerCase()))e.preventDefault()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
-[['bl','l'],['br','r'],['bj','j']].forEach(([id,k])=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();if(e.pointerType!=='mouse'&&e.width>90&&e.height>90)return;btn[k]=1});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>btn[k]=0))});
+// WO-DC-V31-1-CONTROLS: hold buttons track each pointer/touch/mouse press by id, so multi-touch keeps a hold until its own finger lifts,
+// and every release path (up, cancel, lost capture, leaving the button, window-level up/cancel, blur, hidden tab) clears it: no sticky keys.
+const btnPtrs={l:new Set(),r:new Set(),j:new Set()};
+function syncBtnW2(){for(const k in btnPtrs)btn[k]=btnPtrs[k].size?1:0}
+function clearBtnW2(){for(const k in btnPtrs)btnPtrs[k].clear();syncBtnW2()}
+function releasePtrW2(id){let hit=false;for(const k in btnPtrs)if(btnPtrs[k].delete(id))hit=true;if(hit)syncBtnW2()}
+[['bl','l'],['br','r'],['bj','j']].forEach(([id,k])=>{const b=$(id),hold=btnPtrs[k];
+ const down=id=>hold.add(id),up=id=>releasePtrW2(id);
+ // Pointer Events (touch, pen and mouse all arrive here in modern browsers). Capture keeps the release coming back to this button.
+ b.addEventListener('pointerdown',e=>{e.preventDefault();if(e.pointerType!=='mouse'&&e.width>90&&e.height>90)return;if(e.pointerType==='mouse'&&e.button!==0)return;try{b.setPointerCapture(e.pointerId)}catch(_){}down('p'+e.pointerId);syncBtnW2()});
+ // A touch pointer ending also drops this button's touch ids (the same finger is tracked as both 'p' and 't'),
+ // so a pointercancel without a matching touchcancel cannot leave the hold stuck; another finger still down keeps its own 'p' id.
+ const dropTouchIds=()=>{for(const id of [...hold])if(id[0]==='t')hold.delete(id)};
+ ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,e=>{up('p'+e.pointerId);if(e.pointerType!=='mouse')dropTouchIds();syncBtnW2()}));
+ addEventListener('pointercancel',e=>{if(e.pointerType!=='mouse'){dropTouchIds();syncBtnW2()}});
+ // Sliding off the button releases that pointer's hold (same as before).
+ b.addEventListener('pointerleave',e=>up('p'+e.pointerId));
+ // Touch Events too: ids are kept apart ('t'), and released by touchend/touchcancel on the button or anywhere on the window.
+ b.addEventListener('touchstart',e=>{for(const t of e.changedTouches)down('t'+t.identifier);syncBtnW2()},{passive:true});
+ ['touchend','touchcancel'].forEach(ev=>b.addEventListener(ev,e=>{for(const t of e.changedTouches)up('t'+t.identifier)}));
+ // Mouse Events too (for engines without Pointer Events); a right/middle click never starts a hold.
+ b.addEventListener('mousedown',e=>{if(e.button===0){down('m');syncBtnW2()}});
+ ['mouseup','mouseleave'].forEach(ev=>b.addEventListener(ev,()=>up('m')));
+});
+// Window-level fallbacks: a finger/cursor lifted or canceled anywhere releases its hold, so nothing sticks.
+addEventListener('pointerup',e=>releasePtrW2('p'+e.pointerId));addEventListener('pointercancel',e=>releasePtrW2('p'+e.pointerId));
+addEventListener('mouseup',()=>releasePtrW2('m'));
+addEventListener('touchend',e=>{for(const t of e.changedTouches)releasePtrW2('t'+t.identifier)},{passive:true});addEventListener('touchcancel',e=>{for(const t of e.changedTouches)releasePtrW2('t'+t.identifier)},{passive:true});
+addEventListener('blur',clearBtnW2);document.addEventListener('visibilitychange',()=>{if(document.hidden)clearBtnW2()});
 $('ba').addEventListener('pointerdown',e=>{e.preventDefault();useAtk()});
 $('bp').addEventListener('pointerdown',e=>{e.preventDefault();usePower()});
 $('bs').onclick=()=>{const ks=Object.keys(POWERS).filter(k=>unl[k]);if(ks.length){G.pwSel=ks[(ks.indexOf(G.pwSel)+1)%ks.length];updPw()}};
@@ -144,6 +173,10 @@ function genSection(n,x0){let b;do{b=pickA(BIOMES)}while(G.lastBiome&&b.n==G.las
  const gs=grounds.filter(g=>g.w>=T*2&&g.x>x0+(n==1?T*6:0));
  const onG=(w,h)=>{const g=pickA(gs);return {x:R(g.x+4,g.x+g.w-w-4),y:g.top-h}};
  for(let i=0;i<CROWD;i++){const p=onG(18,26);G.people.push({...p,w:18,h:26,vx:0,vy:0,e:pickA(PEOPLE),v:RI(0,5)})}
+ // WO-DC-V32-HUMANS-SPIT-DANGER (Jeremy t2983u): +50-75% more humans, in loose clusters of 2-4 on the ground and on platforms/steps
+ {let left=CROWD_ADD;const gp=gs.filter(g=>g.w>=T*2);while(left>0&&gp.length){const g=pickA(gp),k=Math.min(left,RI(2,4)),cx=R(g.x+6,Math.max(g.x+6,g.x+g.w-24));
+   for(let j=0;j<k;j++){const x=Math.max(g.x+3,Math.min(g.x+g.w-21,cx+(j-(k-1)/2)*24+R(-3,3)));G.people.push({x,y:g.top-26,w:18,h:26,vx:0,vy:0,e:pickA(PEOPLE),v:RI(0,5)})}left-=k}}
+ spawnHaz32(sec,grounds);
  for(let i=0;i<RI(4,6);i++){const c=pickA(CRIT),p=onG(c.w,c.h);G.critters.push({...p,w:c.w,h:c.h,k:c.k,sc:c.s,vx:pickA([-.5,.5]),vy:0})}
  for(let i=0;i<Math.min(24,Math.round((5+Math.min(6,n))*RT));i++){const p=onG(26,22);G.littles.push({...p,w:26,h:22,vx:-.8*SP,vy:0,c:RI(0,3)})}
  for(let i=0;i<rangerN(n,RT);i++){const p=onG(24,34);if(p.x>x0+T*12)G.rangers.push({...p,w:24,h:34,vx:.8*SP,vy:0,stun:0,sp:SP})}
@@ -172,7 +205,7 @@ function usePower(){const k=G.pwSel;if(!G.running||!k||!unl[k]||G.charge<100||G.
 function confetti(x,y,n){for(let i=0;i<n;i++)G.parts.push({x,y,vx:R(-6,6),vy:R(-9,-2),l:1.3,r:R(3,6),c:pickA(['#f44336','#ffeb3b','#4caf50','#2196f3','#e91e63'])})}
 // ---- damage ----
 function hurt(why,o){o=o||{};if(G.finale&&G.finale.active)return;if(typeof bvHurtBlocked==='function'&&bvHurtBlocked())return;if(G.hit||G.safeT>0||!G.running||G.inv)return;VIS.buzz(40);G.hit=70;
- if(G.belly&&!o.keep){dropLoad(true);G.hit=70;msg('BLEH! You lost your snack!',G.d.x+G.d.w/2,G.d.y-40,'#b2ff59');for(let i=0;i<14;i++)G.goo.push({x:G.d.x+G.d.w/2+G.d.f*12,y:G.d.y+10,vx:G.d.f*R(1,4),vy:R(-6,-2),l:.8,r:R(3,6)});barfSnd();G.d.vy=-6;hud();return}
+ if(G.belly&&!o.keep){dropLoad(true);G.hit=70;msg("BLEH! Spat 'em out!",G.d.x+G.d.w/2+G.d.f*20,G.d.y-40,'#b2ff59');for(let i=0;i<14;i++)G.goo.push({x:G.d.x+G.d.w/2+G.d.f*12,y:G.d.y+10,vx:G.d.f*R(1,4),vy:R(-6,-2),l:.8,r:R(3,6)});barfSnd();G.d.vy=-6;hud();return}
  G.hearts--;msg(why,G.d.x,G.d.y-40);for(let i=0;i<8;i++)G.smoke.push({x:G.d.x+17,y:G.d.y+10,vx:R(-1.5,1.5),vy:R(-2,-.5),r:8,l:.8});G.d.vy=-6;beep(200,.3,'triangle',80);hud();if(G.hearts<=0&&!G.dying)loseLife()}
 // ---- v17 respawn: safe spot back from pit edges, 0.5 s blink pause, 1.5 s safe moment, held left/right ignored until released
 function safeSpot(){const d=G.d,ok=x=>[-24,0,d.w/2,d.w,d.w+40].every(o=>groundTop(x+o)!=null);let x=Math.max(G.camX+10,G.lastSafe.x-10);
@@ -187,7 +220,7 @@ function holePuff(x,y){for(let i=0;i<6;i++)G.parts.push({x,y:y+10,vx:R(-2,2),vy:
 function holeGone(b){if(G.inBonus||G.arena)return false;if(groundTop(b.x+b.w/2)==null&&b.y>GY-b.h+8){holePuff(b.x+b.w/2,GY);return true}return false}
 function respawn(how){const d=G.d;if(G.inBonus){d.x=Math.min(Math.max(d.x,G.bonusX+2),G.bonusX+G.bonusW-d.w-2);d.y=GY-d.h-2}else if(how!=='stay'){const p=safeSpot();d.x=p.x;d.y=p.y}
  if(!G.inBonus&&!G.arena&&groundTop(d.x+d.w/2)==null){d.x=safeNear(d.x);const gt=groundTop(d.x+d.w/2);if(gt!=null)d.y=gt-d.h-2} // v28: never left over a hole (also boss "stay" and Continue)
- d.vx=0;d.vy=0;G.spawnT=30;G.safeT=90;G.needRel=1;G.hit=Math.max(G.hit,90)}
+ d.vx=0;d.vy=0;d.jOn=0;d.jN=0;G.spawnT=30;G.safeT=90;G.needRel=1;G.hit=Math.max(G.hit,90)}
 function loseLife(){G.lives--;if(G.lives<=0){G.dying=1;G.hearts=0;G.banner={t:'OUT OF LIVES!',l:2};const tok=G;pT(()=>{if(G===tok)askCont()},900);hud();return}
  G.hearts=5;G.hit=150;G.belly=0;G.banner={t:'LIFE LOST! '+G.lives+' LEFT',l:2};beep(330,.25,'triangle',165);pT(()=>beep(220,.35,'triangle',110),250);
  respawn(G.boss?'stay':'');hud()}
@@ -207,7 +240,13 @@ function contYes(){if(!G.cont)return;contClose();G.continues=(G.continues|0)+1;G
  G.running=true;hud();beep(523,.12);pT(()=>beep(784,.2),120)}
 function contNo(){if(!G.cont)return;contClose();G.contDone=1;G.running=true;end()}
 $('contYes').onclick=contYes;$('contNo').onclick=contNo;
-function dropLoad(silent){if(!G.belly||G.inv)return;const d=G.d;if(G.boss){G.belly=0;msg('They ran home!',d.x,d.y-60,'#fff');hud();return}for(let i=0;i<G.belly;i++)G.people.push({x:d.x+R(-30,50),y:d.y-10,w:18,h:26,vx:R(-3,3),vy:R(-6,-3),e:pickA(PEOPLE)});G.belly=0;if(!silent){G.hit=50;msg('Oops! Dropped them!',d.x,d.y-40);beep(200,.3,'triangle',80)}hud()}
+function dropLoad(silent){if(!G.belly||G.inv)return;const d=G.d;if(G.boss){G.belly=0;msg('They ran home!',d.x,d.y-60,'#fff');hud();return}
+ // t2983u: spit the swallowed humans FORWARD out of the mouth in a comical fanned arc; noEat = re-eat cooldown, scram = scramble away on landing
+ const f=d.f<0?-1:1,mx=f>0?d.x+d.w:d.x,my=d.y+d.h*.34,n=G.belly;
+ for(let i=0;i<n;i++){const k=n>1?i/(n-1)-.5:0;G.people.push({x:mx-9+f*4,y:my-13,w:18,h:26,vx:f*(3.4+R(0,1.6)+Math.abs(k)*1.6),vy:-8.6+Math.abs(k)*1.2+R(-.6,.6)+k*1.4,e:pickA(PEOPLE),v:RI(0,5),noEat:SPIT_NOEAT,scram:150,sf:f})}
+ for(let i=0;i<16;i++)G.goo.push({x:mx+f*R(0,10),y:my+R(-4,4),vx:f*R(1.5,5),vy:R(-5,-1),l:.8,r:R(3,6)}); // green mouth puff
+ for(let i=0;i<8;i++)G.parts.push({x:mx+f*R(0,8),y:my+R(-4,4),vx:f*R(1,4.5),vy:R(-4,-.5),l:.6,r:R(2,5),c:pickA(['#ff6d00','#ffab40','#ffd180'])}); // ember flecks
+ G.belly=0;if(!silent){G.hit=50;msg("BLEH! Spat 'em out!",mx+f*20,d.y-40,'#b2ff59');barfSnd()}hud()}
 function knock(from){G.d.vx=(G.d.x<from.x?-1:1)*7;G.d.vy=-5;G.push=14}
 // ---- volcano ----
 function erupt(v){const n=G.belly;G.belly=0;G.thrown=(G.thrown||0)+n;hud();const d=G.d,cx=v.x+v.w/2,cy=v.y-95;
@@ -454,9 +493,9 @@ function enterBonus(){if(G.inBonus||G.boss)return;const keep=['solids','people',
  G.inBonus=1;G.bonusT=12;G.ch=null;G.rival=null;G.lava=[];G.meteors=[];const e=edgeIn(),X=-5000,w=Math.max(VW-e.l-e.r,360);G.camX=X-e.l;G.bonusX=X;G.bonusW=w;
  G.solids=[{x:X-30-e.l,y:GY,w:w+60+e.l+e.r,h:800,k:'g'},{x:X-30-e.l,y:GY-900,w:30+e.l,h:900,k:'wall'},{x:X+w,y:GY-900,w:30+e.r,h:900,k:'wall'},{x:X+60,y:GY-110,w:T*3,h:18,k:'p'},{x:X+w-150,y:GY-110,w:T*3,h:18,k:'p'}];
  G.people=Array.from({length:40},()=>({x:R(X+6,X+w-24),y:GY-26,w:18,h:26,vx:0,vy:0,e:pickA(PEOPLE)}));G.littles=[];G.critters=[];G.rangers=[];G.bigs=[];G.boulders=[];G.vols=[];G.portals=[];G.deco=[];
- G.pel=Array.from({length:6},()=>({x:R(X+30,X+w-30),y:GY-R(60,170)}));G.gemsW=[{x:X+w/2,y:GY-150}];G.d.x=X+30;G.d.y=GY-60;G.d.vx=G.d.vy=0;
+ G.pel=Array.from({length:6},()=>({x:R(X+30,X+w-30),y:GY-R(60,170)}));G.gemsW=[{x:X+w/2,y:GY-150}];G.d.x=X+30;G.d.y=GY-60;G.d.vx=G.d.vy=0;G.d.jOn=0;G.d.jN=0;
  G.banner={t:'🤫 SECRET BONUS ROOM!',l:2};beep(880,.1);pT(()=>beep(1175,.2),120);hud()}
-function exitBonus(){const s=G.saved;Object.assign(G,{solids:s.solids,people:s.people,littles:s.littles,critters:s.critters,rangers:s.rangers,bigs:s.bigs,boulders:s.boulders,vols:s.vols,pel:s.pel,gemsW:s.gemsW,deco:s.deco,portals:s.portals,camX:s.camX});G.d.x=s.dx;G.d.y=s.dy-40;G.d.vy=0;G.inBonus=0;G.chT=8;msg('Back to the run!',G.d.x,G.d.y-40,'#ffea00');hud()}
+function exitBonus(){const s=G.saved;Object.assign(G,{solids:s.solids,people:s.people,littles:s.littles,critters:s.critters,rangers:s.rangers,bigs:s.bigs,boulders:s.boulders,vols:s.vols,pel:s.pel,gemsW:s.gemsW,deco:s.deco,portals:s.portals,camX:s.camX});G.d.x=s.dx;G.d.y=s.dy-40;G.d.vy=0;G.d.jOn=0;G.d.jN=0;G.inBonus=0;G.chT=8;msg('Back to the run!',G.d.x,G.d.y-40,'#ffea00');hud()}
 // ---- update ----
 function update(){const d=G.d;{const zt=G.boss&&!G.boss.gone?1:0;if(Math.abs(zt-ZK)>.001){ZK+=(zt-ZK)*.035;if(Math.abs(zt-ZK)<.002)ZK=zt;view()}}G.el+=1/60;G.dayT+=1/60;
  let L=keys.arrowleft||keys.a||btn.l,Rt=keys.arrowright||keys.d||btn.r;if(G.safeT>0)G.safeT--;if(G.needRel){if(L||Rt){L=Rt=false}else G.needRel=0}if(G.spawnT>0){G.spawnT--;L=Rt=false;d.vx=0}if(G.rev){G.rev--;[L,Rt]=[Rt,L]}if(G.inv)G.inv--;if(G.shrink)G.shrink--;const J=keys[' ']||keys.arrowup||keys.w||btn.j||gp.j;
@@ -466,8 +505,11 @@ function update(){const d=G.d;{const zt=G.boss&&!G.boss.gone?1:0;if(Math.abs(zt-
  if(G.roll&&!wasRoll){msg('ROLL! ZOOOM!',d.x+17,d.y-30,'#ffea00');beep(400,.12,'sine',900);pT(()=>beep(900,.25,'sine',1600),110)}else if(!G.roll&&wasRoll){d.y-=4}
  if(G.push){G.push--;d.vx*=.92}else if(G.roll){const dir=(Rt?1:0)-(L?1:0),mx=Math.min(ROLL_CAP,sp*ROLL_MAX);if(dir){if(dir*d.vx<0)d.vx+=dir*ROLL_ACC*2.5;else d.vx+=dir*ROLL_ACC*(Math.abs(d.vx)<3?2.2:1)}else d.vx*=ROLL_FRIC;d.vx=Math.max(-mx,Math.min(mx,d.vx));if(Math.abs(d.vx)<.05)d.vx=0}else d.vx=(Rt?sp:0)-(L?sp:0);if(d.vx)d.f=d.vx<0?-1:1;G.rollA=(G.rollA||0)+d.vx/(d.h/2);if(G.fat&&d.on&&d.vx)G.wad=(G.wad||0)+.16+Math.abs(d.vx)*.02;else if(G.fat)G.wad=(G.wad||0)*.9;
  if(G.sil&&G.sil.fx)sillyMove(d);
- if(J&&d.on&&!G.jumpHeld&&!(G.sil&&G.sil.fx&&G.sil.fx.k=='bubble')){d.vy=JV*(G.sjump?1.4:1)*(G.dash?1.08:1)*(G.shrink&&!G.fat&&!G.roll?.85:1)*(G.fat?FAT_JMP:G.roll?ROLL_JMP:1);beep(500,.1,'sine',900)}G.jumpHeld=J;if(!J&&d.vy<-4)d.vy=-4;
- {const gs=G.grow*(G.shrink?.65:1),nh=(G.roll?40:36)*gs;d.y+=d.h-nh;d.w=(G.roll?40:34*(1+.3*Math.min(1.3,G.bv)))*gs;d.h=nh}const pvy=d.vy,pvx=d.vx;moveBody(d);if(G.roll&&d.hitWall){d.vx=-pvx*.25;if(Math.abs(pvx)>5){G.shake=4;beep(160,.06,'square',90)}}if(G.roll&&d.on&&pvy>3.5){d.vy=-pvy*.38;G.squish=8;beep(250,.06,'sine',350)}if(G.squish)G.squish--;{const LL=G.camX+(G.inBonus?0:edgeIn().l-EDGE+12);if(d.x<LL)d.x=LL};
+ if(J&&d.on&&!G.jumpHeld&&!(G.sil&&G.sil.fx&&G.sil.fx.k=='bubble')){d.vy=JV*(G.sjump?1.4:1)*(G.dash?1.08:1)*(G.shrink&&!G.fat&&!G.roll?.85:1)*(G.fat?FAT_JMP:G.roll?ROLL_JMP:1);beep(500,.1,'sine',900);d.jOn=1;d.jN=0;d.jV0=-d.vy}G.jumpHeld=J;// WO-DC-V31-1-LONGJUMP (Jeremy t2940u): Mario-style variable-height jump. A quick tap keeps the classic full jump (no early-release cut);
+ // holding Jump through the rise adds a gentle lift (1.45% of launch speed per frame, launch frame excluded) for up to 14 ascent frames,
+ // so a full hold peaks ~24-27% higher than a 2-3 frame tap, with mid holds in between. Ends on release, apex, landing, head bonk or bubble.
+ if(d.jOn){if(J&&d.vy<0&&d.jN<JHOLD_MAX&&!(G.sil&&G.sil.fx&&G.sil.fx.k=='bubble')&&!(G.w2&&G.w2.ev&&G.w2.ev.k==='bubble')){if(d.jN>0)d.vy-=JHOLD_LIFT*d.jV0;d.jN++}else{d.jOn=0;d.jN=0}}
+ {const gs=G.grow*(G.shrink?.65:1),nh=(G.roll?40:36)*gs;d.y+=d.h-nh;d.w=(G.roll?40:34*(1+.3*Math.min(1.3,G.bv)))*gs;d.h=nh}const pvy=d.vy,pvx=d.vx;moveBody(d);if(G.roll&&d.hitWall){d.vx=-pvx*.25;if(Math.abs(pvx)>5){G.shake=4;beep(160,.06,'square',90)}}if(d.jOn&&(d.bonk||d.on||d.vy>=0)){d.jOn=0;d.jN=0}if(G.roll&&d.on&&pvy>3.5){d.vy=-pvy*.38;G.squish=8;beep(250,.06,'sine',350)}if(G.squish)G.squish--;{const LL=G.camX+(G.inBonus?0:edgeIn().l-EDGE+12);if(d.x<LL)d.x=LL};
  if(d.bonk){const b=d.bonk;if(b.k=='q'){b.k='used';mystery(b)}else if(b.k=='cr'){G.solids.splice(G.solids.indexOf(b),1);for(let i=0;i<10;i++)G.parts.push({x:b.x+15,y:b.y+15,vx:R(-3,3),vy:R(-6,-1),l:.9,r:5,c:'#a1887f'});G.portals.push({x:b.x,y:b.y-T,w:T,h:T});msg('A secret door!',b.x,b.y-40,'#e1bee7');beep(400,.3,'sine',1200)}else if(b.k=='brick')breakBrick(b)}
  if(d.on&&(d.on.k=='g')&&!G.inBonus)G.lastSafe={x:d.x,y:d.y};
  if(G.inBonus&&(d.y>GY-d.h+4||d.y<10)){if(d.y<10){d.y=10;if(d.vy<0)d.vy=0}else{d.y=GY-d.h;d.vy=0}}if(G.inBonus){d.x=Math.min(Math.max(d.x,G.bonusX),G.bonusX+G.bonusW-d.w)}if(G.inBonus)for(const q of G.people)q.x=Math.min(Math.max(q.x,G.bonusX+2),G.bonusX+G.bonusW-q.w-2)
@@ -478,17 +520,17 @@ function update(){const d=G.d;{const zt=G.boss&&!G.boss.gone?1:0;if(Math.abs(zt-
  if(!G.boss&&!G.inBonus)G.camX=Math.max(G.camX,d.x-VW*.4);
  // sections
  if(!G.inBonus){const s=curSec(d.x);if(s.n!=G.cur)enterSec(s);const last=G.secs[G.secs.length-1];if(d.x>last.x0-1500)genSection(last.n+1,last.x0+last.L);
-  if(G.secs.length>4){const old=G.secs.shift();const cut=old.x0+old.L;G.huts=(G.huts||[]).filter(o=>o.x>cut);G.solids=G.solids.filter(s=>s.x+s.w>cut-50||s.k=='arena'||s.k=='wall');['people','littles','critters','rangers','bigs','pel','gemsW','deco','vols'].forEach(k=>G[k]=G[k].filter(o=>o.x>cut-50))}}
+  if(G.secs.length>4){const old=G.secs.shift();const cut=old.x0+old.L;G.huts=(G.huts||[]).filter(o=>o.x>cut);G.solids=G.solids.filter(s=>s.x+s.w>cut-50||s.k=='arena'||s.k=='wall');['people','littles','critters','rangers','bigs','pel','gemsW','deco','vols','haz'].forEach(k=>{if(G[k])G[k]=G[k].filter(o=>o.x>cut-50)})}}
  // belly anim, timers
  {const tb=G.belly<FAT_AT?.5*G.belly/FAT_AT:1+.3*Math.min(1,(G.belly-FAT_AT)/(ROLL_AT-FAT_AT));G.bv+=(tb-G.bv)*.12}G.jig=Math.max(0,G.jig-.03);if(G.hit)G.hit--;if(G.dash)G.dash--;
  if(G.pwKind=='speed'||G.dash)G.trail.push({x:d.x,y:d.y,l:1});if(G.roll&&Math.abs(d.vx)>4.5&&(G.el*60|0)%2==0)G.lines.push({x:d.x+d.w/2-Math.sign(d.vx)*d.w*.6,y:d.y+R(4,d.h-4),vx:-d.vx*.25,len:R(14,30)*Math.min(1.6,Math.abs(d.vx)/6),l:1});G.lines=G.lines.filter(q=>{q.x+=q.vx;return (q.l-=.05)>0});G.trail=G.trail.filter(t=>(t.l-=.07)>0);
  if(G.pwOn>0){G.pwOn-=1/60;if(G.pwOn<=0){G.pwOn=0;G.pwKind=null;updPw()}}if(keys.e)usePower();if(keys.f)useAtk();
  // people
  const vis=o=>o.x>G.camX-200&&o.x<G.camX+VW+200;
- for(const p of G.people){if(!vis(p))continue;const dx=p.x-d.x;if(p.dance>0){p.dance--;p.vx=0;if(p.on&&Math.random()<.05)p.vy=-3.5}else if(G.magnet&&Math.abs(dx)<240&&Math.abs(p.y-d.y)<150){p.vx=-Math.sign(dx||1)*3.4;if(p.on&&Math.random()<.04)p.vy=-3}else if(Math.abs(dx)<150&&Math.abs(p.y-d.y)<120)p.vx=Math.sign(dx||1)*1.9;else if(Math.random()<.01)p.vx=pickA([-.6,0,.6]);
+ for(const p of G.people){if(p.noEat>0)p.noEat--;if(!vis(p))continue;const dx=p.x-d.x;if(p.scram>0){p.scram--;p.vx=(p.sf||Math.sign(dx||1))*2.3}else if(p.dance>0){p.dance--;p.vx=0;if(p.on&&Math.random()<.05)p.vy=-3.5}else if(G.magnet&&Math.abs(dx)<240&&Math.abs(p.y-d.y)<150){p.vx=-Math.sign(dx||1)*3.4;if(p.on&&Math.random()<.04)p.vy=-3}else if(Math.abs(dx)<150&&Math.abs(p.y-d.y)<120)p.vx=Math.sign(dx||1)*1.9;else if(Math.random()<.01)p.vx=pickA([-.6,0,.6]);
   if(p.on){const ax=p.x+(p.vx>0?p.w+2:-2);if(!solidBelow(ax,p.y+p.h+2)){p.vx=-p.vx*.5}}if(p.vy<0||!p.on||p.vx)moveBody(p);if(p.hitWall)p.vx=-p.vx;if(p.smoky)p.smoky--}
  G.people=G.people.filter(p=>p.y<GY+300);
- for(let i=G.people.length-1;i>=0;i--){const p=G.people[i];if(p.bowl){p.bowl--;continue}if(!(G.finale&&G.finale.active)&&!G.hit&&ov(d,p)){if(G.belly<cap()){G.people.splice(i,1);eat();peoplePoints(p,d.vy>0&&d.y+d.h-p.y<18?'stomp':'chomp');if(G.ch&&G.ch.k=='rival')G.ch.you++;msg(G.roll?'Spin-gulp!':'Gulp!',d.x+17,d.y-10)}else if(G.inBonus){G.people.splice(i,1);G.score+=50;peoplePoints(p,'chomp');G.jig=1;beep(520,.06);msg('Full! +50',d.x+17,d.y-10,'#ffea00');hud()}else if(G.roll&&Math.abs(d.vx)>2)bowl(p)}}
+ for(let i=G.people.length-1;i>=0;i--){const p=G.people[i];if(p.bowl){p.bowl--;continue}if(p.noEat>0)continue;if(!(G.finale&&G.finale.active)&&!G.hit&&ov(d,p)){if(G.belly<cap()){G.people.splice(i,1);eat();peoplePoints(p,d.vy>0&&d.y+d.h-p.y<18?'stomp':'chomp');if(G.ch&&G.ch.k=='rival')G.ch.you++;msg(G.roll?'Spin-gulp!':'Gulp!',d.x+17,d.y-10)}else if(G.inBonus){G.people.splice(i,1);G.score+=50;peoplePoints(p,'chomp');G.jig=1;beep(520,.06);msg('Full! +50',d.x+17,d.y-10,'#ffea00');hud()}else if(G.roll&&Math.abs(d.vx)>2)bowl(p)}}
  // little dinos (goombas)
  for(let i=G.littles.length-1;i>=0;i--){const l=G.littles[i];if(!vis(l))continue;if(l.on){const ax=l.x+(l.vx>0?l.w+2:-2);if(!solidBelow(ax,l.y+l.h+2))l.vx=-l.vx}moveBody(l);if(l.hitWall)l.vx=-l.vx;if(l.y>GY+300){G.littles.splice(i,1);continue}
     if(ov(d,l)&&!G.hit&&!(G.finale&&G.finale.active)){if(d.vy>0&&d.y+d.h-l.y<16){G.littles.splice(i,1);d.vy=-7;G.score+=20;msg('Stomp! +20',l.x,l.y-10,'#fff');squash(l);poof(l.x+13,l.y+11);beep(700,.08,'square',200);hud()}
@@ -716,6 +758,7 @@ function draw(){const dpr=Math.min(window.devicePixelRatio||1,2);ctx.setTransfor
  for(const f of G.fly){if(f.chute)spr(SPR.chute,f.x-13,f.y-32,3);spr(SPR.person[f.v==null?0:f.v][0],f.x-9,f.y-13,2.2);if(!f.chute)pxText('WHEEE!',f.x+12,f.y-18,11,'#fff')}
  sillyDraw();
  for(const m of G.msgs){ctx.globalAlpha=Math.max(0,m.l);const t=m.t.toUpperCase();ctx.font='bold 14px "Courier New",monospace';const hw=ctx.measureText(t).width/2+6,x=Math.max(G.camX+hw,Math.min(G.camX+VW-hw,m.x)),y=Math.max(WY+(OY>0?0:96/S)+4,G.silBot||0,m.y);pxText(t,x,y,14,m.c,'center')}ctx.globalAlpha=1;
+ drawHaz32(); // t2983u spit-out dangers (world space, under night tint)
  ctx.translate(Math.round(G.camX),WY);VIS.fgNear(B);VIS.leavesDraw(B);
  if(dk>0){ctx.fillStyle='rgba(10,10,60,'+dk*.6+')';ctx.fillRect(0,0,VW,VH)}
  if(G.flash){ctx.fillStyle='rgba(255,240,200,'+VIS.flashA(G.flash)+')';ctx.fillRect(0,0,VW,VH)}
@@ -1024,7 +1067,7 @@ function setPaused(on){const ov=ensurePauseDom();if(on){if(manualPaused||!G.runn
  else{if(!manualPaused)return;manualPaused=false;G.manualPause=0;if(!G.dying)G.running=true;clearKeysW2()}
  ov.classList.toggle('hide',!manualPaused);ov.style.display=manualPaused?'flex':'none'}
 function togglePause(){const DP=window.DC_PAUSE;if(DP&&typeof DP.pause==='function'){if(DP.open)DP.resume();else DP.pause();return}setPaused(!manualPaused)}
-function clearKeysW2(){for(const k in keys)keys[k]=0;for(const k in btn)btn[k]=0;gp.l=gp.r=gp.j=0}
+function clearKeysW2(){for(const k in keys)keys[k]=0;for(const k in btn)btn[k]=0;clearBtnW2();gp.l=gp.r=gp.j=0}
 addEventListener('keydown',e=>{const k=(e.key||'').toLowerCase();if((k==='escape'||k==='p')&&!e.repeat){if(manualPaused||G.running){e.preventDefault();togglePause()}}});
 addEventListener('blur',clearKeysW2);document.addEventListener('visibilitychange',()=>{if(document.hidden)clearKeysW2()});
 function pollGamepad(){let pads=null;try{pads=navigator.getGamepads?navigator.getGamepads():null}catch(e){pads=null}if(!pads){gp.l=gp.r=gp.j=0;return}
@@ -1039,7 +1082,7 @@ function pollGamepad(){let pads=null;try{pads=navigator.getGamepads?navigator.ge
 addEventListener('gamepaddisconnected',()=>{gp.l=gp.r=gp.j=0});
 function syncDesktopClass(){let fine=false;try{fine=matchMedia('(pointer: fine)').matches}catch(e){}const desktop=fine&&(navigator.maxTouchPoints||0)===0;
  for(const el of [document.documentElement,document.body])if(el&&el.classList){el.classList.toggle('dc-desktop',desktop);el.classList.toggle('dc-touch',!desktop)}
- if(!$('dcW2Style')){const st=document.createElement('style');st.id='dcW2Style';st.textContent='.dc-desktop #bl,.dc-desktop #br,.dc-desktop #bj,.dc-desktop #bp,.dc-desktop #ba,.dc-desktop #bs{display:none!important}';document.head.appendChild(st)}}
+ if(!$('dcW2Style')){const st=document.createElement('style');st.id='dcW2Style';st.textContent='/* WO-DC-V31-1-CONTROLS (Jeremy t2940u): on-screen controls stay visible during a run on every device, even with pointer:fine / .desktop-mode; .hide (locked #bp/#bs/#ba, overlays) still hides */html body #bl:not(.hide),html body #br:not(.hide),html body #bj:not(.hide),html body #bs:not(.hide){display:revert!important}html body #bp:not(.hide),html body #ba:not(.hide){display:flex!important}';document.head.appendChild(st)}}
 syncDesktopClass();try{matchMedia('(pointer: fine)').addEventListener('change',syncDesktopClass)}catch(e){}
 addEventListener('touchstart',()=>{for(const el of [document.documentElement,document.body]){el.classList.remove('dc-desktop');el.classList.add('dc-touch')}},{passive:true,capture:true});
 ensurePauseDom();
@@ -1312,3 +1355,69 @@ function wearSkin(id){const s=skinById(id);let next=null;
 function skinsList(){let own=[];try{own=skinCheck()}catch(e){own=SK.owned()}const worn=skinWorn();
  return SKINS.map(s=>({n:s.n,id:s.id,name:s.name,tier:s.tier,starter:s.tier==='Starter',owned:s.tier==='Starter'||own.includes(s.id)||skinUnlocked(s),worn:worn?worn.id===s.id:s.tier==='Starter'&&s.id===DINOS[clampPick(pick)].n.toLowerCase()}))}
 if(typeof window!=='undefined'){window.SKINS=SKINS;window.skinWorn=skinWorn;window.wearSkin=wearSkin;window.skinUnlocked=skinUnlocked;window.skinOwned=skinOwned;window.skinsList=skinsList}
+
+// ---- WO-DC-V32-HUMANS-SPIT-DANGER (Jeremy t2983u): clear spit-out dangers in every normal section ----
+// Spiky prehistoric thorn/cactus clusters (always sharp) + fiery geyser/ember vents (telegraphed: quiet -> rumble/smoke -> fire column).
+// Touching one while carrying humans makes the dino spit them forward out of its mouth (hurt -> dropLoad). Both are low and easy to jump, even with a quick tap.
+const HAZ_OFF=new Set(['bonus','boss','arena','finale','parachute']);
+function haz32Off(){return !!(G.inBonus||G.boss||G.arena||(G.finale&&G.finale.active)||(G.parachuteGame&&G.parachuteGame.active))}
+function spawnHaz32(sec,grounds){if(!sec||!grounds)return;if(!G.haz)G.haz=[];if(G.haz.some(h=>h.sec===sec.n))return;
+ const end=sec.x0+sec.L,vol=G.vols.find(v=>v.end&&v.sec===sec.n),vx=vol?vol.x:end-T*9;
+ const obs=G.solids.filter(s=>['log','stump','pillar','p','q','brick','cr'].includes(s.k));
+ const pits=sec.pits||[];
+ const cand=grounds.filter(g=>g.top>=GY-1&&g.w>=T*4&&g.x>=sec.x0+(sec.n===1?T*14:T*9)&&g.x+g.w<=vx-T*2
+   &&!obs.some(o=>o.x+o.w>g.x+T&&o.x<g.x+g.w-T)
+   &&!pits.some(q=>Math.abs(q.x+q.w/2-(g.x+g.w/2))<T*2+q.w/2+g.w/2)).sort((a,b)=>a.x-b.x);
+ const want=5,kinds=['thorn','geyser','thorn','geyser','thorn'],placed=[];
+ const put=(g,k)=>{const w=k==='thorn'?44:30;let x=g.x+g.w/2-w/2;
+  // keep clear of people-snack plants and star coins by nudging within the ground piece
+  for(const dx of [0,-T,-2*T,T,2*T]){const xx=g.x+g.w/2-w/2+dx;if(xx>=g.x+6&&xx+w<=g.x+g.w-6&&!(G.plants||[]).some(p=>Math.abs(p.x-xx-w/2)<26)&&!(G.starCoins||[]).some(c=>Math.abs(c.x-xx-w/2)<26)){x=xx;break}}
+  if(placed.some(q=>Math.abs(q.x+q.w/2-(x+w/2))<T*5))return false;
+  const h={k,x,w,sec:sec.n,top:GY,ph:RI(0,199),v:RI(0,2)};placed.push(h);G.haz.push(h);return true};
+ for(let i=0;i<want&&cand.length;i++){const a=Math.floor(i*cand.length/want),b=Math.max(a+1,Math.floor((i+1)*cand.length/want));
+  for(let j=a;j<b&&j<cand.length;j++){if(put(cand[j],kinds[i]))break}}
+ // guarantee both kinds and at least 3 dangers even in awkward layouts
+ const mine=()=>G.haz.filter(h=>h.sec===sec.n);
+ for(const k of ['thorn','geyser'])if(!mine().some(h=>h.k===k)){const alt=grounds.filter(g=>g.top>=GY-1&&g.w>=T*3&&g.x>=sec.x0+T*8&&g.x+g.w<=vx-T).sort((a,b)=>a.x-b.x);for(const g of alt){if(put(g,k))break}}
+ sec.haz=mine().length}
+// geyser cycle (frames): 0-109 quiet, 110-149 rumble warning (smoke + glow), 150-189 fire column, 190-199 settle
+function geyserPhase(h){const t=((G.el*60|0)+h.ph)%200;return t<110?0:t<150?1:t<190?2:3}
+function geyserWarnLeft(h){const t=((G.el*60|0)+h.ph)%200;return t<150?150-t:0}
+function updHaz32(d){if(!G.haz||!G.haz.length||haz32Off())return;
+ for(const h of G.haz){if(h.x>G.camX+VW+60||h.x+h.w<G.camX-60)continue;
+  let box=null;
+  if(h.k==='thorn')box={x:h.x+5,y:GY-21,w:h.w-10,h:21};
+  else{const ph=geyserPhase(h);if(ph===1&&(G.el*60|0)%6===0)G.smoke.push({x:h.x+h.w/2+R(-6,6),y:GY-10,vx:R(-.4,.4),vy:R(-1.4,-.7),r:R(5,8),l:.6});
+   if(ph===2){box={x:h.x+6,y:GY-50,w:h.w-12,h:50};if((G.el*60|0)%3===0)G.parts.push({x:h.x+h.w/2+R(-8,8),y:GY-R(10,46),vx:R(-.8,.8),vy:R(-2.5,-1),l:.5,r:R(2,4),c:pickA(['#ff6d00','#ffab40','#ffd54f'])})}}
+  if(box&&!G.hit&&!(G.safeT>0)&&ov(d,box)){const had=G.belly;hurt(h.k==='thorn'?'Ouch! Spiky thorns!':'Ouch! Hot geyser!');if(had&&!G.belly)G.d.vy=Math.min(G.d.vy,-6);break}}}
+function drawHaz32(){if(!G.haz||!G.haz.length||haz32Off())return;const ctx2=ctx;
+ for(const h of G.haz){if(h.x>G.camX+VW+40||h.x+h.w<G.camX-40)continue;const x=Math.round(h.x),w=h.w;
+  // ground shadow (depth)
+  ctx2.fillStyle='rgba(0,0,0,.22)';ctx2.beginPath();ctx2.ellipse(x+w/2+3,GY+1,w*.6,4,0,0,7);ctx2.fill();
+  if(h.k==='thorn'){
+   // dry earth mound
+   ctx2.fillStyle='#6d4c2f';ctx2.beginPath();ctx2.ellipse(x+w/2,GY,w*.52,6,0,Math.PI,0);ctx2.fill();
+   ctx2.fillStyle='#8a6440';ctx2.beginPath();ctx2.ellipse(x+w/2-2,GY-1,w*.42,4,0,Math.PI,0);ctx2.fill();
+   const n=4,cols=h.v===1?['#3f6b2a','#5d8a36','#86ad4e']:['#4a5a2a','#6b7d34','#93a34a'];
+   for(let i=0;i<n;i++){const cx=x+6+i*(w-12)/(n-1),hh=(i===1||i===2?26:20)+(h.v===2&&i===2?2:0),bw=i===1||i===2?6:5;
+    // tapered spiky stem: dark outline, mid body, lit left edge
+    ctx2.fillStyle='#24300f';ctx2.beginPath();ctx2.moveTo(cx-bw-1,GY);ctx2.lineTo(cx,GY-hh-2);ctx2.lineTo(cx+bw+1,GY);ctx2.closePath();ctx2.fill();
+    ctx2.fillStyle=cols[1];ctx2.beginPath();ctx2.moveTo(cx-bw,GY);ctx2.lineTo(cx,GY-hh);ctx2.lineTo(cx+bw,GY);ctx2.closePath();ctx2.fill();
+    ctx2.fillStyle=cols[2];ctx2.beginPath();ctx2.moveTo(cx-bw+1,GY-1);ctx2.lineTo(cx-.5,GY-hh+3);ctx2.lineTo(cx-.5,GY-1);ctx2.closePath();ctx2.fill();
+    ctx2.fillStyle=cols[0];ctx2.fillRect(Math.round(cx+.5),GY-hh+6,1.5,hh-7);
+    // side thorns
+    ctx2.fillStyle='#e8dcb0';for(const [ty,sd] of [[.35,-1],[.55,1],[.75,-1]]){const yy=GY-hh*ty,bx=cx+sd*bw*(1-ty);ctx2.beginPath();ctx2.moveTo(bx,yy-2);ctx2.lineTo(bx+sd*6,yy-5);ctx2.lineTo(bx+sd*1,yy+2);ctx2.closePath();ctx2.fill()}
+    ctx2.fillStyle='#f3ead0';ctx2.beginPath();ctx2.moveTo(cx-1.5,GY-hh+3);ctx2.lineTo(cx,GY-hh-3);ctx2.lineTo(cx+1.5,GY-hh+3);ctx2.closePath();ctx2.fill()}
+  }else{const ph=geyserPhase(h),cx=x+w/2;
+   // rocky vent mound
+   ctx2.fillStyle='#3e342c';ctx2.beginPath();ctx2.moveTo(x-2,GY);ctx2.quadraticCurveTo(x+2,GY-13,cx-6,GY-14);ctx2.lineTo(cx+6,GY-14);ctx2.quadraticCurveTo(x+w-2,GY-13,x+w+2,GY);ctx2.closePath();ctx2.fill();
+   ctx2.fillStyle='#5d5046';ctx2.beginPath();ctx2.moveTo(x+1,GY);ctx2.quadraticCurveTo(x+4,GY-11,cx-6,GY-12);ctx2.lineTo(cx,GY-12);ctx2.lineTo(cx,GY);ctx2.closePath();ctx2.fill();
+   ctx2.fillStyle='#1b1410';ctx2.beginPath();ctx2.ellipse(cx,GY-13,7,3,0,0,7);ctx2.fill();
+   const glow=ph===0?.35:ph===1?.55+.4*Math.abs(Math.sin(G.el*18)):ph===2?1:.5;
+   ctx2.fillStyle='rgba(255,109,0,'+glow*.8+')';ctx2.beginPath();ctx2.ellipse(cx,GY-13,5,2.2,0,0,7);ctx2.fill();
+   if(ph===1){ctx2.fillStyle='rgba(255,171,64,.85)';for(let i=0;i<3;i++){const a=G.el*9+i*2.1;ctx2.fillRect(Math.round(cx+Math.cos(a)*5)-1,Math.round(GY-17-((G.el*40+i*7)%10)),2,2)}}
+   if(ph===2){const t=((G.el*60|0)+h.ph)%200,k=Math.min(1,(t-150)/6,(190-t)/6+.2),H=54*k,fl=Math.sin(G.el*40)*2;
+    const flame=(wd,hh,col)=>{ctx2.fillStyle=col;ctx2.beginPath();ctx2.moveTo(cx-wd,GY-13);ctx2.quadraticCurveTo(cx-wd*.9,GY-13-hh*.6,cx+fl,GY-13-hh);ctx2.quadraticCurveTo(cx+wd*.9,GY-13-hh*.6,cx+wd,GY-13);ctx2.closePath();ctx2.fill()};
+    flame(12,H,'rgba(191,54,12,.85)');flame(8.5,H*.82,'#ff6d00');flame(5,H*.6,'#ffb300');flame(2.5,H*.38,'#fff59d')}
+  }}}
+{const _updH=update;update=function(){const r=_updH.apply(this,arguments);if(G.d)updHaz32(G.d);return r}}
