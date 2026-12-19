@@ -1,0 +1,60 @@
+{
+  "sheet": "dino_extra_props_sheet.png",
+  "width": 1544,
+  "height": 420,
+  "style_reference": [
+    "assets-v2/chars/dino_starters_and_props_sheet.png",
+    "assets-v2/chars/silly_human_prehistoric_sheet.png"
+  ],
+  "notes": "Rects include 16px transparent padding around each sprite. anchor_x/anchor_y are fractions of the rect (0.5,1.0 = bottom-center feet/base; wood_platform 0.5,0.0 = top-center of the rect, i.e. the top walking surface of the ledge). content_box is the tight non-transparent sprite bounds. wood_platform is a horizontal lashed-log ledge; to extend it, tile/stretch the middle section between the rope lashings.",
+  "sprites": {
+    "spear_hunter": {
+      "x": 24,
+      "y": 32,
+      "w": 332,
+      "h": 364,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "category": "enemy_human",
+      "facing": "right",
+      "content_box": {
+        "x": 40,
+        "y": 48,
+        "w": 300,
+        "h": 332
+      }
+    },
+    "wood_platform": {
+      "x": 388,
+      "y": 28,
+      "w": 684,
+      "h": 130,
+      "anchor_x": 0.5,
+      "anchor_y": 0.0,
+      "category": "world_prop",
+      "facing": "none",
+      "content_box": {
+        "x": 404,
+        "y": 44,
+        "w": 652,
+        "h": 98
+      }
+    },
+    "thatched_hut": {
+      "x": 1104,
+      "y": 32,
+      "w": 416,
+      "h": 364,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "category": "world_prop",
+      "facing": "none",
+      "content_box": {
+        "x": 1120,
+        "y": 48,
+        "w": 384,
+        "h": 332
+      }
+    }
+  }
+}

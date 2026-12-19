@@ -1,10 +1,160 @@
-const VER="30",PREFIX="dinocol-v",build=VER,CACHE=PREFIX+build+"b";
-// t2785u landscape follow-up: cache dinocol-v30b so phones pick up the rotate; visible version stays v30
-const SHELL=["./","index.html","sprites.js?v=30","vis.js?v=30","game.js?v=30","intro.js?v=30","slimesplash/splash.js?v=1","slimesplash/splash.css?v=1","slimesplash/logo3-neon-chosen-v1.jpg","slimesplash/logo-sound-3-neon-glow.mp3","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","icons/maskable-512.png","sounds/stomp.mp3","sounds/land.mp3","sounds/roar.mp3","sounds/chime.mp3","sounds/cheer.mp3","sounds/sparkle.mp3","sounds/dino-main-loop.ogg","sounds/dino-boss-loop.ogg","sounds/intro-elise-dino-variation.ogg","sounds/boss-beaten-fanfare.ogg","sounds/silly-toot.ogg","sounds/silly-boing.ogg","sounds/silly-whoosh.ogg","sounds/silly-pop.ogg","sounds/silly-warn.ogg"];
-// v25 (QA E4): all-or-nothing install. If any file is missing the install fails, the half-filled cache is deleted and the old version keeps running.
-self.addEventListener("install",e=>{e.waitUntil(caches.has(CACHE).then(had=>caches.open(CACHE).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:"reload"})))).then(()=>self.skipWaiting(),err=>(had?Promise.resolve():caches.delete(CACHE)).then(()=>{throw err}))))});
-self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith("dinocol-")&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
-// v27 (QA B2): the saved copy is used first for every file of the game (cache first). A new version only starts after its worker has saved ALL files
-// (all-or-nothing install above), so a half-uploaded update can never mix new and old files. Other requests: network, then the saved copy.
-self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET"||new URL(r.url).origin!==location.origin)return;const nav=r.mode==="navigate";
- e.respondWith(caches.open(CACHE).then(c=>c.match(r,{ignoreSearch:nav}).then(m=>m||(nav?c.match("index.html"):null)).then(m=>m||fetch(r,{cache:"no-cache"}).then(res=>res.ok||!nav?res:c.match("index.html").then(x=>x||res)).catch(()=>caches.match(r,{ignoreSearch:nav}).then(x=>x||Response.error())))))});
+// Dino Colossus — offline service worker (Wave 2, Build 31, WO-DC-WAVE2-D).
+// Network-first for navigations (./, index.html), version.json, and game *.js so phones never serve stale HTML/JS;
+// cache-first for static art/audio (assets-v2/, icons/, sounds/, slimesplash/) with 100% offline fallback.
+const VER = "31";
+const CACHE = "dinocol-v31";
+const OWN_CACHE = /^dinocol-/;
+
+// Every runtime file of the v31 build. Query strings (?v=31, ?v=1) are ignored on lookup, so entries carry no query.
+const PRECACHE = [
+  "./",
+  "./index.html",
+  "./game.js",
+  "./vis.js",
+  "./sprites.js",
+  "./intro.js",
+  "./manifest.webmanifest",
+  "./version.json",
+  "./icons/icon-192.png",
+  "./icons/icon-512.png",
+  "./icons/maskable-512.png",
+  "./slimesplash/splash.css",
+  "./slimesplash/splash.js",
+  "./slimesplash/logo3-neon-chosen-v1.jpg",
+  "./slimesplash/logo-sound-3-neon-glow.mp3",
+  "./sounds/stomp.mp3",
+  "./sounds/land.mp3",
+  "./sounds/roar.mp3",
+  "./sounds/chime.mp3",
+  "./sounds/cheer.mp3",
+  "./sounds/sparkle.mp3",
+  "./sounds/dino-main-loop.ogg",
+  "./sounds/dino-boss-loop.ogg",
+  "./sounds/intro-elise-dino-variation.ogg",
+  "./sounds/boss-beaten-fanfare.ogg",
+  "./sounds/silly-toot.ogg",
+  "./sounds/silly-boing.ogg",
+  "./sounds/silly-whoosh.ogg",
+  "./sounds/silly-pop.ogg",
+  "./sounds/silly-warn.ogg",
+  "./assets-v2/canonical_ids_v2.json",
+  "./assets-v2/env/parallax_biomes_v2.json",
+  "./assets-v2/env/fg_silhouettes_v2.png",
+  "./assets-v2/env/biome_beach_far.png",
+  "./assets-v2/env/biome_beach_mid.png",
+  "./assets-v2/env/biome_beach_ground.png",
+  "./assets-v2/env/biome_desert_far.png",
+  "./assets-v2/env/biome_desert_mid.png",
+  "./assets-v2/env/biome_desert_ground.png",
+  "./assets-v2/env/biome_ice_age_far.png",
+  "./assets-v2/env/biome_ice_age_mid.png",
+  "./assets-v2/env/biome_ice_age_ground.png",
+  "./assets-v2/env/biome_jungle_far.png",
+  "./assets-v2/env/biome_jungle_mid.png",
+  "./assets-v2/env/biome_jungle_ground.png",
+  "./assets-v2/env/biome_swamp_far.png",
+  "./assets-v2/env/biome_swamp_mid.png",
+  "./assets-v2/env/biome_swamp_ground.png",
+  "./assets-v2/env/biome_volcanic_far.png",
+  "./assets-v2/env/biome_volcanic_mid.png",
+  "./assets-v2/env/biome_volcanic_ground.png",
+  "./assets-v2/skins/dc_skins_20_sheet.png",
+  "./assets-v2/skins/skins_v2_manifest.json",
+  "./assets-v2/chars/silly_human_prehistoric_sheet.png",
+  "./assets-v2/chars/dino_boss_multiframe_sheet.png",
+  "./assets-v2/chars/dino_boss_families_sheet.png",
+  "./assets-v2/chars/dino_starters_and_props_sheet.png",
+  "./assets-v2/chars/starters_props_manifest.json",
+  "./assets-v2/chars/dino_extra_props_sheet.png",
+  "./assets-v2/chars/extra_props_manifest.json",
+  "./assets-v2/ui/dc_ui_icons_atlas.png",
+];
+
+// All-or-nothing precache on install, then activate immediately via skipWaiting().
+self.addEventListener("install", (e) => {
+  e.waitUntil((async () => {
+    const files = PRECACHE.filter((u) => u !== "./");
+    const res = await Promise.all(files.map((u) =>
+      fetch(new Request(u, { cache: "reload" })).then((r) => {
+        if (!r.ok || r.status !== 200) throw new Error("precache " + u + " " + r.status);
+        return r;
+      })));
+    await caches.delete(CACHE);
+    const c = await caches.open(CACHE);
+    for (let i = 0; i < files.length; i++) await c.put(files[i], res[i]);
+    await self.skipWaiting();
+  })());
+});
+
+// Delete all older dinocol-* caches and claim open clients immediately.
+self.addEventListener("activate", (e) => {
+  e.waitUntil((async () => {
+    for (const k of await caches.keys()) if (OWN_CACHE.test(k) && k !== CACHE) await caches.delete(k);
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener("message", (e) => {
+  const d = e.data;
+  if (d === "SKIP_WAITING" || (d && typeof d === "object" && d.type === "SKIP_WAITING")) self.skipWaiting();
+});
+
+// Audio elements may request byte ranges; serve 206 Partial Content from the cached full body.
+async function rangeResponse(req, full) {
+  const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get("range") || "");
+  if (!m || (m[1] === "" && m[2] === "")) return full;
+  const buf = await full.clone().arrayBuffer(), size = buf.byteLength;
+  let start, end;
+  if (m[1] === "") { start = Math.max(0, size - Number(m[2])); end = size - 1; }
+  else { start = Number(m[1]); end = m[2] === "" ? size - 1 : Math.min(Number(m[2]), size - 1); }
+  if (start >= size || start > end) return new Response(null, { status: 416, headers: { "Content-Range": "bytes */" + size } });
+  const h = new Headers(full.headers);
+  h.set("Content-Range", "bytes " + start + "-" + end + "/" + size);
+  h.set("Content-Length", String(end - start + 1));
+  h.set("Accept-Ranges", "bytes");
+  return new Response(buf.slice(start, end + 1), { status: 206, statusText: "Partial Content", headers: h });
+}
+
+function isNetworkFirst(req, url) {
+  if (req.mode === "navigate") return true;
+  const scopePath = new URL("./", self.location.href).pathname;
+  const rel = url.pathname.startsWith(scopePath) ? url.pathname.slice(scopePath.length) : url.pathname.replace(/^\/+/, "");
+  if (rel === "" || rel === "index.html" || rel === "version.json") return true;
+  if (!rel.startsWith("slimesplash/") && rel.endsWith(".js")) return true;
+  return false;
+}
+
+// Network-first for navigations/index.html/version.json/*.js; cache-first for static art/audio.
+self.addEventListener("fetch", (e) => {
+  const r = e.request, u = new URL(r.url);
+  if (r.method !== "GET" || u.origin !== location.origin) return;
+  if (isNetworkFirst(r, u)) {
+    e.respondWith((async () => {
+      const c = await caches.open(CACHE);
+      try {
+        const net = await fetch(r);
+        if (net && net.ok && net.status === 200) {
+          const cacheKey = r.mode === "navigate" ? "./index.html" : (u.origin + u.pathname);
+          await c.put(cacheKey, net.clone());
+        }
+        return net;
+      } catch (err) {
+        let hit = await c.match(r, { ignoreSearch: true });
+        if (!hit && r.mode === "navigate") hit = await c.match("./index.html");
+        if (hit) return hit;
+        return new Response("", { status: 504, statusText: "Offline" });
+      }
+    })());
+    return;
+  }
+  e.respondWith((async () => {
+    const c = await caches.open(CACHE);
+    const hit = await c.match(r, { ignoreSearch: true });
+    if (hit) return r.headers.has("range") && hit.status === 200 ? rangeResponse(r, hit) : hit;
+    try {
+      return await fetch(r);
+    } catch (err) {
+      return new Response("", { status: 504, statusText: "Offline" });
+    }
+  })());
+});

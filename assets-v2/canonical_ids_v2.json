@@ -1,0 +1,1733 @@
+{
+  "meta": {
+    "schema_version": "1.0",
+    "work_order": "WO-DC-SYNC-2",
+    "door_ref": "M-792434",
+    "author": "Design · Core Loop",
+    "generated_at": "2026-12-18T19:50:29-05:00",
+    "base_commit": "166601c",
+    "sources": [
+      {
+        "path": "/workspace/projects/dino-colossus/specs/dc-creative-spec.md",
+        "sha256": "63355869f4deb1071443054221a5a78402149c2fc15fc4cdc9dc8701467a1acf",
+        "line_count": 1615
+      },
+      {
+        "path": "/workspace/projects/dino-colossus/specs/dc-copy-spec.md",
+        "sha256": "7b796d42c69acd73936641e5d74dccf0ec2f682459d1ce6eeec0ef9788878cf0",
+        "line_count": 406
+      }
+    ],
+    "precedence": "CEO rulings (M-792434) > Hermes copy for wording/names/callouts where Hermes wrote copy for the same item > Creative spec for canonical IDs and gameplay mechanics. Where Hermes wrote a different roster, creative names are kept and flagged pending_hermes.",
+    "status": "Reconciled proposal for Game Builder/Engineering. Not implemented."
+  },
+  "ceo_rulings_locked": [
+    {
+      "n": 1,
+      "ruling": "Silly Cave-Person available on ALL difficulties; calmer on Easy/Medium, wilder on Hard."
+    },
+    {
+      "n": 2,
+      "ruling": "12 prehistoric weird events WE-01..WE-12, each with one canonical ID, Hermes display name/callout, gameplay effect, duration, zero-heart-loss fairness flag."
+    },
+    {
+      "n": 3,
+      "ruling": "10 prehistoric power-ups, each with one canonical ID, Hermes display name, mechanical role, duration, stacking rule, colorblind-safe icon ID."
+    },
+    {
+      "n": 4,
+      "ruling": "20 full-body earned skins, each with one canonical ID, Hermes display name, tier 1-5, cosmetic-only flag, unlock challenge; Champion Gold Rex #18 Hard only."
+    },
+    {
+      "n": 5,
+      "ruling": "Corrected How to Play and Herbivore/Carnivore diet table: 5 hearts and 5 lives, WASD + F, non-punishing favorite-snack bonuses."
+    }
+  ],
+  "silly_human": {
+    "display_name": "Silly Cave-Person",
+    "creative_spec_name": "Silly Human",
+    "availability": {
+      "easy": {
+        "enabled": true,
+        "spawn_gap_sec": [
+          30,
+          45
+        ],
+        "intensity": "calmer",
+        "source": "dc-creative-spec.md L270 [INVENTED]"
+      },
+      "medium": {
+        "enabled": true,
+        "spawn_gap_sec": [
+          25,
+          40
+        ],
+        "intensity": "calmer",
+        "source": "dc-creative-spec.md L270 [INVENTED]"
+      },
+      "hard": {
+        "enabled": true,
+        "spawn_gap_sec": [
+          20,
+          35
+        ],
+        "intensity": "wilder (today's Hard pacing)",
+        "source": "game.js:627 as cited in dc-creative-spec.md L243"
+      }
+    },
+    "availability_rule": "CEO ruling 1: all difficulties. Intensity is expressed by spawn gap; neither spec specifies another intensity parameter.",
+    "spawn": "v24 placement: 120 px clear of the dino, on the side it faces, walks away, stops at screen edge, up to 8 s (creative L271).",
+    "hidden_look": "Looks like other cave people; subtle prehistoric tells T1-T4 only (creative Part 4 L1466-1471). No modern clothing.",
+    "pre_eat_banner": false,
+    "pre_eat_arrow": false,
+    "thought_bubble_before_eat": false,
+    "thought_bubble_note": "Creative Part 1 L272 proposed a thought bubble showing the event badge before the catch; not adopted because it would reveal the hidden Silly Cave-Person (conflicts with Part 4 and Hermes L26-28). Needs Game Builder confirmation.",
+    "discovery_banner_on_eat": "FOUND THE SILLY ONE!",
+    "reveal_floating_callouts_on_eat": [
+      "GULP! GOTCHA!",
+      "HUH?! SILLY ONE!",
+      "SURPRISE! HEE HEE!",
+      "UH-OH! SILLY GULP!",
+      "OOPS! SILLY ONE!"
+    ],
+    "trigger": "Catch and eat it, as today (creative L273).",
+    "event_pick": "Shuffle bag of all 12 events; refill when empty; first event of a new bag cannot equal the last event of the old bag (creative L274).",
+    "wind_up_sec": 0.8,
+    "wind_up_note": "0.8 s wind-up after the gulp with the banner name shown before the effect starts (creative L275).",
+    "zero_heart_loss": true,
+    "anti_unfair_death_rules": [
+      "No weird event kills or costs a heart directly.",
+      "Pit and lava falls during the event and 1.5 s after return the dino safely (game.js:353, 626).",
+      "Enemies cannot deal damage during the 0.8 s wind-up.",
+      "Every event ends with 1 s of normal control before normal hazard pacing resumes.",
+      "Events never start during a boss telegraph or a banner (game.js:636).",
+      "Calm mode halves durations.",
+      "Sideways control is never fully taken away (WE-01 slows to half). Jumps may be automatic or blocked for at most 3 s."
+    ],
+    "powers_interaction": "A weird event pauses an active power timer; the power resumes after. Neither cancels the other (creative L137)."
+  },
+  "weird_events": [
+    {
+      "id": "WE-01",
+      "slug": "tooty_tummy",
+      "display_name": "TOOT! NO RUNNING!",
+      "display_name_source": "dc-copy-spec.md L48 (Hermes banner)",
+      "creative_spec_name": "TOOTY TUMMY!",
+      "copy_spec_id": "swamp_toot",
+      "copy_match": "same",
+      "banner_callout": "TOOT! NO RUNNING!",
+      "floating_callout": "PFFFT! STINKY!",
+      "vo_lines": {
+        "status": "floating_text_only",
+        "creative_reaction_hook_idea": "Giggle: \"Ooh, stinky tummy! Slow down!\"",
+        "note": "Creative section 2.4 (L310) marks its hooks as ideas, not final lines. Hermes copy gives banner + floating text only, no separate VO script."
+      },
+      "vo_timing": "At effect start, after 0.8 s wind-up",
+      "vo_window": "1.8 s, VO up to about 1.5 s",
+      "gameplay_effect": "Upgraded stink: run speed is cut to half, not zero, so the dino still moves",
+      "duration_sec": 1.8,
+      "calm_mode_duration_sec": 0.9,
+      "tell": "Green puffs, toot sound",
+      "zero_heart_loss": true,
+      "anti_unfair_death_rule": "Keeps some control (fixes 2.1 #4); pit grace; plus the shared rules in silly_human.anti_unfair_death_rules",
+      "prehistoric_only": true,
+      "difficulty_notes": "Available on Easy, Medium and Hard (CEO ruling 1). Calm mode halves duration.",
+      "sources": {
+        "creative": "dc-creative-spec.md L291, L310",
+        "copy": "dc-copy-spec.md L48"
+      },
+      "effect_reconciliation": "Creative wins on mechanics: run speed cut to half, not stopped (creative anti-unfair rule 7, L281). Copy L48 says legs stop running."
+    },
+    {
+      "id": "WE-02",
+      "slug": "bubble_ride",
+      "display_name": "BLOOP! SAP BUBBLE!",
+      "display_name_source": "dc-copy-spec.md L49 (Hermes banner)",
+      "creative_spec_name": "BUBBLE RIDE!",
+      "copy_spec_id": "sap_bubble",
+      "copy_match": "same",
+      "banner_callout": "BLOOP! SAP BUBBLE!",
+      "floating_callout": "WHEEE! FLOATY!",
+      "vo_lines": {
+        "status": "floating_text_only",
+        "creative_reaction_hook_idea": "Wonder: \"Whee! Up we float!\"",
+        "note": "Creative section 2.4 (L311) marks its hooks as ideas, not final lines. Hermes copy gives banner + floating text only, no separate VO script."
+      },
+      "vo_timing": "At effect start",
+      "vo_window": "2.6 s, VO up to about 2 s",
+      "gameplay_effect": "Kept bubble: floats up and drifts, pops, safe drop over ground (game.js:654, 657)",
+      "duration_sec": 2.6,
+      "calm_mode_duration_sec": 1.3,
+      "tell": "Bubble around dino",
+      "zero_heart_loss": true,
+      "anti_unfair_death_rule": "Drift kept over solid ground; plus the shared rules in silly_human.anti_unfair_death_rules",
+      "prehistoric_only": true,
+      "difficulty_notes": "Available on Easy, Medium and Hard (CEO ruling 1). Calm mode halves duration.",
+      "sources": {
+        "creative": "dc-creative-spec.md L292, L311",
+        "copy": "dc-copy-spec.md L49"
+      }
+    },
+    {
+      "id": "WE-03",
+      "slug": "bouncy_shroom",
+      "display_name": "BOING! BIG SHROOM!",
+      "display_name_source": "dc-copy-spec.md L50 (Hermes banner)",
+      "creative_spec_name": "BOUNCY SHROOM!",
+      "copy_spec_id": "shroom_bounce",
+      "copy_match": "same",
+      "banner_callout": "BOING! BIG SHROOM!",
+      "floating_callout": "BOING! BOING!",
+      "vo_lines": {
+        "status": "floating_text_only",
+        "creative_reaction_hook_idea": "Joy: \"Boing, boing! Bouncy shroom!\"",
+        "note": "Creative section 2.4 (L312) marks its hooks as ideas, not final lines. Hermes copy gives banner + floating text only, no separate VO script."
+      },
+      "vo_timing": "At effect start",
+      "vo_window": "2.0 s, VO up to about 1.5 s",
+      "gameplay_effect": "Replaces pogo: a springy giant mushroom grows under the dino; it bounces on landing",
+      "duration_sec": 2.0,
+      "calm_mode_duration_sec": 1.0,
+      "tell": "Mushroom cap under feet, boing",
+      "zero_heart_loss": true,
+      "anti_unfair_death_rule": "Bounce height limited to today's pogo (JV x .75, game.js:658); never bounces into lava; plus the shared rules in silly_human.anti_unfair_death_rules",
+      "prehistoric_only": true,
+      "difficulty_notes": "Available on Easy, Medium and Hard (CEO ruling 1). Calm mode halves duration.",
+      "sources": {
+        "creative": "dc-creative-spec.md L293, L312",
+        "copy": "dc-copy-spec.md L50"
+      }
+    },
+    {
+      "id": "WE-04",
+      "slug": "volcano_popcorn",
+      "display_name": "VOLCANO POPCORN!",
+      "display_name_source": "dc-creative-spec.md L294 (creative banner; Hermes copy has no matching event)",
+      "creative_spec_name": "VOLCANO POPCORN!",
+      "copy_spec_id": null,
+      "copy_match": "none",
+      "banner_callout": "VOLCANO POPCORN!",
+      "floating_callout": null,
+      "vo_lines": {
+        "status": "hermes_not_authored",
+        "creative_reaction_hook_idea": "Surprise: \"Pop, pop! Hot rocks!\"",
+        "note": "Creative section 2.4 (L313) marks its hooks as ideas, not final lines. Hermes copy gives banner + floating text only, no separate VO script."
+      },
+      "vo_timing": "At wind-up",
+      "vo_window": "6 s, VO up to about 2 s",
+      "gameplay_effect": "Volcano pops round warm rocks that bounce along the ground",
+      "duration_sec": 6.0,
+      "calm_mode_duration_sec": 3.0,
+      "tell": "Volcano puff, rocks glow before landing",
+      "zero_heart_loss": true,
+      "anti_unfair_death_rule": "Rocks land only after a 1 s ground marker; touching one just bumps the dino back, no hurt; plus the shared rules in silly_human.anti_unfair_death_rules",
+      "prehistoric_only": true,
+      "difficulty_notes": "Available on Easy, Medium and Hard (CEO ruling 1). Calm mode halves duration.",
+      "sources": {
+        "creative": "dc-creative-spec.md L294, L313",
+        "copy": null
+      }
+    },
+    {
+      "id": "WE-05",
+      "slug": "bronto_sneeze",
+      "display_name": "BRONTO SNEEZE!",
+      "display_name_source": "dc-creative-spec.md L295 (creative banner; Hermes copy has no matching event)",
+      "creative_spec_name": "BRONTO SNEEZE!",
+      "copy_spec_id": "dino_sneeze",
+      "copy_match": "theme_only",
+      "banner_callout": "BRONTO SNEEZE!",
+      "floating_callout": null,
+      "vo_lines": {
+        "status": "hermes_not_authored",
+        "creative_reaction_hook_idea": "Laugh: \"Achoo! Big wind!\"",
+        "note": "Creative section 2.4 (L314) marks its hooks as ideas, not final lines. Hermes copy gives banner + floating text only, no separate VO script."
+      },
+      "vo_timing": "At wind-up",
+      "vo_window": "2.5 s, VO up to about 2 s",
+      "gameplay_effect": "A brontosaurus in the background sneezes; wind pushes the dino backward gently",
+      "duration_sec": 2.5,
+      "calm_mode_duration_sec": 1.25,
+      "tell": "Bronto cheeks puff for 1 s first",
+      "zero_heart_loss": true,
+      "anti_unfair_death_rule": "Push capped; never pushes into a pit without grace; plus the shared rules in silly_human.anti_unfair_death_rules",
+      "prehistoric_only": true,
+      "difficulty_notes": "Available on Easy, Medium and Hard (CEO ruling 1). Calm mode halves duration.",
+      "sources": {
+        "creative": "dc-creative-spec.md L295, L314",
+        "copy": "dc-copy-spec.md L55"
+      },
+      "copy_match_note": "Both are a sneeze, but in copy the dino itself sneezes and scoots back, while in creative a background brontosaurus sneezes and wind pushes the dino. Kept as creative's event; copy banner not applied."
+    },
+    {
+      "id": "WE-06",
+      "slug": "ammonite_rain",
+      "display_name": "AMMONITE RAIN!",
+      "display_name_source": "dc-creative-spec.md L296 (creative banner; Hermes copy has no matching event)",
+      "creative_spec_name": "AMMONITE RAIN!",
+      "copy_spec_id": null,
+      "copy_match": "none",
+      "banner_callout": "AMMONITE RAIN!",
+      "floating_callout": null,
+      "vo_lines": {
+        "status": "hermes_not_authored",
+        "creative_reaction_hook_idea": "Delight: \"Shells falling! Jump on them!\"",
+        "note": "Creative section 2.4 (L315) marks its hooks as ideas, not final lines. Hermes copy gives banner + floating text only, no separate VO script."
+      },
+      "vo_timing": "At wind-up",
+      "vo_window": "6 s, VO up to about 2 s",
+      "gameplay_effect": "Spiral shell fossils fall and bounce; jumping on one gives a high bounce and +10",
+      "duration_sec": 6.0,
+      "calm_mode_duration_sec": 3.0,
+      "tell": "Shell shadows on ground",
+      "zero_heart_loss": true,
+      "anti_unfair_death_rule": "Shells do not hurt; markers show landing spots; plus the shared rules in silly_human.anti_unfair_death_rules",
+      "prehistoric_only": true,
+      "difficulty_notes": "Available on Easy, Medium and Hard (CEO ruling 1). Calm mode halves duration.",
+      "sources": {
+        "creative": "dc-creative-spec.md L296, L315",
+        "copy": null
+      }
+    },
+    {
+      "id": "WE-07",
+      "slug": "mud_slide",
+      "display_name": "SPLAT! MUD SLIDE!",
+      "display_name_source": "dc-copy-spec.md L53 (Hermes banner)",
+      "creative_spec_name": "MUD SLIDE!",
+      "copy_spec_id": "mud_zoom",
+      "copy_match": "same",
+      "banner_callout": "SPLAT! MUD SLIDE!",
+      "floating_callout": "ZOOM! SPLAT!",
+      "vo_lines": {
+        "status": "floating_text_only",
+        "creative_reaction_hook_idea": "Giggle: \"Slippery mud! Whoa!\"",
+        "note": "Creative section 2.4 (L316) marks its hooks as ideas, not final lines. Hermes copy gives banner + floating text only, no separate VO script."
+      },
+      "vo_timing": "At effect start",
+      "vo_window": "4 s, VO up to about 2 s",
+      "gameplay_effect": "Ground turns muddy; dino slides a bit when stopping",
+      "duration_sec": 4.0,
+      "calm_mode_duration_sec": 2.0,
+      "tell": "Brown shiny ground",
+      "zero_heart_loss": true,
+      "anti_unfair_death_rule": "Slide distance capped; pit edges get a mud bump that stops slides [INVENTED]; plus the shared rules in silly_human.anti_unfair_death_rules",
+      "prehistoric_only": true,
+      "difficulty_notes": "Available on Easy, Medium and Hard (CEO ruling 1). Calm mode halves duration.",
+      "sources": {
+        "creative": "dc-creative-spec.md L297, L316",
+        "copy": "dc-copy-spec.md L53"
+      },
+      "effect_reconciliation": "Creative wins on mechanics: ground turns muddy and the dino slides a bit when stopping, 4 s. Copy L53 has the dino zoom along a muddy slope on its belly."
+    },
+    {
+      "id": "WE-08",
+      "slug": "ptero_parade",
+      "display_name": "PTERO PARADE!",
+      "display_name_source": "dc-creative-spec.md L298 (creative banner; Hermes copy has no matching event)",
+      "creative_spec_name": "PTERO PARADE!",
+      "copy_spec_id": "ptero_airlift",
+      "copy_match": "theme_only",
+      "banner_callout": "PTERO PARADE!",
+      "floating_callout": null,
+      "vo_lines": {
+        "status": "hermes_not_authored",
+        "creative_reaction_hook_idea": "Surprise: \"Look up! Ferns from the sky!\"",
+        "note": "Creative section 2.4 (L317) marks its hooks as ideas, not final lines. Hermes copy gives banner + floating text only, no separate VO script."
+      },
+      "vo_timing": "At wind-up",
+      "vo_window": "6 s, VO up to about 2 s",
+      "gameplay_effect": "Upside-down pterodactyls fly across carrying ferns and drop soft fern bundles",
+      "duration_sec": 6.0,
+      "calm_mode_duration_sec": 3.0,
+      "tell": "Flock shadow",
+      "zero_heart_loss": true,
+      "anti_unfair_death_rule": "Fern bundles slow the dino briefly, no hurt; can be eaten for +5; plus the shared rules in silly_human.anti_unfair_death_rules",
+      "prehistoric_only": true,
+      "difficulty_notes": "Available on Easy, Medium and Hard (CEO ruling 1). Calm mode halves duration.",
+      "sources": {
+        "creative": "dc-creative-spec.md L298, L317",
+        "copy": "dc-copy-spec.md L52"
+      },
+      "copy_match_note": "Both use pterodactyls, but copy has two pteros lift the dino, while creative has upside-down pteros drop fern bundles. Kept as creative's event; copy banner not applied."
+    },
+    {
+      "id": "WE-09",
+      "slug": "dung_beetle",
+      "display_name": "DUNG BEETLE!",
+      "display_name_source": "dc-creative-spec.md L299 (creative banner; Hermes copy has no matching event)",
+      "creative_spec_name": "DUNG BEETLE!",
+      "copy_spec_id": null,
+      "copy_match": "none",
+      "banner_callout": "DUNG BEETLE!",
+      "floating_callout": null,
+      "vo_lines": {
+        "status": "hermes_not_authored",
+        "creative_reaction_hook_idea": "Laugh: \"Big beetle, big ball! Jump!\"",
+        "note": "Creative section 2.4 (L318) marks its hooks as ideas, not final lines. Hermes copy gives banner + floating text only, no separate VO script."
+      },
+      "vo_timing": "At wind-up",
+      "vo_window": "6 s, VO up to about 2 s",
+      "gameplay_effect": "A giant dung beetle rolls a ball slowly across the ground",
+      "duration_sec": 6.0,
+      "calm_mode_duration_sec": 3.0,
+      "tell": "Beetle enters from screen edge with a rumble",
+      "zero_heart_loss": true,
+      "anti_unfair_death_rule": "Ball pushes the dino, no hurt; can be jumped over; plus the shared rules in silly_human.anti_unfair_death_rules",
+      "prehistoric_only": true,
+      "difficulty_notes": "Available on Easy, Medium and Hard (CEO ruling 1). Calm mode halves duration.",
+      "sources": {
+        "creative": "dc-creative-spec.md L299, L318",
+        "copy": null
+      }
+    },
+    {
+      "id": "WE-10",
+      "slug": "tiny_stampede",
+      "display_name": "TINY STAMPEDE!",
+      "display_name_source": "dc-creative-spec.md L300 (creative banner; Hermes copy has no matching event)",
+      "creative_spec_name": "TINY STAMPEDE!",
+      "copy_spec_id": null,
+      "copy_match": "none",
+      "banner_callout": "TINY STAMPEDE!",
+      "floating_callout": null,
+      "vo_lines": {
+        "status": "hermes_not_authored",
+        "creative_reaction_hook_idea": "Excitement: \"Tiny dinos coming through!\"",
+        "note": "Creative section 2.4 (L319) marks its hooks as ideas, not final lines. Hermes copy gives banner + floating text only, no separate VO script."
+      },
+      "vo_timing": "At wind-up",
+      "vo_window": "4 s, VO up to about 2 s",
+      "gameplay_effect": "A herd of tiny dinos runs past",
+      "duration_sec": 4.0,
+      "calm_mode_duration_sec": 2.0,
+      "tell": "Dust cloud 1 s ahead",
+      "zero_heart_loss": true,
+      "anti_unfair_death_rule": "Tiny dinos bump, no hurt; can be stomped for +10 each; plus the shared rules in silly_human.anti_unfair_death_rules",
+      "prehistoric_only": true,
+      "difficulty_notes": "Available on Easy, Medium and Hard (CEO ruling 1). Calm mode halves duration.",
+      "sources": {
+        "creative": "dc-creative-spec.md L300, L319",
+        "copy": null
+      }
+    },
+    {
+      "id": "WE-11",
+      "slug": "geyser_jump",
+      "display_name": "GEYSER JUMP!",
+      "display_name_source": "dc-creative-spec.md L301 (creative banner; Hermes copy has no matching event)",
+      "creative_spec_name": "GEYSER JUMP!",
+      "copy_spec_id": null,
+      "copy_match": "none",
+      "banner_callout": "GEYSER JUMP!",
+      "floating_callout": null,
+      "vo_lines": {
+        "status": "hermes_not_authored",
+        "creative_reaction_hook_idea": "Joy: \"Splash up! Geyser jump!\"",
+        "note": "Creative section 2.4 (L320) marks its hooks as ideas, not final lines. Hermes copy gives banner + floating text only, no separate VO script."
+      },
+      "vo_timing": "At wind-up",
+      "vo_window": "5 s, VO up to about 2 s",
+      "gameplay_effect": "Geysers pop up from the ground and launch the dino up",
+      "duration_sec": 5.0,
+      "calm_mode_duration_sec": 2.5,
+      "tell": "Ground bubbles 1 s before each geyser",
+      "zero_heart_loss": true,
+      "anti_unfair_death_rule": "Launch is upward only; landing uses pit grace; plus the shared rules in silly_human.anti_unfair_death_rules",
+      "prehistoric_only": true,
+      "difficulty_notes": "Available on Easy, Medium and Hard (CEO ruling 1). Calm mode halves duration.",
+      "sources": {
+        "creative": "dc-creative-spec.md L301, L320",
+        "copy": null
+      }
+    },
+    {
+      "id": "WE-12",
+      "slug": "leaf_slip",
+      "display_name": "LEAF SLIP!",
+      "display_name_source": "dc-creative-spec.md L302 (creative banner; Hermes copy has no matching event)",
+      "creative_spec_name": "LEAF SLIP!",
+      "copy_spec_id": null,
+      "copy_match": "none",
+      "banner_callout": "LEAF SLIP!",
+      "floating_callout": null,
+      "vo_lines": {
+        "status": "hermes_not_authored",
+        "creative_reaction_hook_idea": "Giggle: \"Slippery leaves! Spin!\"",
+        "note": "Creative section 2.4 (L321) marks its hooks as ideas, not final lines. Hermes copy gives banner + floating text only, no separate VO script."
+      },
+      "vo_timing": "At effect start",
+      "vo_window": "3 s, VO up to about 2 s",
+      "gameplay_effect": "The silly human drops big fern leaves; stepping on one makes the dino slip and spin once, giggling",
+      "duration_sec": 3.0,
+      "calm_mode_duration_sec": 1.5,
+      "tell": "Leaves on ground visible",
+      "zero_heart_loss": true,
+      "anti_unfair_death_rule": "Spin lasts at most 0.8 s; control returns; pit grace; plus the shared rules in silly_human.anti_unfair_death_rules",
+      "prehistoric_only": true,
+      "difficulty_notes": "Available on Easy, Medium and Hard (CEO ruling 1). Calm mode halves duration.",
+      "sources": {
+        "creative": "dc-creative-spec.md L302, L321",
+        "copy": null
+      }
+    }
+  ],
+  "power_ups": [
+    {
+      "id": "P01",
+      "slug": "speed_boost",
+      "display_name": "Speed Boost",
+      "display_name_source": "dc-creative-spec.md L144 (Hermes dc-copy-spec.md has no copy for this power)",
+      "creative_spec_name": "Speed Boost",
+      "copy_spec_id": null,
+      "short_callout": null,
+      "tooltip": null,
+      "copy_status": "pending_hermes: no Hermes callout exists for this power; creative spec gives none",
+      "status": "upgraded_v30",
+      "mechanical_role": "mobility / speed",
+      "gameplay_effect": "Speed x1.6 as today (game.js:343). Upgrade: never below 1.25x normal speed when fat; in roll stage adds +15% to roll top speed.",
+      "duration_sec": 8,
+      "duration_note": "8 s as today (game.js:168)",
+      "stacking_rule": "Same power again refreshes its timer to full; never stacks multipliers. May be queued behind Tail-Whip Tornado and applies after the spin.",
+      "icon_id": "icon.power.speed_boost",
+      "icon_shape_cue": "egg with a lightning-bug badge: an oval bug with two wings",
+      "icon_rule": "distinct silhouette, black outline, shape badge on the egg, own idle animation; colour is extra, never the only cue (creative L140)",
+      "unlock_or_spawn_rule": "As today: eat 25 people in total (game.js:77, 165).",
+      "world_egg": "May also come from a prehistoric power egg in the world."
+    },
+    {
+      "id": "P02",
+      "slug": "big_belly",
+      "display_name": "Big Belly",
+      "display_name_source": "dc-creative-spec.md L152 (Hermes dc-copy-spec.md has no copy for this power)",
+      "creative_spec_name": "Big Belly",
+      "copy_spec_id": null,
+      "short_callout": null,
+      "tooltip": null,
+      "copy_status": "pending_hermes: no Hermes callout exists for this power; creative spec gives none",
+      "status": "upgraded_v30",
+      "mechanical_role": "capacity",
+      "gameplay_effect": "Belly cap x2 for the current section, as today (game.js:158). Upgrade: also gives +2 belly at once if used when belly is under the fat line.",
+      "duration_sec": null,
+      "duration_note": "Rest of the current section, as today",
+      "stacking_rule": "Same power again refreshes; never stacks multipliers. One active power at a time.",
+      "icon_id": "icon.power.big_belly",
+      "icon_shape_cue": "egg with a round belly badge with a small belt line",
+      "icon_rule": "distinct silhouette, black outline, shape badge on the egg, own idle animation; colour is extra, never the only cue (creative L140)",
+      "unlock_or_spawn_rule": "As today: 4 volcano eruptions in total (game.js:77, 165).",
+      "world_egg": "May also come from a prehistoric power egg in the world."
+    },
+    {
+      "id": "P03",
+      "slug": "flame_breath",
+      "display_name": "Flame Breath",
+      "display_name_source": "dc-creative-spec.md L160 (Hermes dc-copy-spec.md has no copy for this power)",
+      "creative_spec_name": "Flame Breath",
+      "copy_spec_id": null,
+      "short_callout": null,
+      "tooltip": null,
+      "copy_status": "pending_hermes: no Hermes callout exists for this power; creative spec gives none",
+      "status": "upgraded_v30",
+      "mechanical_role": "offense",
+      "gameplay_effect": "As today (game.js:418-424). Upgrade: duration 2 s becomes 3 s; flame melts rolling boulders it touches (no points lost). Flame never hurts the player; boss hit stays once per boss.",
+      "duration_sec": 3,
+      "duration_note": "3 s (was 2 s, game.js:168)",
+      "stacking_rule": "Same power again refreshes; never stacks multipliers. One active power at a time.",
+      "icon_id": "icon.power.flame_breath",
+      "icon_shape_cue": "egg with a flame-drop badge with a pointed tip",
+      "icon_rule": "distinct silhouette, black outline, shape badge on the egg, own idle animation; colour is extra, never the only cue (creative L140)",
+      "unlock_or_spawn_rule": "As today: collect 5 diamonds or beat the first boss (game.js:286, 415, 447).",
+      "world_egg": "May also come from a prehistoric power egg in the world."
+    },
+    {
+      "id": "P04",
+      "slug": "meteor_stomp",
+      "display_name": "Meteor Stomp",
+      "display_name_source": "dc-creative-spec.md L166 (Hermes dc-copy-spec.md has no copy for this power)",
+      "creative_spec_name": "Meteor Stomp",
+      "copy_spec_id": null,
+      "short_callout": null,
+      "tooltip": null,
+      "copy_status": "pending_hermes: no Hermes callout exists for this power; creative spec gives none",
+      "status": "new_v2",
+      "mechanical_role": "area clear",
+      "gameplay_effect": "While on, every landing after a jump sends a ground shock ring 120 px each way. Littles, critters and rangers in the ring are squashed or stunned (rangers 4 s). Boulders bounce back. People are pushed up and land safely.",
+      "duration_sec": 6,
+      "duration_note": "6 s",
+      "stacking_rule": "Does not combine with Tail-Whip Tornado; if queued behind it, runs after.",
+      "icon_id": "icon.power.meteor_stomp",
+      "icon_shape_cue": "egg with a star badge with a short tail",
+      "icon_rule": "distinct silhouette, black outline, shape badge on the egg, own idle animation; colour is extra, never the only cue (creative L140)",
+      "unlock_or_spawn_rule": "Proposal (creative L127, for Game Builder): new powers P04-P10 unlock one per boss beaten, in order P04 to P10.",
+      "world_egg": "May also come from a prehistoric power egg in the world."
+    },
+    {
+      "id": "P05",
+      "slug": "tar_bubble_shield",
+      "display_name": "Tar Bubble Shield",
+      "display_name_source": "dc-creative-spec.md L175 (Hermes dc-copy-spec.md has no copy for this power)",
+      "creative_spec_name": "Tar Bubble Shield",
+      "copy_spec_id": null,
+      "short_callout": null,
+      "tooltip": null,
+      "copy_status": "pending_hermes: no Hermes callout exists for this power; creative spec gives none",
+      "status": "new_v2",
+      "mechanical_role": "defense",
+      "gameplay_effect": "Blocks the next 1 hit from a ranger, boulder, meteor or boss throw; the bubble pops with a splat and the dino is unhurt. Does not block lava or pit falls.",
+      "duration_sec": 10,
+      "duration_note": "Until hit or 10 s",
+      "stacking_rule": "Does not stack with Super Star or Invincible from ? blocks; if one is active, the egg waits on the ground.",
+      "icon_id": "icon.power.tar_bubble_shield",
+      "icon_shape_cue": "egg with a bubble badge: circle with one big shine dot and a drip",
+      "icon_rule": "distinct silhouette, black outline, shape badge on the egg, own idle animation; colour is extra, never the only cue (creative L140)",
+      "unlock_or_spawn_rule": "Proposal (creative L127, for Game Builder): new powers P04-P10 unlock one per boss beaten, in order P04 to P10.",
+      "world_egg": "May also come from a prehistoric power egg in the world."
+    },
+    {
+      "id": "P06",
+      "slug": "amber_magnet",
+      "display_name": "Amber Magnet",
+      "display_name_source": "dc-creative-spec.md L184 (Hermes dc-copy-spec.md has no copy for this power)",
+      "creative_spec_name": "Amber Magnet",
+      "copy_spec_id": null,
+      "short_callout": null,
+      "tooltip": null,
+      "copy_status": "pending_hermes: no Hermes callout exists for this power; creative spec gives none",
+      "status": "new_v2",
+      "mechanical_role": "collection",
+      "gameplay_effect": "People, critters, dash pellets and diamonds within 260 px slide toward the dino. Only moves snacks, never the dino.",
+      "duration_sec": 7,
+      "duration_note": "7 s",
+      "stacking_rule": "If the ? block PEOPLE MAGNET is active, Amber Magnet replaces it and lasts its own time.",
+      "icon_id": "icon.power.amber_magnet",
+      "icon_shape_cue": "egg with a hexagon amber badge with a bug shape inside",
+      "icon_rule": "distinct silhouette, black outline, shape badge on the egg, own idle animation; colour is extra, never the only cue (creative L140)",
+      "unlock_or_spawn_rule": "Proposal (creative L127, for Game Builder): new powers P04-P10 unlock one per boss beaten, in order P04 to P10.",
+      "world_egg": "May also come from a prehistoric power egg in the world."
+    },
+    {
+      "id": "P07",
+      "slug": "tail_whip_tornado",
+      "display_name": "Tail-Whip Tornado",
+      "display_name_source": "dc-creative-spec.md L193 (Hermes dc-copy-spec.md has no copy for this power)",
+      "creative_spec_name": "Tail-Whip Tornado",
+      "copy_spec_id": null,
+      "short_callout": null,
+      "tooltip": null,
+      "copy_status": "pending_hermes: no Hermes callout exists for this power; creative spec gives none",
+      "status": "new_v2",
+      "mechanical_role": "crowd clear and defense",
+      "gameplay_effect": "For 2.5 s the dino spins; anything touching within 70 px is knocked away: littles and rangers stunned or squashed, boulders pushed back, people spun into the belly if there is room. Player keeps left/right control.",
+      "duration_sec": 2.5,
+      "duration_note": "2.5 s",
+      "stacking_rule": "Speed Boost may be queued; speed applies after the spin. Does not combine with Meteor Stomp.",
+      "icon_id": "icon.power.tail_whip_tornado",
+      "icon_shape_cue": "egg with a spiral badge",
+      "icon_rule": "distinct silhouette, black outline, shape badge on the egg, own idle animation; colour is extra, never the only cue (creative L140)",
+      "unlock_or_spawn_rule": "Proposal (creative L127, for Game Builder): new powers P04-P10 unlock one per boss beaten, in order P04 to P10.",
+      "world_egg": "May also come from a prehistoric power egg in the world."
+    },
+    {
+      "id": "P08",
+      "slug": "ptero_glide",
+      "display_name": "Ptero Glide",
+      "display_name_source": "dc-creative-spec.md L202 (Hermes dc-copy-spec.md has no copy for this power)",
+      "creative_spec_name": "Ptero Glide",
+      "copy_spec_id": null,
+      "short_callout": null,
+      "tooltip": null,
+      "copy_status": "pending_hermes: no Hermes callout exists for this power; creative spec gives none",
+      "status": "new_v2",
+      "mechanical_role": "mobility",
+      "gameplay_effect": "Holding JUMP while falling makes the dino glide: fall speed capped at 2.2 (normal max fall 12, game.js:123). Cannot lift. Releasing JUMP ends the glide.",
+      "duration_sec": 8,
+      "duration_note": "8 s",
+      "stacking_rule": "SUPER JUMP stays compatible; glide only acts while falling.",
+      "icon_id": "icon.power.ptero_glide",
+      "icon_shape_cue": "egg with a wide wing badge",
+      "icon_rule": "distinct silhouette, black outline, shape badge on the egg, own idle animation; colour is extra, never the only cue (creative L140)",
+      "unlock_or_spawn_rule": "Proposal (creative L127, for Game Builder): new powers P04-P10 unlock one per boss beaten, in order P04 to P10.",
+      "world_egg": "May also come from a prehistoric power egg in the world."
+    },
+    {
+      "id": "P09",
+      "slug": "stink_fern_cloud",
+      "display_name": "Stink-Fern Cloud",
+      "display_name_source": "dc-creative-spec.md L211 (Hermes dc-copy-spec.md has no copy for this power)",
+      "creative_spec_name": "Stink-Fern Cloud",
+      "copy_spec_id": null,
+      "short_callout": null,
+      "tooltip": null,
+      "copy_status": "pending_hermes: no Hermes callout exists for this power; creative spec gives none",
+      "status": "new_v2",
+      "mechanical_role": "crowd control, comic",
+      "gameplay_effect": "A green cloud 150 px ahead for 3 s. Rangers and littles in it stop and hold their noses (stunned 3 s). People in it pinch their noses and stop running away. Never hurts the player; pits and lava stay visible.",
+      "duration_sec": 3,
+      "duration_note": "3 s cloud",
+      "stacking_rule": "Separate from the Silly Cave-Person stink event (WE-01), which affects the player; this affects enemies.",
+      "icon_id": "icon.power.stink_fern_cloud",
+      "icon_shape_cue": "egg with a cloud badge with three bumps",
+      "icon_rule": "distinct silhouette, black outline, shape badge on the egg, own idle animation; colour is extra, never the only cue (creative L140)",
+      "unlock_or_spawn_rule": "Proposal (creative L127, for Game Builder): new powers P04-P10 unlock one per boss beaten, in order P04 to P10.",
+      "world_egg": "May also come from a prehistoric power egg in the world."
+    },
+    {
+      "id": "P10",
+      "slug": "mini_herd",
+      "display_name": "Mini-Herd",
+      "display_name_source": "dc-creative-spec.md L220 (Hermes dc-copy-spec.md has no copy for this power)",
+      "creative_spec_name": "Mini-Herd",
+      "copy_spec_id": null,
+      "short_callout": null,
+      "tooltip": null,
+      "copy_status": "pending_hermes: no Hermes callout exists for this power; creative spec gives none",
+      "status": "new_v2",
+      "mechanical_role": "helper",
+      "gameplay_effect": "3 baby dinos run beside the player. Each eats one nearby person or critter every 1.5 s and adds it to the belly if there is room, else +20.",
+      "duration_sec": 10,
+      "duration_note": "10 s",
+      "stacking_rule": "If the ? block TINY FRIEND is active, the herd adds to it; the buddy counts as one of the 3.",
+      "icon_id": "icon.power.mini_herd",
+      "icon_shape_cue": "egg with a three-dots-in-a-triangle badge (three baby footprints)",
+      "icon_rule": "distinct silhouette, black outline, shape badge on the egg, own idle animation; colour is extra, never the only cue (creative L140)",
+      "unlock_or_spawn_rule": "Proposal (creative L127, for Game Builder): new powers P04-P10 unlock one per boss beaten, in order P04 to P10.",
+      "world_egg": "May also come from a prehistoric power egg in the world."
+    }
+  ],
+  "power_up_system_rules": {
+    "active_cap": 1,
+    "queue_cap": 1,
+    "queue_rule": "A new power never cuts an active one short; it is queued and starts when the active one ends.",
+    "full_queue_rule": "If the queue is full, a world egg stays on the ground for 6 s and blinks, so it is never wasted.",
+    "refresh_rule": "Same power again refreshes its timer to full; never stacks multipliers.",
+    "blocked_use_feedback": "Charge use while a power is on shows a 'wait' wobble and a soft boop; never silent.",
+    "fat_speed_floor": "A speed multiplier is never reduced below 1.25x normal by fat.",
+    "world_egg_persistence": "Cracked egg on the ground; touch gives the power at once (no charge needed). If the queue is full it waits 6 s, blinking (creative L132); what happens after 6 s is not stated.",
+    "world_egg_spawn": "At most 1 egg per section; never section 1; never in a boss arena or bonus cave; flat ground at least 3 tiles from a pit edge; egg chosen from a shuffle bag of unlocked powers (creative L125).",
+    "charge_meter": "Kept as today (game.js:454) for unlocked powers.",
+    "no_heart_or_life_cost": true,
+    "calm_mode": "Same effects, fewer particles, no shake, no vibration.",
+    "source": "dc-creative-spec.md L125-140"
+  },
+  "skins": [
+    {
+      "index": 1,
+      "id": "skin.moss",
+      "slug": "moss",
+      "display_name": "Jungle Moss Camo",
+      "display_name_source": "dc-creative-spec.md L612 (Hermes dc-copy-spec.md names a different 10-skin roster)",
+      "creative_spec_name": "Jungle Moss Camo",
+      "copy_spec_id": null,
+      "tier": 1,
+      "tier_name": "Early Wins",
+      "cosmetic_only": true,
+      "earned_not_bought": true,
+      "visual_hook": "Deep green hide with moss clumps and tiny ferns along the back",
+      "unlock_challenge": "Clear 3 Jungle sections, any difficulty",
+      "difficulty_requirement": "any_difficulty",
+      "difficulty_note": "Any difficulty (Easy, Medium, Hard) per creative L588.",
+      "unlock_toast": null,
+      "flavor_line": null,
+      "copy_status": "pending_hermes: no Hermes unlock toast or flavor line exists for this skin",
+      "source": "dc-creative-spec.md L612"
+    },
+    {
+      "index": 2,
+      "id": "skin.mudsplash",
+      "slug": "mudsplash",
+      "display_name": "Swamp Mud Splash",
+      "display_name_source": "dc-creative-spec.md L613 (Hermes dc-copy-spec.md names a different 10-skin roster)",
+      "creative_spec_name": "Swamp Mud Splash",
+      "copy_spec_id": null,
+      "tier": 1,
+      "tier_name": "Early Wins",
+      "cosmetic_only": true,
+      "earned_not_bought": true,
+      "visual_hook": "Olive hide with brown mud splats and lily-pad spots",
+      "unlock_challenge": "Clear 3 Swamp sections, any difficulty",
+      "difficulty_requirement": "any_difficulty",
+      "difficulty_note": "Any difficulty (Easy, Medium, Hard) per creative L588.",
+      "unlock_toast": null,
+      "flavor_line": null,
+      "copy_status": "pending_hermes: no Hermes unlock toast or flavor line exists for this skin",
+      "source": "dc-creative-spec.md L613"
+    },
+    {
+      "index": 3,
+      "id": "skin.sandstone",
+      "slug": "sandstone",
+      "display_name": "Sandstone Stripes",
+      "display_name_source": "dc-creative-spec.md L614 (Hermes dc-copy-spec.md names a different 10-skin roster)",
+      "creative_spec_name": "Sandstone Stripes",
+      "copy_spec_id": null,
+      "tier": 1,
+      "tier_name": "Early Wins",
+      "cosmetic_only": true,
+      "earned_not_bought": true,
+      "visual_hook": "Warm tan hide with darker sandstone bands",
+      "unlock_challenge": "Clear 3 Desert Badlands sections, any difficulty",
+      "difficulty_requirement": "any_difficulty",
+      "difficulty_note": "Any difficulty (Easy, Medium, Hard) per creative L588.",
+      "unlock_toast": null,
+      "flavor_line": null,
+      "copy_status": "pending_hermes: no Hermes unlock toast or flavor line exists for this skin",
+      "source": "dc-creative-spec.md L614"
+    },
+    {
+      "index": 4,
+      "id": "skin.snowy",
+      "slug": "snowy",
+      "display_name": "Snowy Puff",
+      "display_name_source": "dc-creative-spec.md L615 (Hermes dc-copy-spec.md names a different 10-skin roster)",
+      "creative_spec_name": "Snowy Puff",
+      "copy_spec_id": null,
+      "tier": 1,
+      "tier_name": "Early Wins",
+      "cosmetic_only": true,
+      "earned_not_bought": true,
+      "visual_hook": "Pale blue-white fluffy hide with snow flecks",
+      "unlock_challenge": "Clear 3 Ice Age sections, any difficulty",
+      "difficulty_requirement": "any_difficulty",
+      "difficulty_note": "Any difficulty (Easy, Medium, Hard) per creative L588.",
+      "unlock_toast": null,
+      "flavor_line": null,
+      "copy_status": "pending_hermes: no Hermes unlock toast or flavor line exists for this skin",
+      "source": "dc-creative-spec.md L615"
+    },
+    {
+      "index": 5,
+      "id": "skin.beach",
+      "slug": "beach",
+      "display_name": "Sunny Beach Shell",
+      "display_name_source": "dc-creative-spec.md L616 (Hermes dc-copy-spec.md names a different 10-skin roster)",
+      "creative_spec_name": "Sunny Beach Shell",
+      "copy_spec_id": null,
+      "tier": 1,
+      "tier_name": "Early Wins",
+      "cosmetic_only": true,
+      "earned_not_bought": true,
+      "visual_hook": "Sandy hide with seashell and starfish spots",
+      "unlock_challenge": "Clear 3 Beach sections, any difficulty",
+      "difficulty_requirement": "any_difficulty",
+      "difficulty_note": "Any difficulty (Easy, Medium, Hard) per creative L588.",
+      "unlock_toast": null,
+      "flavor_line": null,
+      "copy_status": "pending_hermes: no Hermes unlock toast or flavor line exists for this skin",
+      "source": "dc-creative-spec.md L616"
+    },
+    {
+      "index": 6,
+      "id": "skin.magma",
+      "slug": "magma",
+      "display_name": "Volcanic Magma Rex",
+      "display_name_source": "dc-creative-spec.md L617 (Hermes dc-copy-spec.md names a different 10-skin roster)",
+      "creative_spec_name": "Volcanic Magma Rex",
+      "copy_spec_id": null,
+      "tier": 2,
+      "tier_name": "Biome Mastery",
+      "cosmetic_only": true,
+      "earned_not_bought": true,
+      "visual_hook": "Charcoal hide with glowing orange lava cracks",
+      "unlock_challenge": "Beat a boss whose boss zone was Volcanic",
+      "difficulty_requirement": "any_difficulty",
+      "difficulty_note": "Any difficulty (Easy, Medium, Hard) per creative L588.",
+      "unlock_toast": null,
+      "flavor_line": null,
+      "copy_status": "pending_hermes: no Hermes unlock toast or flavor line exists for this skin",
+      "source": "dc-creative-spec.md L617"
+    },
+    {
+      "index": 7,
+      "id": "skin.glacial",
+      "slug": "glacial",
+      "display_name": "Glacial Crystal Spikes",
+      "display_name_source": "dc-creative-spec.md L618 (Hermes dc-copy-spec.md names a different 10-skin roster)",
+      "creative_spec_name": "Glacial Crystal Spikes",
+      "copy_spec_id": null,
+      "tier": 2,
+      "tier_name": "Biome Mastery",
+      "cosmetic_only": true,
+      "earned_not_bought": true,
+      "visual_hook": "Icy blue hide with clear crystal spikes on the back",
+      "unlock_challenge": "Clear 5 Ice Age sections cleanly (lifetime total)",
+      "difficulty_requirement": "any_difficulty",
+      "difficulty_note": "Any difficulty (Easy, Medium, Hard) per creative L588.",
+      "unlock_toast": null,
+      "flavor_line": null,
+      "copy_status": "pending_hermes: no Hermes unlock toast or flavor line exists for this skin",
+      "source": "dc-creative-spec.md L618"
+    },
+    {
+      "index": 8,
+      "id": "skin.amber",
+      "slug": "amber",
+      "display_name": "Amber Fossil Glow",
+      "display_name_source": "dc-creative-spec.md L619 (Hermes dc-copy-spec.md names a different 10-skin roster)",
+      "creative_spec_name": "Amber Fossil Glow",
+      "copy_spec_id": null,
+      "tier": 2,
+      "tier_name": "Biome Mastery",
+      "cosmetic_only": true,
+      "earned_not_bought": true,
+      "visual_hook": "Honey-amber see-through hide with a little fossil shape glowing inside",
+      "unlock_challenge": "Find the secret bonus room 3 times (lifetime)",
+      "difficulty_requirement": "any_difficulty",
+      "difficulty_note": "Any difficulty (Easy, Medium, Hard) per creative L588.",
+      "unlock_toast": null,
+      "flavor_line": null,
+      "copy_status": "pending_hermes: no Hermes unlock toast or flavor line exists for this skin",
+      "source": "dc-creative-spec.md L619"
+    },
+    {
+      "index": 9,
+      "id": "skin.canopy",
+      "slug": "canopy",
+      "display_name": "Canopy Bloom",
+      "display_name_source": "dc-creative-spec.md L620 (Hermes dc-copy-spec.md names a different 10-skin roster)",
+      "creative_spec_name": "Canopy Bloom",
+      "copy_spec_id": null,
+      "tier": 2,
+      "tier_name": "Biome Mastery",
+      "cosmetic_only": true,
+      "earned_not_bought": true,
+      "visual_hook": "Jungle green hide with flowers and vines",
+      "unlock_challenge": "Clear 5 Jungle sections cleanly (lifetime total)",
+      "difficulty_requirement": "any_difficulty",
+      "difficulty_note": "Any difficulty (Easy, Medium, Hard) per creative L588.",
+      "unlock_toast": null,
+      "flavor_line": null,
+      "copy_status": "pending_hermes: no Hermes unlock toast or flavor line exists for this skin",
+      "source": "dc-creative-spec.md L620"
+    },
+    {
+      "index": 10,
+      "id": "skin.tidepool",
+      "slug": "tidepool",
+      "display_name": "Tidepool Sparkle",
+      "display_name_source": "dc-creative-spec.md L621 (Hermes dc-copy-spec.md names a different 10-skin roster)",
+      "creative_spec_name": "Tidepool Sparkle",
+      "copy_spec_id": null,
+      "tier": 2,
+      "tier_name": "Biome Mastery",
+      "cosmetic_only": true,
+      "earned_not_bought": true,
+      "visual_hook": "Sea-green hide with shiny wet scales and tiny shells",
+      "unlock_challenge": "Clear 5 Beach sections cleanly (lifetime total)",
+      "difficulty_requirement": "any_difficulty",
+      "difficulty_note": "Any difficulty (Easy, Medium, Hard) per creative L588.",
+      "unlock_toast": null,
+      "flavor_line": null,
+      "copy_status": "pending_hermes: no Hermes unlock toast or flavor line exists for this skin",
+      "source": "dc-creative-spec.md L621"
+    },
+    {
+      "index": 11,
+      "id": "skin.raptor",
+      "slug": "raptor",
+      "display_name": "Rainbow Feathered Raptor",
+      "display_name_source": "dc-creative-spec.md L622 (Hermes dc-copy-spec.md names a different 10-skin roster)",
+      "creative_spec_name": "Rainbow Feathered Raptor",
+      "copy_spec_id": null,
+      "tier": 3,
+      "tier_name": "Skill & Streak Feats",
+      "cosmetic_only": true,
+      "earned_not_bought": true,
+      "visual_hook": "Bright feather coat in rainbow bands, feather crest",
+      "unlock_challenge": "Win 3 Rival Race challenges in one run",
+      "difficulty_requirement": "any_difficulty",
+      "difficulty_note": "Any difficulty (Easy, Medium, Hard) per creative L588.",
+      "unlock_toast": null,
+      "flavor_line": null,
+      "copy_status": "pending_hermes: no Hermes unlock toast or flavor line exists for this skin",
+      "source": "dc-creative-spec.md L622"
+    },
+    {
+      "index": 12,
+      "id": "skin.boneplate",
+      "slug": "boneplate",
+      "display_name": "Apex Bone-Plate",
+      "display_name_source": "dc-creative-spec.md L623 (Hermes dc-copy-spec.md names a different 10-skin roster)",
+      "creative_spec_name": "Apex Bone-Plate",
+      "copy_spec_id": null,
+      "tier": 3,
+      "tier_name": "Skill & Streak Feats",
+      "cosmetic_only": true,
+      "earned_not_bought": true,
+      "visual_hook": "Cream bone armour plates over a dark hide",
+      "unlock_challenge": "Finish 5 clean sections in a row in one run, any difficulty",
+      "difficulty_requirement": "any_difficulty",
+      "difficulty_note": "Any difficulty (Easy, Medium, Hard) per creative L588.",
+      "unlock_toast": null,
+      "flavor_line": null,
+      "copy_status": "pending_hermes: no Hermes unlock toast or flavor line exists for this skin",
+      "source": "dc-creative-spec.md L623"
+    },
+    {
+      "index": 13,
+      "id": "skin.silly",
+      "slug": "silly",
+      "display_name": "Silly Spots",
+      "display_name_source": "dc-creative-spec.md L624 (Hermes dc-copy-spec.md names a different 10-skin roster)",
+      "creative_spec_name": "Silly Spots",
+      "copy_spec_id": null,
+      "tier": 3,
+      "tier_name": "Skill & Streak Feats",
+      "cosmetic_only": true,
+      "earned_not_bought": true,
+      "visual_hook": "Playful purple hide with big wobbly spots",
+      "unlock_challenge": "Catch 10 Silly Humans in total (Hard only, lifetime)",
+      "difficulty_requirement": "hard_only",
+      "difficulty_note": "Hard-only gate as written in creative spec. Counts Hard catches only. Now that the Silly Cave-Person appears on all difficulties (CEO ruling 1), whether Easy/Medium catches should count is not ruled; kept as written. Flag for Game Builder.",
+      "unlock_toast": null,
+      "flavor_line": null,
+      "copy_status": "pending_hermes: no Hermes unlock toast or flavor line exists for this skin",
+      "source": "dc-creative-spec.md L624"
+    },
+    {
+      "index": 14,
+      "id": "skin.night",
+      "slug": "night",
+      "display_name": "Starry Night Hide",
+      "display_name_source": "dc-creative-spec.md L625 (Hermes dc-copy-spec.md names a different 10-skin roster)",
+      "creative_spec_name": "Starry Night Hide",
+      "copy_spec_id": null,
+      "tier": 3,
+      "tier_name": "Skill & Streak Feats",
+      "cosmetic_only": true,
+      "earned_not_bought": true,
+      "visual_hook": "Dark blue hide with twinkling stars, glowing at night",
+      "unlock_challenge": "Finish 3 clean sections in a row during the night part of the day/night cycle",
+      "difficulty_requirement": "any_difficulty",
+      "difficulty_note": "Any difficulty (Easy, Medium, Hard) per creative L588.",
+      "unlock_toast": null,
+      "flavor_line": null,
+      "copy_status": "pending_hermes: no Hermes unlock toast or flavor line exists for this skin",
+      "source": "dc-creative-spec.md L625"
+    },
+    {
+      "index": 15,
+      "id": "skin.meteor",
+      "slug": "meteor",
+      "display_name": "Meteor-Scarred Titan",
+      "display_name_source": "dc-creative-spec.md L626 (Hermes dc-copy-spec.md names a different 10-skin roster)",
+      "creative_spec_name": "Meteor-Scarred Titan",
+      "copy_spec_id": null,
+      "tier": 4,
+      "tier_name": "Boss & Hard Prestige",
+      "cosmetic_only": true,
+      "earned_not_bought": true,
+      "visual_hook": "Rocky grey hide with glowing meteor craters",
+      "unlock_challenge": "Survive 5 Meteor Shower challenges in total on Hard",
+      "difficulty_requirement": "hard_only",
+      "difficulty_note": "Hard-only gate as written in creative spec.",
+      "unlock_toast": null,
+      "flavor_line": null,
+      "copy_status": "pending_hermes: no Hermes unlock toast or flavor line exists for this skin",
+      "source": "dc-creative-spec.md L626"
+    },
+    {
+      "index": 16,
+      "id": "skin.lavaking",
+      "slug": "lavaking",
+      "display_name": "Lava Flow King",
+      "display_name_source": "dc-creative-spec.md L627 (Hermes dc-copy-spec.md names a different 10-skin roster)",
+      "creative_spec_name": "Lava Flow King",
+      "copy_spec_id": null,
+      "tier": 4,
+      "tier_name": "Boss & Hard Prestige",
+      "cosmetic_only": true,
+      "earned_not_bought": true,
+      "visual_hook": "Black hide with flowing lava stripes and a smoky aura",
+      "unlock_challenge": "Survive 5 Lava Flow challenges in total on Hard",
+      "difficulty_requirement": "hard_only",
+      "difficulty_note": "Hard-only gate as written in creative spec.",
+      "unlock_toast": null,
+      "flavor_line": null,
+      "copy_status": "pending_hermes: no Hermes unlock toast or flavor line exists for this skin",
+      "source": "dc-creative-spec.md L627"
+    },
+    {
+      "index": 17,
+      "id": "skin.hardhide",
+      "slug": "hardhide",
+      "display_name": "Hard-Mode Iron Hide",
+      "display_name_source": "dc-creative-spec.md L628 (Hermes dc-copy-spec.md names a different 10-skin roster)",
+      "creative_spec_name": "Hard-Mode Iron Hide",
+      "copy_spec_id": null,
+      "tier": 4,
+      "tier_name": "Boss & Hard Prestige",
+      "cosmetic_only": true,
+      "earned_not_bought": true,
+      "visual_hook": "Steel-grey plated hide with rivets",
+      "unlock_challenge": "Beat 10 bosses on Hard (lifetime)",
+      "difficulty_requirement": "hard_only",
+      "difficulty_note": "Hard-only gate as written in creative spec.",
+      "unlock_toast": null,
+      "flavor_line": null,
+      "copy_status": "pending_hermes: no Hermes unlock toast or flavor line exists for this skin",
+      "source": "dc-creative-spec.md L628"
+    },
+    {
+      "index": 18,
+      "id": "skin.champion",
+      "slug": "champion",
+      "display_name": "Champion Gold Rex",
+      "display_name_source": "dc-creative-spec.md L629 (Hermes dc-copy-spec.md names a different 10-skin roster)",
+      "creative_spec_name": "Champion Gold Rex",
+      "copy_spec_id": null,
+      "tier": 4,
+      "tier_name": "Boss & Hard Prestige",
+      "cosmetic_only": true,
+      "earned_not_bought": true,
+      "visual_hook": "Shining gold hide with a laurel pattern",
+      "unlock_challenge": "Become DINO CHAMPION (beat all 20 bosses) on Hard",
+      "difficulty_requirement": "hard_only",
+      "difficulty_note": "CEO ruling: Hard only. Creative L629 said 'on Medium or Hard'.",
+      "unlock_toast": null,
+      "flavor_line": null,
+      "copy_status": "pending_hermes: no Hermes unlock toast or flavor line exists for this skin",
+      "source": "dc-creative-spec.md L629"
+    },
+    {
+      "index": 19,
+      "id": "skin.fossilking",
+      "slug": "fossilking",
+      "display_name": "Ancient Fossil King",
+      "display_name_source": "dc-creative-spec.md L630 (Hermes dc-copy-spec.md names a different 10-skin roster)",
+      "creative_spec_name": "Ancient Fossil King",
+      "copy_spec_id": null,
+      "tier": 5,
+      "tier_name": "Secret Prehistoric Legends",
+      "cosmetic_only": true,
+      "earned_not_bought": true,
+      "visual_hook": "Stone-grey fossil bones showing through the hide",
+      "unlock_challenge": "Secret: in one bonus room visit, eat all 40 people, all 6 dash pellets and the diamond (`game.js:335–336`); do this 3 times",
+      "difficulty_requirement": "any_difficulty",
+      "difficulty_note": "Any difficulty (Easy, Medium, Hard) per creative L588.",
+      "unlock_toast": null,
+      "flavor_line": null,
+      "copy_status": "pending_hermes: no Hermes unlock toast or flavor line exists for this skin",
+      "source": "dc-creative-spec.md L630"
+    },
+    {
+      "index": 20,
+      "id": "skin.comet",
+      "slug": "comet",
+      "display_name": "Comet Tail Legend",
+      "display_name_source": "dc-creative-spec.md L631 (Hermes dc-copy-spec.md names a different 10-skin roster)",
+      "creative_spec_name": "Comet Tail Legend",
+      "copy_spec_id": null,
+      "tier": 5,
+      "tier_name": "Secret Prehistoric Legends",
+      "cosmetic_only": true,
+      "earned_not_bought": true,
+      "visual_hook": "Deep space hide with a glowing comet trail on the body",
+      "unlock_challenge": "Secret: finish 10 clean sections in a row in one run on Hard",
+      "difficulty_requirement": "hard_only",
+      "difficulty_note": "Hard-only gate as written in creative spec.",
+      "unlock_toast": null,
+      "flavor_line": null,
+      "copy_status": "pending_hermes: no Hermes unlock toast or flavor line exists for this skin",
+      "source": "dc-creative-spec.md L631"
+    }
+  ],
+  "skin_system_rules": {
+    "count": 20,
+    "tier_counts": {
+      "1": 5,
+      "2": 5,
+      "3": 4,
+      "4": 4,
+      "5": 2
+    },
+    "cosmetic_only": true,
+    "earned_not_bought": true,
+    "on_top_of_existing": "Added on top of the 6 existing dinos and 12 existing colours; nothing removed (creative L582).",
+    "save_key": "dinoColossus_Skins (creative L684)",
+    "source": "dc-creative-spec.md L581-643"
+  },
+  "how_to_play": {
+    "hearts": 5,
+    "lives": 5,
+    "belly_protects_hearts": true,
+    "hearts_lives_source": "game.js:153, 189, 200 (as cited by both specs)",
+    "controls": {
+      "touch": [
+        "Tap the arrows to run",
+        "Tap JUMP to jump",
+        "Tap ATTACK"
+      ],
+      "keyboard": {
+        "move": [
+          "Arrow keys",
+          "W",
+          "A",
+          "S",
+          "D"
+        ],
+        "jump": "Space",
+        "power": "E",
+        "attack": "F"
+      },
+      "esc_pause": "Not listed: Esc does nothing today; Hermes Esc variant (copy L231) only after pause exists."
+    },
+    "lines": [
+      {
+        "copy_line": 273,
+        "visible": "🦖 Hi! You are a big, hungry dino!",
+        "data_say": "Hi! You are a big, hungry dino!",
+        "source": "dc-copy-spec.md L273"
+      },
+      {
+        "copy_line": 274,
+        "visible": "◀ ▶ Tap the arrows to run. Tap JUMP to jump.",
+        "data_say": "Tap the arrows to run. Tap jump to jump.",
+        "source": "dc-copy-spec.md L274"
+      },
+      {
+        "copy_line": 275,
+        "visible": "🧍 Eat cave people and little animals. Yum!",
+        "data_say": "Eat cave people and little animals. Yum!",
+        "source": "dc-copy-spec.md L275"
+      },
+      {
+        "copy_line": 276,
+        "visible": "🍔 Eat a lot, and your belly gets FAT. You walk slowly and waddle.",
+        "data_say": "Eat a lot, and your belly gets fat. You walk slowly and waddle.",
+        "source": "dc-copy-spec.md L276"
+      },
+      {
+        "copy_line": 277,
+        "visible": "💨 Eat even more, and you curl into a ball. ZOOM! You roll super fast!",
+        "data_say": "Eat even more, and you curl into a ball. Zoom! You roll super fast!",
+        "source": "dc-copy-spec.md L277"
+      },
+      {
+        "copy_line": 278,
+        "visible": "🌋 Run to a volcano. Your dino burps everyone into it. BOOM! They float down safe. 🪂",
+        "data_say": "Run to a volcano. Your dino burps everyone into it. Boom! They float down safe.",
+        "source": "dc-copy-spec.md L278"
+      },
+      {
+        "copy_line": 279,
+        "visible": "🔥 Watch out for lava, rocks, and falling stars. Jump over them!",
+        "data_say": "Watch out for lava, rocks, and falling stars. Jump over them!",
+        "source": "dc-copy-spec.md L279"
+      },
+      {
+        "copy_line": 280,
+        "visible": "🗡️ Spear people poke from the side! Jump on their heads and they pop. Do not run into the spear.",
+        "data_say": "Spear people poke from the side. Jump on their heads and they pop. Do not run into the spear.",
+        "source": "dc-copy-spec.md L280"
+      },
+      {
+        "copy_line": 281,
+        "visible": "👑 There are 20 boss dinos! Each one is new, and each one is harder.",
+        "data_say": "There are 20 boss dinos. Each one is new, and each one is harder.",
+        "source": "dc-copy-spec.md L281"
+      },
+      {
+        "copy_line": 282,
+        "visible": "🔨 Grab the falling weapons and tap ATTACK. Or jump on the boss's head when it is dizzy.",
+        "data_say": "Grab the falling weapons and tap attack. Or jump on the boss's head when it is dizzy.",
+        "source": "dc-copy-spec.md L282"
+      },
+      {
+        "copy_line": 283,
+        "visible": "🏆 Beat a boss, then keep going. Beat all 20 to be the DINO CHAMPION!",
+        "data_say": "Beat a boss, then keep going. Beat all 20 to be the Dino Champion!",
+        "source": "dc-copy-spec.md L283"
+      },
+      {
+        "copy_line": 284,
+        "visible": "▶ If you close the game, tap CONTINUE to go on after your last boss.",
+        "data_say": "If you close the game, tap continue to go on after your last boss.",
+        "source": "dc-copy-spec.md L284"
+      },
+      {
+        "copy_line": 285,
+        "visible": "🏠 The house button asks if you want to go to the menu.",
+        "data_say": "The house button asks if you want to go to the menu.",
+        "source": "dc-copy-spec.md L285"
+      },
+      {
+        "copy_line": 286,
+        "visible": "❓ Bump the ? blocks for a surprise.",
+        "data_say": "Bump the question blocks for a surprise.",
+        "source": "dc-copy-spec.md L286"
+      },
+      {
+        "copy_line": 287,
+        "visible": "🧱 Bonk a brick block with your head to break it!",
+        "data_say": "Bonk a brick block with your head to break it!",
+        "source": "dc-copy-spec.md L287"
+      },
+      {
+        "copy_line": 288,
+        "visible": "❤️ You start with 5 hearts and 5 lives.",
+        "data_say": "You start with 5 hearts and 5 lives.",
+        "source": "dc-copy-spec.md L288"
+      },
+      {
+        "visible": "🍔 If you have food in your belly and get bumped, you lose the food, not a heart. If your belly is empty, a bump costs 1 heart. Lava and pits always cost 1 heart. No hearts left? You lose 1 life and get 5 hearts back.",
+        "data_say": "If you have food in your belly and get bumped, you lose the food, not a heart. If your belly is empty, a bump costs 1 heart. Lava and pits always cost 1 heart. No hearts left? You lose 1 life and get 5 hearts back.",
+        "source": "dc-creative-spec.md L351 (belly-protects-hearts rule)",
+        "emoji_note": "Leading emoji not specified by creative; chosen to match the belly line. UI may change it."
+      },
+      {
+        "copy_line": 289,
+        "visible": "🏆 Get a Top 10 score and put in your name!",
+        "data_say": "Get a Top 10 score and put in your name!",
+        "source": "dc-copy-spec.md L289"
+      },
+      {
+        "copy_line": 290,
+        "visible": "⚡ You can earn powers as you play! The list below shows each power and how to get it.",
+        "data_say": "You can earn powers as you play! The list below shows each power and how to get it.",
+        "source": "dc-copy-spec.md L290"
+      },
+      {
+        "copy_line": 291,
+        "visible": "🟢 Easy is a little tough. Medium is tougher. Hard is super tough!",
+        "data_say": "Easy is a little tough. Medium is tougher. Hard is super tough!",
+        "source": "dc-copy-spec.md L291"
+      },
+      {
+        "copy_line": 292,
+        "visible": "🤪 A hidden Silly Cave-Person walks away from your dino. Chase it and eat it to see a weird trick!",
+        "data_say": "A hidden Silly Cave-Person walks away from your dino. Chase it and eat it to see a weird trick!",
+        "source": "dc-copy-spec.md L292 wording, 'On Hard, ' removed per CEO ruling 1 (all difficulties)",
+        "change": "Removed 'On Hard,' because the Silly Cave-Person now appears on Easy, Medium and Hard."
+      },
+      {
+        "copy_line": 293,
+        "visible": "🌋 Levels get harder as you get close to a boss.",
+        "data_say": "Levels get harder as you get close to a boss.",
+        "source": "dc-copy-spec.md L293"
+      },
+      {
+        "copy_line": 294,
+        "visible": "⌨️ Computer: arrow keys or WASD to move, Space to jump, E for power, F to attack.",
+        "data_say": "Computer: arrow keys, or W, A, S and D, to move. Space to jump. E for power. F to attack.",
+        "source": "dc-copy-spec.md L294"
+      },
+      {
+        "visible": "🥚 Crack a dino egg to get a new power!",
+        "data_say": "Crack a dino egg to get a new power!",
+        "source": "dc-creative-spec.md L358 (only if power eggs ship)",
+        "conditional": true
+      }
+    ],
+    "read_aloud": {
+      "vo_read_aloud": true,
+      "rule": "Every line carries data_say so 'Read to me' speaks it (game.js:106); natural, non-robotic voice for slow readers."
+    },
+    "notes": [
+      "Powers line no longer names only 3 powers, so it stays true for 10.",
+      "Belly-rule line emoji is a placeholder choice."
+    ]
+  },
+  "diets": {
+    "all_dinos_can_eat_all_survival_food": true,
+    "rule_zero": "Every dino can eat everything it needs: people, critters, little dinos. No dino is locked out of any food, belly growth, or goal (creative L376).",
+    "dinos": [
+      {
+        "dino": "Rexy",
+        "diet": "Carnivore"
+      },
+      {
+        "dino": "Blue",
+        "diet": "Carnivore"
+      },
+      {
+        "dino": "Rosie",
+        "diet": "Carnivore"
+      },
+      {
+        "dino": "Bronto",
+        "diet": "Herbivore"
+      },
+      {
+        "dino": "Sunny",
+        "diet": "Herbivore"
+      },
+      {
+        "dino": "Purps",
+        "diet": "Herbivore"
+      }
+    ],
+    "table": {
+      "Carnivore": {
+        "favorite_snack": "Little dinos and critters",
+        "favorite_bonus": "Favorite snack gives +1 belly sparkle and +10 points",
+        "eat_tell": "Big 'CHOMP!' jaw snap with a tooth sparkle on each eat",
+        "signature_victory_move": "Victory roar and tail swish at section clear",
+        "passive": "Side chomp on littles stays (today)",
+        "pick_label": "Carnivore: loves little dinos!",
+        "badge": "Jagged crest with a fang/claw, label CARNIVORE (creative L1566)"
+      },
+      "Herbivore": {
+        "favorite_snack": "Fern and cycad snack plants (new, small, on ground) and mushrooms",
+        "favorite_bonus": "Same bonus for its favorite snack",
+        "eat_tell": "Big 'MUNCH!' chew with leaf bits flying on each eat",
+        "signature_victory_move": "Happy neck stretch and tail wiggle at section clear",
+        "passive": "Side chomp stays too; fern snacks appear a bit more often",
+        "pick_label": "Herbivore: loves fern snacks!",
+        "badge": "Rounded crest with a fern/leaf, label HERBIVORE (creative L1565)"
+      }
+    },
+    "non_punishing": true,
+    "balance": "Both favorites give the same bonus, so neither diet is better. Snack plants are extra, never required (creative L387).",
+    "goal": "Dino goal stays for all.",
+    "source": "dc-creative-spec.md L365-389, L1561-1566"
+  },
+  "alternate_rosters": {
+    "note": "Hermes content that does not map onto the CEO-locked rosters. Not canonical; kept for Game Builder in case Hermes copy should be swapped in.",
+    "copy_weird_events_unmapped": [
+      {
+        "line": 51,
+        "copy_id": "mega_hiccups",
+        "banner": "HIC! MEGA HICCUPS!",
+        "floating": "HIC! HIC! HIC!",
+        "what": "The dino gets mega hiccups, and each HIC! hops it a tiny bit up in the air with a little puff.",
+        "match": "none"
+      },
+      {
+        "line": 52,
+        "copy_id": "ptero_airlift",
+        "banner": "FLAP! PTERO LIFT!",
+        "floating": "WHEEE! UP HIGH!",
+        "what": "Two friendly pterodactyls grab the dino by its back spikes and flap it up high, then set it down softly.",
+        "match": "theme_only"
+      },
+      {
+        "line": 54,
+        "copy_id": "drum_dance",
+        "banner": "BOOM! CAVE DRUMS!",
+        "floating": "BOOM BOOM! DANCE!",
+        "what": "Cave people beat hollow logs like drums, and the dino can't help dancing, wiggling its tail to the beat.",
+        "match": "none"
+      },
+      {
+        "line": 55,
+        "copy_id": "dino_sneeze",
+        "banner": "ACHOO! BIG SNEEZE!",
+        "floating": "ACHOO! WHOOSH!",
+        "what": "The dino gets a tickly nose and lets out one giant ACHOO! that blows leaves and dust everywhere and scoots it backward.",
+        "match": "theme_only"
+      },
+      {
+        "line": 56,
+        "copy_id": "egg_tumble",
+        "banner": "ROLL! EGG TUMBLE!",
+        "floating": "BONK! EGGS!",
+        "what": "A nest of big dino eggs rolls gently down a hill and bumps the dino, bonk, bonk, bonk, wobbling it around but never cracking.",
+        "match": "none"
+      },
+      {
+        "line": 57,
+        "copy_id": "vine_spin",
+        "banner": "SWISH! VINE SPIN!",
+        "floating": "WHEEE! SPINNY!",
+        "what": "The dino grabs a hanging jungle vine, swings and spins around and around, then lets go and lands dizzy with little stars.",
+        "match": "none"
+      },
+      {
+        "line": 58,
+        "copy_id": "mammoth_cheer",
+        "banner": "YAY! MAMMOTH CHEER!",
+        "floating": "TRUMPET! YAY!",
+        "what": "A herd of woolly mammoths stomps by and trumpets a happy cheer for the dino, who waves back as the ground rumbles.",
+        "match": "none"
+      },
+      {
+        "line": 59,
+        "copy_id": "amber_feet",
+        "banner": "STICKY! SAP FEET!",
+        "floating": "STUCK! WIGGLE!",
+        "what": "The dino steps in sticky tree sap and its feet stick, so it wiggles and tugs until it pops free with a funny squelch.",
+        "match": "none"
+      }
+    ],
+    "copy_power_ups": [
+      {
+        "n": "1",
+        "id": "quake",
+        "name": "Dino Quake",
+        "callout": "DINO QUAKE!",
+        "effect": "Stomp hard! Nearby foes get knocked flat.",
+        "unlock_hint": "Stomp 30 little foes (total).",
+        "line": 101
+      },
+      {
+        "n": "2",
+        "id": "stoneskin",
+        "name": "Stone Skin",
+        "callout": "STONE SKIN!",
+        "effect": "Your skin turns to stone. Bonks can't hurt you for a bit.",
+        "unlock_hint": "Get hit by 10 boulders and still keep going (total).",
+        "line": 102
+      },
+      {
+        "n": "3",
+        "id": "tailsweep",
+        "name": "Tail Sweep",
+        "callout": "TAIL SWEEP!",
+        "effect": "Swish! Your big tail sweeps foes away all around you.",
+        "unlock_hint": "Bowl 20 people or critters while rolling (total).",
+        "line": 103
+      },
+      {
+        "n": "4",
+        "id": "megaroar",
+        "name": "Mega Roar",
+        "callout": "MEGA ROAR!",
+        "effect": "ROAR! Bosses get dizzy, and their throws fly slower.",
+        "unlock_hint": "Beat 5 bosses (total).",
+        "line": 104
+      },
+      {
+        "n": "5",
+        "id": "lavahop",
+        "name": "Lava Hop",
+        "callout": "LAVA HOP!",
+        "effect": "Hop high and leave hot lava dots that zap foes you pass.",
+        "unlock_hint": "Do 10 volcano eruptions (total).",
+        "line": 105
+      },
+      {
+        "n": "6",
+        "id": "eggbubble",
+        "name": "Egg Bubble",
+        "callout": "EGG BUBBLE!",
+        "effect": "A dino egg bubble wraps you. The next bonk pops it, not you.",
+        "unlock_hint": "Find 10 golden eggs in ? blocks (total).",
+        "line": 106
+      }
+    ],
+    "copy_skins": [
+      {
+        "n": "1",
+        "id": "lavarock",
+        "name": "Lava Rock",
+        "tier": "Tough",
+        "visual": "Dark rock skin with hot orange cracks that glow.",
+        "unlock_hint": "Earn 12 stars.",
+        "line": 119
+      },
+      {
+        "n": "2",
+        "id": "fernleaf",
+        "name": "Fern Leaf",
+        "tier": "Tough",
+        "visual": "Leafy green skin with little fern shapes on the back.",
+        "unlock_hint": "Beat 5 bosses in one run.",
+        "line": 120
+      },
+      {
+        "n": "3",
+        "id": "amber",
+        "name": "Amber Shine",
+        "tier": "Tough",
+        "visual": "Shiny honey-gold skin, like a bug caught in amber.",
+        "unlock_hint": "Collect 15 diamonds (total).",
+        "line": 121
+      },
+      {
+        "n": "4",
+        "id": "boneplate",
+        "name": "Bone Plate",
+        "tier": "Tough",
+        "visual": "Cream-white skin with bony plates down the back.",
+        "unlock_hint": "Do 25 volcano eruptions (total).",
+        "line": 122
+      },
+      {
+        "n": "5",
+        "id": "meteor",
+        "name": "Meteor Hide",
+        "tier": "Hero",
+        "visual": "Smoky gray skin with glowing spots like fallen sky rocks.",
+        "unlock_hint": "Beat 10 bosses in one run.",
+        "line": 123
+      },
+      {
+        "n": "6",
+        "id": "moss",
+        "name": "Swamp Moss",
+        "tier": "Hero",
+        "visual": "Deep swamp green with fuzzy moss patches.",
+        "unlock_hint": "Win on Medium (beat all 20 bosses).",
+        "line": 124
+      },
+      {
+        "n": "7",
+        "id": "tar",
+        "name": "Tar Pit",
+        "tier": "Hero",
+        "visual": "Shiny black skin with drippy tar blobs.",
+        "unlock_hint": "Earn 20 stars.",
+        "line": 125
+      },
+      {
+        "n": "8",
+        "id": "volcano",
+        "name": "Volcano King",
+        "tier": "Champion",
+        "visual": "Fiery red skin with lava stripes and smoke puffs.",
+        "unlock_hint": "Beat 15 bosses in one run.",
+        "line": 126
+      },
+      {
+        "n": "9",
+        "id": "fossil",
+        "name": "Fossil Star",
+        "tier": "Champion",
+        "visual": "Stone-tan skin with fossil bones and star shapes.",
+        "unlock_hint": "Win on Hard (beat all 20 bosses).",
+        "line": 127
+      },
+      {
+        "n": "10",
+        "id": "ember",
+        "name": "Ember Crown",
+        "tier": "Champion",
+        "visual": "Glowing ember skin with a crown of little flames.",
+        "unlock_hint": "Earn 30 stars and beat all 20 bosses.",
+        "line": 128
+      }
+    ]
+  },
+  "conflicts_resolved": [
+    {
+      "id": "C01",
+      "topic": "Silly Cave-Person difficulty availability",
+      "creative": "Proposal: add to Easy and Medium (L270); Part 4 checklist says 'Hard-only behaviour unchanged' (L1591)",
+      "copy": "How to Play: 'On Hard, a hidden Silly Cave-Person...' (L224, L292); Hard-only verified at game.js:624, 648 (L240)",
+      "resolution": "CEO ruling 1: all difficulties, calmer on Easy/Medium, wilder on Hard. How to Play silly line drops 'On Hard,'."
+    },
+    {
+      "id": "C02",
+      "topic": "Weird-event roster and IDs",
+      "creative": "12 events WE-01..WE-12 (L291-302)",
+      "copy": "12 events with snake_case ids swamp_toot..amber_feet (L48-59)",
+      "resolution": "Canonical IDs WE-01..WE-12 (CEO ruling 2). Copy ids kept as copy_spec_id where matched. Only 4 events are the same in both files (WE-01/swamp_toot, WE-02/sap_bubble, WE-03/shroom_bounce, WE-07/mud_zoom); 2 are theme-only (WE-05/dino_sneeze, WE-08/ptero_airlift); WE-04, WE-06, WE-09, WE-10, WE-11, WE-12 have no copy counterpart. Copy-only events are listed under alternate_rosters for Game Builder."
+    },
+    {
+      "id": "C03",
+      "topic": "Weird-event banner names",
+      "creative": "e.g. TOOTY TUMMY!, BUBBLE RIDE!, BOUNCY SHROOM! (L291-293)",
+      "copy": "e.g. TOOT! NO RUNNING!, BLOOP! SAP BUBBLE!, BOING! BIG SHROOM! (L48-50)",
+      "resolution": "Hermes banner used as display_name/banner_callout for the 4 matched events; creative name kept as creative_spec_name. Unmatched events keep the creative banner, flagged pending Hermes copy."
+    },
+    {
+      "id": "C04",
+      "topic": "WE-01 control",
+      "creative": "run speed cut to half, not zero (L291); rule 7: sideways control never fully taken (L281)",
+      "copy": "legs stop running for a moment (L48)",
+      "resolution": "Design owns mechanics: half speed."
+    },
+    {
+      "id": "C05",
+      "topic": "WE-07 mud effect",
+      "creative": "ground turns muddy; slides a bit when stopping; 4 s (L297)",
+      "copy": "slips onto a muddy slope and zooms along on its belly (L53)",
+      "resolution": "Design owns mechanics: creative effect and 4 s."
+    },
+    {
+      "id": "C06",
+      "topic": "Weird-event durations",
+      "creative": "1.8 s to 6 s per event (L291-302)",
+      "copy": "every event lasts about 2 to 3 s (L46)",
+      "resolution": "Design owns durations: creative per-event values."
+    },
+    {
+      "id": "C07",
+      "topic": "Weird-event pick rule",
+      "creative": "shuffle bag of all 12; first of a new bag cannot equal last of old bag (L274)",
+      "copy": "one random event per eat, never the same twice in a row (L65)",
+      "resolution": "Shuffle bag (also satisfies no-immediate-repeat)."
+    },
+    {
+      "id": "C08",
+      "topic": "Pre-eat telegraph of the hidden Silly Cave-Person",
+      "creative": "Part 1: keep banner and arrow, add thought bubble with event badge (L272). Part 4: no ring, arrow or 'SILLY HUMAN!' banner while hidden; 4 subtle tells (L1466-1471, L1590)",
+      "copy": "drop pre-eat 'SILLY HUMAN!' banner and bouncing arrow; discovery banner on eat 'FOUND THE SILLY ONE!' and 5 reveal floaters (L26-40)",
+      "resolution": "Hidden design (Jeremy t2844u #4) wins: no pre-eat banner or arrow. Hermes discovery banner and reveal floaters adopted. Part 1 thought bubble not adopted before the eat because it would give the hidden one away; flagged for Game Builder."
+    },
+    {
+      "id": "C09",
+      "topic": "Silly character name",
+      "creative": "'Silly Human' (Part 1, Part 4)",
+      "copy": "'Silly Cave-Person' (L26, L224)",
+      "resolution": "Copy owns wording: display name 'Silly Cave-Person'."
+    },
+    {
+      "id": "C10",
+      "topic": "Power-up roster and count",
+      "creative": "10 powers: Speed Boost, Big Belly, Flame Breath + Meteor Stomp, Tar Bubble Shield, Amber Magnet, Tail-Whip Tornado, Ptero Glide, Stink-Fern Cloud, Mini-Herd (L144-220)",
+      "copy": "6 new powers quake, stoneskin, tailsweep, megaroar, lavahop, eggbubble = 9 total with old 3 (L101-106, L141)",
+      "resolution": "CEO ruling 3 locks 10 power-ups: canonical = creative's 10 with IDs P01-P10. Hermes 6 are a different roster; none adopted. Loose overlaps only: Meteor Stomp~Dino Quake, Tail-Whip Tornado~Tail Sweep, Tar Bubble Shield~Stone Skin/Egg Bubble. Hermes callouts not reused because the powers differ."
+    },
+    {
+      "id": "C11",
+      "topic": "Skin roster and count",
+      "creative": "20 full-body skins, tiers 1-5, skin.* ids (L612-631)",
+      "copy": "10 skins, Tough/Hero/Champion tiers (L119-128); 'Skins go from 12 to 22' (L142)",
+      "resolution": "CEO ruling 4 locks 20 skins: canonical = creative's 20. Hermes 10 not adopted; theme overlaps (amber, boneplate, meteor, moss) are different skins with different gates."
+    },
+    {
+      "id": "C12",
+      "topic": "Skin economy",
+      "creative": "skins earned, never bought; never cost stars (L583)",
+      "copy": "star costs: Lava Rock 12 stars, Tar Pit 20 stars, Ember Crown 30 stars + all 20 bosses (L119, L125, L128)",
+      "resolution": "Earned, never star-bought (creative)."
+    },
+    {
+      "id": "C13",
+      "topic": "Champion Gold Rex #18 difficulty",
+      "creative": "Medium or Hard (L629); open Q2 (L772)",
+      "copy": "no #18; copy's Hard-win skin is 'Fossil Star' (L127)",
+      "resolution": "CEO ruling: hard_only."
+    },
+    {
+      "id": "C14",
+      "topic": "How to Play hearts line",
+      "creative": "'You have 5 hearts and 5 lives.' + belly rule sentences (L351)",
+      "copy": "'You start with 5 hearts and 5 lives.' (L186, L288)",
+      "resolution": "Hermes wording for the count ('start with', since ? blocks can add hearts up to 6); creative belly-protects-hearts sentences added as the next line."
+    },
+    {
+      "id": "C15",
+      "topic": "How to Play silly line",
+      "creative": "'A silly human walks away from your dino. Chase it and eat it to see its silly trick!' (L361)",
+      "copy": "'On Hard, a hidden Silly Cave-Person walks away...' (L224)",
+      "resolution": "Hermes wording, 'Silly Cave-Person' name and 'hidden', with 'On Hard,' removed per CEO ruling 1."
+    },
+    {
+      "id": "C16",
+      "topic": "Computer keys wording",
+      "creative": "'On a computer: arrow keys or W A S D to move, Space to jump, E for power, F to attack.' (L355)",
+      "copy": "'Computer: arrow keys or WASD to move, Space to jump, E for power, F to attack.' with data-say 'W, A, S and D' (L226)",
+      "resolution": "Hermes line (copy owns wording; has voice spelling). Both include WASD and F. Esc variant (L231) not used until pause exists."
+    },
+    {
+      "id": "C17",
+      "topic": "Diet labels",
+      "creative": "Keep Carnivore/Herbivore and make them true with favorite-snack bonuses (L365-389)",
+      "copy": "Replace with shape labels 'Sharp-Tooth Dino' / 'Long-Neck Dino' (L327), unless herbivore gameplay is made different (L331)",
+      "resolution": "CEO ruling 5 locks the Herbivore/Carnivore diet table with non-punishing favorite-snack bonuses, so labels stay Carnivore/Herbivore. Copy's own condition (keep diet names if gameplay differs) is met."
+    }
+  ],
+  "open_for_game_builder": [
+    "Hermes has no display names/callouts for 8 of 12 weird events, for any of the 10 canonical powers, or for any of the 20 canonical skins. Those entries keep creative names and are marked pending_hermes.",
+    "Thought bubble before the eat (creative Part 1) vs hidden Silly Cave-Person.",
+    "Skin #13 Silly Spots: Hard-only catch count now that the Silly Cave-Person is on all difficulties.",
+    "New power unlock order (proposal: one per boss)."
+  ],
+  "not_checked": [
+    "game.js / index.html not re-read for this reconciliation; code facts are as cited by the two specs.",
+    "CEO rulings M-792434 taken from the work order text, not opened in Door (chain rule).",
+    "No device, phone-fit, or VO test."
+  ]
+}

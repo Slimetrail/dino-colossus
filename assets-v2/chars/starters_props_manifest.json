@@ -1,0 +1,236 @@
+{
+  "sheet": "dino_starters_and_props_sheet.png",
+  "width": 2440,
+  "height": 1720,
+  "style_reference": [
+    "assets-v2/skins/dc_skins_20_sheet.png",
+    "assets-v2/chars/dino_boss_families_sheet.png"
+  ],
+  "notes": "Rects include 16px transparent padding around each sprite. anchor_x/anchor_y are fractions of the rect (0.5,1.0 = bottom-center feet/base; star_coin 0.5,0.5 = center). content_box is the tight non-transparent sprite bounds.",
+  "sprites": {
+    "rexy": {
+      "x": 76,
+      "y": 80,
+      "w": 475,
+      "h": 344,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "category": "starter_dino",
+      "facing": "right",
+      "content_box": {
+        "x": 92,
+        "y": 96,
+        "w": 443,
+        "h": 312
+      }
+    },
+    "blue": {
+      "x": 667,
+      "y": 81,
+      "w": 501,
+      "h": 343,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "category": "starter_dino",
+      "facing": "right",
+      "content_box": {
+        "x": 683,
+        "y": 97,
+        "w": 469,
+        "h": 311
+      }
+    },
+    "rosie": {
+      "x": 1262,
+      "y": 80,
+      "w": 520,
+      "h": 344,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "category": "starter_dino",
+      "facing": "right",
+      "content_box": {
+        "x": 1278,
+        "y": 96,
+        "w": 488,
+        "h": 312
+      }
+    },
+    "bronto": {
+      "x": 1922,
+      "y": 60,
+      "w": 408,
+      "h": 364,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "category": "starter_dino",
+      "facing": "right",
+      "content_box": {
+        "x": 1938,
+        "y": 76,
+        "w": 376,
+        "h": 332
+      }
+    },
+    "sunny": {
+      "x": 63,
+      "y": 516,
+      "w": 502,
+      "h": 332,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "category": "starter_dino",
+      "facing": "right",
+      "content_box": {
+        "x": 79,
+        "y": 532,
+        "w": 470,
+        "h": 300
+      }
+    },
+    "purps": {
+      "x": 649,
+      "y": 515,
+      "w": 538,
+      "h": 333,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "category": "starter_dino",
+      "facing": "right",
+      "content_box": {
+        "x": 665,
+        "y": 531,
+        "w": 506,
+        "h": 301
+      }
+    },
+    "little_dino_1": {
+      "x": 1285,
+      "y": 595,
+      "w": 474,
+      "h": 253,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "category": "little_dino",
+      "facing": "right",
+      "content_box": {
+        "x": 1301,
+        "y": 611,
+        "w": 442,
+        "h": 221
+      }
+    },
+    "little_dino_2": {
+      "x": 1841,
+      "y": 574,
+      "w": 570,
+      "h": 274,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "category": "little_dino",
+      "facing": "right",
+      "content_box": {
+        "x": 1857,
+        "y": 590,
+        "w": 538,
+        "h": 242
+      }
+    },
+    "bush_fern": {
+      "x": 142,
+      "y": 978,
+      "w": 344,
+      "h": 294,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "category": "world_prop",
+      "facing": "none",
+      "content_box": {
+        "x": 158,
+        "y": 994,
+        "w": 312,
+        "h": 262
+      }
+    },
+    "mushroom_giant": {
+      "x": 763,
+      "y": 960,
+      "w": 309,
+      "h": 312,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "category": "world_prop",
+      "facing": "none",
+      "content_box": {
+        "x": 779,
+        "y": 976,
+        "w": 277,
+        "h": 280
+      }
+    },
+    "tree_cycad": {
+      "x": 1361,
+      "y": 918,
+      "w": 322,
+      "h": 354,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "category": "world_prop",
+      "facing": "none",
+      "content_box": {
+        "x": 1377,
+        "y": 934,
+        "w": 290,
+        "h": 322
+      }
+    },
+    "block_stone": {
+      "x": 1982,
+      "y": 979,
+      "w": 288,
+      "h": 293,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "category": "world_prop",
+      "facing": "none",
+      "content_box": {
+        "x": 1998,
+        "y": 995,
+        "w": 256,
+        "h": 261
+      }
+    },
+    "block_mystery": {
+      "x": 174,
+      "y": 1404,
+      "w": 280,
+      "h": 292,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "category": "world_prop",
+      "facing": "none",
+      "content_box": {
+        "x": 190,
+        "y": 1420,
+        "w": 248,
+        "h": 260
+      }
+    },
+    "star_coin": {
+      "x": 783,
+      "y": 1367,
+      "w": 269,
+      "h": 258,
+      "anchor_x": 0.5,
+      "anchor_y": 0.5,
+      "category": "pickup",
+      "facing": "none",
+      "content_box": {
+        "x": 799,
+        "y": 1383,
+        "w": 237,
+        "h": 226
+      }
+    }
+  }
+}

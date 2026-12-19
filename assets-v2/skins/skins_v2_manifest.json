@@ -1,0 +1,955 @@
+{
+  "schema_version": "2.0",
+  "project": "Dino Colossus",
+  "work_order": "WO-DC-ART-SKINS-2",
+  "asset_sheet": "dc_skins_20_sheet.png",
+  "art_direction": "Stylized-but-grounded prehistoric high-DPI art (SlimeTrail default, CEO Lock #3): volumetric directional shading, layered organic/mineral surface detail, subtle actor rim outlines for Desert Badlands / Ice Age / Beach legibility, and unobstructed head/back/tail Dress-Up anchor zones.",
+  "spec_alignment_notes": {
+    "primary_roster_source": "/workspace/projects/dino-colossus/specs/part2_skins_progression.md (all 20 skins across 5 mastery tiers)",
+    "copy_spec_source": "/workspace/projects/dino-colossus/specs/dc-copy-spec.md (Part B only lists an earlier 10-skin star-cost proposal; overlapping IDs are cross-referenced via copy_spec_ref, and descriptions follow Hermes's 1st-grade-friendly 100% prehistoric tone rule)",
+    "ceo_locks_applied": [
+      "CEO Lock #2: All 20 skins are cosmetic_only=true; Champion Gold Rex (#18) unlock rule is Hard-only (overriding part2_skins_progression.md's earlier 'Medium or Hard' draft).",
+      "CEO Lock #3: Subtle actor rim outline specified per skin (rim_outline hex) for crisp figure-ground contrast against Desert Badlands (#f0b878/#d9a441), Ice Age (#a8d8ff/#f2fbff), and Beach (#6fc3ff/#f6dc8a) backdrops."
+    ]
+  },
+  "anchor_zones_convention": {
+    "coordinate_space": "Normalized [x, y] within the full-body dino sprite bounding box (0,0 = top-left, 1,1 = bottom-right, dino facing right).",
+    "head_hat": [
+      0.74,
+      0.17
+    ],
+    "back_accessory": [
+      0.47,
+      0.41
+    ],
+    "tail_trail": [
+      0.06,
+      0.62
+    ],
+    "conflict_rules": "Hats sit cleanly on head_hat crown; #11 Rainbow Feathered Raptor's swept-back feather crest renders behind hats. Back spikes/plates (#7, #12, #17) stay low-profile at back_accessory so capes, wings, and backpacks layer cleanly on top."
+  },
+  "tiers": [
+    {
+      "tier": 1,
+      "name": "Early Wins",
+      "badge_shape": "circle",
+      "badge_icon": "egg",
+      "badge_color": "#43A047",
+      "count": 5
+    },
+    {
+      "tier": 2,
+      "name": "Biome Mastery",
+      "badge_shape": "square",
+      "badge_icon": "leaf",
+      "badge_color": "#1E88E5",
+      "count": 5
+    },
+    {
+      "tier": 3,
+      "name": "Skill & Streak Feats",
+      "badge_shape": "triangle",
+      "badge_icon": "bolt",
+      "badge_color": "#8E24AA",
+      "count": 4
+    },
+    {
+      "tier": 4,
+      "name": "Boss & Hard Prestige",
+      "badge_shape": "pentagon",
+      "badge_icon": "crown",
+      "badge_color": "#FB8C00",
+      "count": 4
+    },
+    {
+      "tier": 5,
+      "name": "Secret Prehistoric Legends",
+      "badge_shape": "star",
+      "badge_icon": "comet",
+      "badge_color": "#FBC02D",
+      "count": 2
+    }
+  ],
+  "skins": [
+    {
+      "index": 1,
+      "id": "skin.moss",
+      "display_name": "Jungle Moss Camo",
+      "copy_spec_ref": "fernleaf / moss",
+      "description": "Deep forest green hide with soft moss clumps and little fern leaves along the back.",
+      "tier": 1,
+      "tier_name": "Early Wins",
+      "unlock_rule": "Clear 3 Jungle sections (any difficulty).",
+      "hard_only": false,
+      "cosmetic_only": true,
+      "colors": {
+        "body": "#2D5A35",
+        "belly": "#8AA86B",
+        "accent": "#6BBF4E",
+        "stripe": "#1C3B22",
+        "pattern": "#4E8B3D",
+        "rim_outline": "#132917",
+        "eye": "#F5C542"
+      },
+      "pattern_type": "moss_camo",
+      "vfx_flags": {
+        "glow": false,
+        "shimmer": false,
+        "scales": true,
+        "feathers": false,
+        "cracks": false,
+        "particles": "none"
+      },
+      "anchor_zones": {
+        "head_hat": [
+          0.74,
+          0.17
+        ],
+        "back_accessory": [
+          0.47,
+          0.41
+        ],
+        "tail_trail": [
+          0.06,
+          0.62
+        ]
+      }
+    },
+    {
+      "index": 2,
+      "id": "skin.mudsplash",
+      "display_name": "Swamp Mud Splash",
+      "copy_spec_ref": "moss",
+      "description": "Olive swamp hide with warm mud splashes and round lily-pad spots.",
+      "tier": 1,
+      "tier_name": "Early Wins",
+      "unlock_rule": "Clear 3 Swamp sections (any difficulty).",
+      "hard_only": false,
+      "cosmetic_only": true,
+      "colors": {
+        "body": "#566438",
+        "belly": "#A69E72",
+        "accent": "#7FA650",
+        "stripe": "#4B3524",
+        "pattern": "#6B4C32",
+        "rim_outline": "#221C14",
+        "eye": "#E8A838"
+      },
+      "pattern_type": "mud_splash",
+      "vfx_flags": {
+        "glow": false,
+        "shimmer": false,
+        "scales": true,
+        "feathers": false,
+        "cracks": false,
+        "particles": "none"
+      },
+      "anchor_zones": {
+        "head_hat": [
+          0.74,
+          0.17
+        ],
+        "back_accessory": [
+          0.47,
+          0.41
+        ],
+        "tail_trail": [
+          0.06,
+          0.62
+        ]
+      }
+    },
+    {
+      "index": 3,
+      "id": "skin.sandstone",
+      "display_name": "Sandstone Stripes",
+      "copy_spec_ref": null,
+      "description": "Warm canyon tan hide wrapped in bold dark sandstone bands.",
+      "tier": 1,
+      "tier_name": "Early Wins",
+      "unlock_rule": "Clear 3 Desert Badlands sections (any difficulty).",
+      "hard_only": false,
+      "cosmetic_only": true,
+      "colors": {
+        "body": "#C99257",
+        "belly": "#EAD0A2",
+        "accent": "#E0A863",
+        "stripe": "#7D4422",
+        "pattern": "#A35D2E",
+        "rim_outline": "#3B2010",
+        "eye": "#2D8A6E"
+      },
+      "pattern_type": "sandstone_bands",
+      "vfx_flags": {
+        "glow": false,
+        "shimmer": false,
+        "scales": true,
+        "feathers": false,
+        "cracks": false,
+        "particles": "none"
+      },
+      "anchor_zones": {
+        "head_hat": [
+          0.74,
+          0.17
+        ],
+        "back_accessory": [
+          0.47,
+          0.41
+        ],
+        "tail_trail": [
+          0.06,
+          0.62
+        ]
+      }
+    },
+    {
+      "index": 4,
+      "id": "skin.snowy",
+      "display_name": "Snowy Puff",
+      "copy_spec_ref": null,
+      "description": "Fluffy glacier-white hide dusted with cool ice-blue snow flecks.",
+      "tier": 1,
+      "tier_name": "Early Wins",
+      "unlock_rule": "Clear 3 Ice Age sections (any difficulty).",
+      "hard_only": false,
+      "cosmetic_only": true,
+      "colors": {
+        "body": "#DCEBF5",
+        "belly": "#F4FAFF",
+        "accent": "#9EC8E6",
+        "stripe": "#6D9BC0",
+        "pattern": "#FFFFFF",
+        "rim_outline": "#1D354D",
+        "eye": "#2D7FF9"
+      },
+      "pattern_type": "snow_flecks",
+      "vfx_flags": {
+        "glow": false,
+        "shimmer": true,
+        "scales": false,
+        "feathers": true,
+        "cracks": false,
+        "particles": "snow_flecks"
+      },
+      "anchor_zones": {
+        "head_hat": [
+          0.74,
+          0.17
+        ],
+        "back_accessory": [
+          0.47,
+          0.41
+        ],
+        "tail_trail": [
+          0.06,
+          0.62
+        ]
+      }
+    },
+    {
+      "index": 5,
+      "id": "skin.beach",
+      "display_name": "Sunny Beach Shell",
+      "copy_spec_ref": null,
+      "description": "Warm sandy hide marked with spiral seashells and bright coral starfish.",
+      "tier": 1,
+      "tier_name": "Early Wins",
+      "unlock_rule": "Clear 3 Beach sections (any difficulty).",
+      "hard_only": false,
+      "cosmetic_only": true,
+      "colors": {
+        "body": "#D8B376",
+        "belly": "#F6E5BD",
+        "accent": "#E86A58",
+        "stripe": "#2F9BA6",
+        "pattern": "#F2D5A0",
+        "rim_outline": "#3A2A1A",
+        "eye": "#1F8A9E"
+      },
+      "pattern_type": "beach_shells",
+      "vfx_flags": {
+        "glow": false,
+        "shimmer": false,
+        "scales": true,
+        "feathers": false,
+        "cracks": false,
+        "particles": "none"
+      },
+      "anchor_zones": {
+        "head_hat": [
+          0.74,
+          0.17
+        ],
+        "back_accessory": [
+          0.47,
+          0.41
+        ],
+        "tail_trail": [
+          0.06,
+          0.62
+        ]
+      }
+    },
+    {
+      "index": 6,
+      "id": "skin.magma",
+      "display_name": "Volcanic Magma Rex",
+      "copy_spec_ref": "lavarock",
+      "description": "Dark charcoal rock hide split by glowing hot orange lava cracks.",
+      "tier": 2,
+      "tier_name": "Biome Mastery",
+      "unlock_rule": "Beat a boss whose boss zone was Volcanic (any difficulty).",
+      "hard_only": false,
+      "cosmetic_only": true,
+      "colors": {
+        "body": "#2E2A2B",
+        "belly": "#4B3B36",
+        "accent": "#FF5E1A",
+        "stripe": "#FFAE19",
+        "pattern": "#FF3B00",
+        "rim_outline": "#FF7B29",
+        "eye": "#FFD43B"
+      },
+      "pattern_type": "volcanic_cracks",
+      "vfx_flags": {
+        "glow": true,
+        "shimmer": false,
+        "scales": true,
+        "feathers": false,
+        "cracks": true,
+        "particles": "embers"
+      },
+      "anchor_zones": {
+        "head_hat": [
+          0.74,
+          0.17
+        ],
+        "back_accessory": [
+          0.47,
+          0.41
+        ],
+        "tail_trail": [
+          0.06,
+          0.62
+        ]
+      }
+    },
+    {
+      "index": 7,
+      "id": "skin.glacial",
+      "display_name": "Glacial Crystal Spikes",
+      "copy_spec_ref": null,
+      "description": "Icy faceted blue hide crowned with clear glacier crystal spikes along the back.",
+      "tier": 2,
+      "tier_name": "Biome Mastery",
+      "unlock_rule": "Clear 5 Ice Age sections cleanly (lifetime, any difficulty).",
+      "hard_only": false,
+      "cosmetic_only": true,
+      "colors": {
+        "body": "#4A90C2",
+        "belly": "#B6E2FA",
+        "accent": "#DDF6FF",
+        "stripe": "#265E8A",
+        "pattern": "#8CD3F5",
+        "rim_outline": "#13324D",
+        "eye": "#80F5FF"
+      },
+      "pattern_type": "glacial_facets",
+      "vfx_flags": {
+        "glow": true,
+        "shimmer": true,
+        "scales": false,
+        "feathers": false,
+        "cracks": true,
+        "particles": "frost_glint"
+      },
+      "anchor_zones": {
+        "head_hat": [
+          0.74,
+          0.17
+        ],
+        "back_accessory": [
+          0.47,
+          0.41
+        ],
+        "tail_trail": [
+          0.06,
+          0.62
+        ]
+      }
+    },
+    {
+      "index": 8,
+      "id": "skin.amber",
+      "display_name": "Amber Fossil Glow",
+      "copy_spec_ref": "amber",
+      "description": "Warm honey-amber hide with a tiny ancient fossil glowing deep inside.",
+      "tier": 2,
+      "tier_name": "Biome Mastery",
+      "unlock_rule": "Find the secret bonus room 3 times (lifetime, any difficulty).",
+      "hard_only": false,
+      "cosmetic_only": true,
+      "colors": {
+        "body": "#C97518",
+        "belly": "#F2B649",
+        "accent": "#FFE082",
+        "stripe": "#7A3B08",
+        "pattern": "#E69824",
+        "rim_outline": "#3D1D04",
+        "eye": "#FFF0A6"
+      },
+      "pattern_type": "amber_veins",
+      "vfx_flags": {
+        "glow": true,
+        "shimmer": true,
+        "scales": true,
+        "feathers": false,
+        "cracks": false,
+        "particles": "amber_motes"
+      },
+      "anchor_zones": {
+        "head_hat": [
+          0.74,
+          0.17
+        ],
+        "back_accessory": [
+          0.47,
+          0.41
+        ],
+        "tail_trail": [
+          0.06,
+          0.62
+        ]
+      }
+    },
+    {
+      "index": 9,
+      "id": "skin.canopy",
+      "display_name": "Canopy Bloom",
+      "copy_spec_ref": "fernleaf",
+      "description": "Lush jungle-green hide woven with dark vines and bright prehistoric flowers.",
+      "tier": 2,
+      "tier_name": "Biome Mastery",
+      "unlock_rule": "Clear 5 Jungle sections cleanly (lifetime, any difficulty).",
+      "hard_only": false,
+      "cosmetic_only": true,
+      "colors": {
+        "body": "#2E7D4A",
+        "belly": "#96C98B",
+        "accent": "#F25C84",
+        "stripe": "#1B4F2E",
+        "pattern": "#FFD15C",
+        "rim_outline": "#11331D",
+        "eye": "#FFE156"
+      },
+      "pattern_type": "canopy_vines",
+      "vfx_flags": {
+        "glow": false,
+        "shimmer": false,
+        "scales": true,
+        "feathers": false,
+        "cracks": false,
+        "particles": "petals"
+      },
+      "anchor_zones": {
+        "head_hat": [
+          0.74,
+          0.17
+        ],
+        "back_accessory": [
+          0.47,
+          0.41
+        ],
+        "tail_trail": [
+          0.06,
+          0.62
+        ]
+      }
+    },
+    {
+      "index": 10,
+      "id": "skin.tidepool",
+      "display_name": "Tidepool Sparkle",
+      "copy_spec_ref": null,
+      "description": "Glossy sea-green hide with wet shimmering scales and tiny pearl shell flecks.",
+      "tier": 2,
+      "tier_name": "Biome Mastery",
+      "unlock_rule": "Clear 5 Beach sections cleanly (lifetime, any difficulty).",
+      "hard_only": false,
+      "cosmetic_only": true,
+      "colors": {
+        "body": "#1E847F",
+        "belly": "#8CD7CC",
+        "accent": "#A8FFF0",
+        "stripe": "#104F52",
+        "pattern": "#4EC4B8",
+        "rim_outline": "#0B2F33",
+        "eye": "#FFE57F"
+      },
+      "pattern_type": "wet_scales",
+      "vfx_flags": {
+        "glow": false,
+        "shimmer": true,
+        "scales": true,
+        "feathers": false,
+        "cracks": false,
+        "particles": "water_glint"
+      },
+      "anchor_zones": {
+        "head_hat": [
+          0.74,
+          0.17
+        ],
+        "back_accessory": [
+          0.47,
+          0.41
+        ],
+        "tail_trail": [
+          0.06,
+          0.62
+        ]
+      }
+    },
+    {
+      "index": 11,
+      "id": "skin.raptor",
+      "display_name": "Rainbow Feathered Raptor",
+      "copy_spec_ref": null,
+      "description": "Layered prehistoric plumage in vivid rainbow bands with a swept-back feather crest.",
+      "tier": 3,
+      "tier_name": "Skill & Streak Feats",
+      "unlock_rule": "Win 3 Rival Race challenges in one run (any difficulty).",
+      "hard_only": false,
+      "cosmetic_only": true,
+      "colors": {
+        "body": "#D93B3B",
+        "belly": "#F5D993",
+        "accent": "#29B6F6",
+        "stripe": "#F5A623",
+        "pattern": "#7E57C2",
+        "rim_outline": "#221633",
+        "eye": "#FFF176"
+      },
+      "pattern_type": "iridescent_feathers",
+      "vfx_flags": {
+        "glow": false,
+        "shimmer": true,
+        "scales": false,
+        "feathers": true,
+        "cracks": false,
+        "particles": "feather_glint"
+      },
+      "anchor_zones": {
+        "head_hat": [
+          0.74,
+          0.17
+        ],
+        "back_accessory": [
+          0.47,
+          0.41
+        ],
+        "tail_trail": [
+          0.06,
+          0.62
+        ]
+      }
+    },
+    {
+      "index": 12,
+      "id": "skin.boneplate",
+      "display_name": "Apex Bone-Plate",
+      "copy_spec_ref": "boneplate",
+      "description": "Dark charcoal hide armored with sculpted cream bone plates down the spine.",
+      "tier": 3,
+      "tier_name": "Skill & Streak Feats",
+      "unlock_rule": "Finish 5 clean sections in a row in one run (any difficulty).",
+      "hard_only": false,
+      "cosmetic_only": true,
+      "colors": {
+        "body": "#3A3735",
+        "belly": "#7D756C",
+        "accent": "#EFE5CC",
+        "stripe": "#221F1D",
+        "pattern": "#D9CAA8",
+        "rim_outline": "#171412",
+        "eye": "#FF7043"
+      },
+      "pattern_type": "bone_plates",
+      "vfx_flags": {
+        "glow": false,
+        "shimmer": false,
+        "scales": true,
+        "feathers": false,
+        "cracks": false,
+        "particles": "none"
+      },
+      "anchor_zones": {
+        "head_hat": [
+          0.74,
+          0.17
+        ],
+        "back_accessory": [
+          0.47,
+          0.41
+        ],
+        "tail_trail": [
+          0.06,
+          0.62
+        ]
+      }
+    },
+    {
+      "index": 13,
+      "id": "skin.silly",
+      "display_name": "Silly Spots",
+      "copy_spec_ref": null,
+      "description": "Playful royal-purple hide splashed with big wobbly prehistoric spots.",
+      "tier": 3,
+      "tier_name": "Skill & Streak Feats",
+      "unlock_rule": "Catch 10 Silly Humans in total (Hard only, lifetime).",
+      "hard_only": true,
+      "cosmetic_only": true,
+      "colors": {
+        "body": "#6E3FA3",
+        "belly": "#C6A4E8",
+        "accent": "#FFCA28",
+        "stripe": "#422269",
+        "pattern": "#26C6DA",
+        "rim_outline": "#25113D",
+        "eye": "#FFEE58"
+      },
+      "pattern_type": "wobbly_spots",
+      "vfx_flags": {
+        "glow": false,
+        "shimmer": false,
+        "scales": true,
+        "feathers": false,
+        "cracks": false,
+        "particles": "none"
+      },
+      "anchor_zones": {
+        "head_hat": [
+          0.74,
+          0.17
+        ],
+        "back_accessory": [
+          0.47,
+          0.41
+        ],
+        "tail_trail": [
+          0.06,
+          0.62
+        ]
+      }
+    },
+    {
+      "index": 14,
+      "id": "skin.night",
+      "display_name": "Starry Night Hide",
+      "copy_spec_ref": null,
+      "description": "Deep midnight-blue hide dotted with twinkling stars that glow after dark.",
+      "tier": 3,
+      "tier_name": "Skill & Streak Feats",
+      "unlock_rule": "Finish 3 clean sections in a row during Night (any difficulty).",
+      "hard_only": false,
+      "cosmetic_only": true,
+      "colors": {
+        "body": "#182854",
+        "belly": "#3D558C",
+        "accent": "#FFF3B0",
+        "stripe": "#0D1633",
+        "pattern": "#7CB7FF",
+        "rim_outline": "#89C2FF",
+        "eye": "#FFF59D"
+      },
+      "pattern_type": "starry_cosmos",
+      "vfx_flags": {
+        "glow": true,
+        "shimmer": true,
+        "scales": true,
+        "feathers": false,
+        "cracks": false,
+        "particles": "star_twinkle"
+      },
+      "anchor_zones": {
+        "head_hat": [
+          0.74,
+          0.17
+        ],
+        "back_accessory": [
+          0.47,
+          0.41
+        ],
+        "tail_trail": [
+          0.06,
+          0.62
+        ]
+      }
+    },
+    {
+      "index": 15,
+      "id": "skin.meteor",
+      "display_name": "Meteor-Scarred Titan",
+      "copy_spec_ref": "meteor",
+      "description": "Craggy stone-grey hide scarred with smoldering sky-rock craters.",
+      "tier": 4,
+      "tier_name": "Boss & Hard Prestige",
+      "unlock_rule": "Survive 5 Meteor Shower challenges on Hard (lifetime).",
+      "hard_only": true,
+      "cosmetic_only": true,
+      "colors": {
+        "body": "#565B63",
+        "belly": "#898E96",
+        "accent": "#FF6B2B",
+        "stripe": "#2D3138",
+        "pattern": "#FFB74D",
+        "rim_outline": "#D07C4A",
+        "eye": "#FF8A3D"
+      },
+      "pattern_type": "meteor_scars",
+      "vfx_flags": {
+        "glow": true,
+        "shimmer": false,
+        "scales": true,
+        "feathers": false,
+        "cracks": true,
+        "particles": "cinder_sparks"
+      },
+      "anchor_zones": {
+        "head_hat": [
+          0.74,
+          0.17
+        ],
+        "back_accessory": [
+          0.47,
+          0.41
+        ],
+        "tail_trail": [
+          0.06,
+          0.62
+        ]
+      }
+    },
+    {
+      "index": 16,
+      "id": "skin.lavaking",
+      "display_name": "Lava Flow King",
+      "copy_spec_ref": "volcano / ember",
+      "description": "Obsidian-black hide striped with flowing molten lava and a smoky ember aura.",
+      "tier": 4,
+      "tier_name": "Boss & Hard Prestige",
+      "unlock_rule": "Survive 5 Lava Flow challenges on Hard (lifetime).",
+      "hard_only": true,
+      "cosmetic_only": true,
+      "colors": {
+        "body": "#1C191A",
+        "belly": "#3D2622",
+        "accent": "#FF3D00",
+        "stripe": "#FFAB00",
+        "pattern": "#FF6D00",
+        "rim_outline": "#FF8F33",
+        "eye": "#FFE54C"
+      },
+      "pattern_type": "lava_rivers",
+      "vfx_flags": {
+        "glow": true,
+        "shimmer": false,
+        "scales": true,
+        "feathers": false,
+        "cracks": true,
+        "particles": "smoke_embers"
+      },
+      "anchor_zones": {
+        "head_hat": [
+          0.74,
+          0.17
+        ],
+        "back_accessory": [
+          0.47,
+          0.41
+        ],
+        "tail_trail": [
+          0.06,
+          0.62
+        ]
+      }
+    },
+    {
+      "index": 17,
+      "id": "skin.hardhide",
+      "display_name": "Hard-Mode Iron Hide",
+      "copy_spec_ref": null,
+      "description": "Forged steel-grey armored hide bolted with heavy iron plates and rivets.",
+      "tier": 4,
+      "tier_name": "Boss & Hard Prestige",
+      "unlock_rule": "Beat 10 bosses on Hard (lifetime).",
+      "hard_only": true,
+      "cosmetic_only": true,
+      "colors": {
+        "body": "#606B75",
+        "belly": "#9AA5B0",
+        "accent": "#D3DCE3",
+        "stripe": "#343B42",
+        "pattern": "#49525C",
+        "rim_outline": "#1B2126",
+        "eye": "#4FC3F7"
+      },
+      "pattern_type": "riveted_iron",
+      "vfx_flags": {
+        "glow": false,
+        "shimmer": true,
+        "scales": false,
+        "feathers": false,
+        "cracks": false,
+        "particles": "none"
+      },
+      "anchor_zones": {
+        "head_hat": [
+          0.74,
+          0.17
+        ],
+        "back_accessory": [
+          0.47,
+          0.41
+        ],
+        "tail_trail": [
+          0.06,
+          0.62
+        ]
+      }
+    },
+    {
+      "index": 18,
+      "id": "skin.champion",
+      "display_name": "Champion Gold Rex",
+      "copy_spec_ref": null,
+      "description": "Shining hammered-gold hide embossed with a champion laurel pattern.",
+      "tier": 4,
+      "tier_name": "Boss & Hard Prestige",
+      "unlock_rule": "Become DINO CHAMPION (beat all 20 bosses) on Hard only.",
+      "hard_only": true,
+      "cosmetic_only": true,
+      "colors": {
+        "body": "#D9A426",
+        "belly": "#FBE38E",
+        "accent": "#FFF6CC",
+        "stripe": "#8C5B0A",
+        "pattern": "#B87E14",
+        "rim_outline": "#452A04",
+        "eye": "#FF4D4D"
+      },
+      "pattern_type": "gilded_laurel",
+      "vfx_flags": {
+        "glow": true,
+        "shimmer": true,
+        "scales": true,
+        "feathers": false,
+        "cracks": false,
+        "particles": "gold_sparkle"
+      },
+      "anchor_zones": {
+        "head_hat": [
+          0.74,
+          0.17
+        ],
+        "back_accessory": [
+          0.47,
+          0.41
+        ],
+        "tail_trail": [
+          0.06,
+          0.62
+        ]
+      }
+    },
+    {
+      "index": 19,
+      "id": "skin.fossilking",
+      "display_name": "Ancient Fossil King",
+      "copy_spec_ref": "fossil",
+      "description": "Weathered stone-grey hide with ancient ivory fossil bones shining through.",
+      "tier": 5,
+      "tier_name": "Secret Prehistoric Legends",
+      "unlock_rule": "Secret: Clear every person (40), dash pellet (6), and diamond in a bonus room 3 times.",
+      "hard_only": false,
+      "cosmetic_only": true,
+      "colors": {
+        "body": "#6E6A63",
+        "belly": "#9E978B",
+        "accent": "#F2E9D5",
+        "stripe": "#3D3A35",
+        "pattern": "#DED2B8",
+        "rim_outline": "#24211D",
+        "eye": "#80DEEA"
+      },
+      "pattern_type": "fossil_skeleton",
+      "vfx_flags": {
+        "glow": true,
+        "shimmer": false,
+        "scales": true,
+        "feathers": false,
+        "cracks": true,
+        "particles": "dust_motes"
+      },
+      "anchor_zones": {
+        "head_hat": [
+          0.74,
+          0.17
+        ],
+        "back_accessory": [
+          0.47,
+          0.41
+        ],
+        "tail_trail": [
+          0.06,
+          0.62
+        ]
+      }
+    },
+    {
+      "index": 20,
+      "id": "skin.comet",
+      "display_name": "Comet Tail Legend",
+      "copy_spec_ref": null,
+      "description": "Deep space hide lit by a blazing cyan-gold comet streak along the body and tail.",
+      "tier": 5,
+      "tier_name": "Secret Prehistoric Legends",
+      "unlock_rule": "Secret: Finish 10 clean sections in a row in one run on Hard.",
+      "hard_only": true,
+      "cosmetic_only": true,
+      "colors": {
+        "body": "#1D1B4B",
+        "belly": "#403C82",
+        "accent": "#5CEBFF",
+        "stripe": "#FFD166",
+        "pattern": "#9B6BFF",
+        "rim_outline": "#6CE5FF",
+        "eye": "#FFF59D"
+      },
+      "pattern_type": "comet_streak",
+      "vfx_flags": {
+        "glow": true,
+        "shimmer": true,
+        "scales": true,
+        "feathers": false,
+        "cracks": false,
+        "particles": "comet_stardust"
+      },
+      "anchor_zones": {
+        "head_hat": [
+          0.74,
+          0.17
+        ],
+        "back_accessory": [
+          0.47,
+          0.41
+        ],
+        "tail_trail": [
+          0.06,
+          0.62
+        ]
+      }
+    }
+  ]
+}

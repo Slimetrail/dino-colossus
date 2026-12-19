@@ -1,5 +1,7 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Dino Colossus</title><meta name="theme-color" content="#5c94fc"><link rel="stylesheet" href="slimesplash/splash.css?v=1"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><style>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'">
+<meta name="build" content="31">
+<title>Dino Colossus</title><meta name="theme-color" content="#1c1712"><link rel="stylesheet" href="slimesplash/splash.css?v=1"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><style>
 html,body{margin:0;height:100%;overflow:hidden;background:#1b1b2f;font-family:'Courier New',monospace;font-weight:bold;touch-action:none;user-select:none;-webkit-user-select:none}
 /* t2785u: in portrait, rotate the whole page 90deg so the landscape layout fills the screen. No turn-your-phone notice. */
 @media (orientation:portrait){
@@ -11,18 +13,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b1b2f;font-family:'C
  body #ba{width:min(80px,23vw);height:min(80px,23vw);bottom:max(5px,2.6vw);right:calc(max(12px,2vh) + min(86px,25vw) + 14px);font-size:min(30px,8.5vw)}
  #bp{width:min(62px,18vw);height:min(62px,18vw);bottom:max(6px,3.5vw);right:calc(max(12px,2vh) + min(86px,25vw) + min(80px,23vw) + 28px)}
  body #bs{min-height:36px;min-width:64px;padding:8px 10px;font-size:13px;bottom:calc(max(6px,3.5vw) + min(31px,9vw) - 18px);right:calc(max(12px,2vh) + min(86px,25vw) + min(80px,23vw) + 28px + min(62px,18vw) + 10px)}
- #board,#end{padding:.8vw 2vh}
- .tpanel{width:min(95vh,1100px);height:calc(98.4vw - 24px)}
- .thead{gap:2vh;padding:.8vw 1.5vh}
- .ttl{font-size:min(6.4vw,5vh)}
- .tabs{gap:1vh}.tabs button{font-size:min(5.2vw,4vh);min-height:max(44px,10.5vw);min-width:max(64px,13vh);padding:0 1.5vh}
- .tsub{font-size:min(4.2vw,3.4vh);padding:.4vw 1vh}
- table.top{font-size:min(5.6vw,5vh)}
- .hint{font-size:clamp(12px,3.4vw,18px)!important}
- #dprev{width:min(200px,46vw);height:min(200px,46vw)}
- #dgrid{max-height:46vw}
- #opts input[type=range]{width:min(520px,80vh)}
- #champ{padding-top:3vw!important}#champ h1{font-size:clamp(40px,13vw,96px)!important}#champ p{font-size:clamp(16px,5vw,28px)!important}#champ .hint{margin-bottom:2vw!important}
 }
 #sap{position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding-left:var(--sal,env(safe-area-inset-left,0px));padding-right:var(--sar,env(safe-area-inset-right,0px))}
 canvas{display:block;position:fixed;inset:0;touch-action:none}
@@ -111,6 +101,126 @@ table.top tbody tr:nth-child(even){background:#ffffff12}table.top tr.new{backgro
 @media (orientation:landscape) and (max-width:400px){#contq>div:last-child{gap:10px!important}#contYes,#contNo{min-width:0!important;width:calc(50vw - 24px);max-width:150px;font-size:24px!important}}
 
 
+/* ===== WO-DC-WAVE2-C (v31): unified carved-stone prehistoric UI, matching assets-v2/ui/dc_menu_pick_v2.png + dc_hud_v2_preview.png ===== */
+:root{--st-bg:#14100c;--st-panel:#2a231c;--st-panel2:#211b15;--st-deep:#18130f;--st-edge:#8a6a3c;--st-edge-hi:#c9a668;--st-gold:#e8b84a;--st-gold-hi:#f6d98a;--st-text:#f1e6cf;--st-muted:#cbb892;--st-moss:#5d6b3a;--st-obsidian:#1d1a17;
+ --stone-tex:radial-gradient(circle at 18% 22%,#ffffff0a 0 1px,transparent 2px),radial-gradient(circle at 72% 64%,#00000038 0 1.5px,transparent 3px),radial-gradient(circle at 44% 86%,#ffffff08 0 1px,transparent 2px),radial-gradient(circle at 88% 14%,#00000030 0 2px,transparent 3.5px);
+ --carved:inset 0 2px 0 #ffffff1c,inset 0 -3px 0 #00000070,inset 2px 0 0 #ffffff0c,inset -2px 0 0 #00000040,0 6px 0 #0b0806,0 10px 24px #0009}
+html,body{background:#14100c;font-family:Georgia,'Times New Roman',serif;color:var(--st-text)}
+.ov{background:var(--stone-tex),radial-gradient(ellipse at 50% 30%,#3a3026 0,#241d17 55%,#14100c 100%);color:var(--st-text);text-shadow:0 2px 0 #000a}
+.ov h1,.ov h2{color:var(--st-gold);letter-spacing:1px;text-shadow:0 2px 0 #3a2408,0 4px 0 #000a,0 0 14px #e8b84a33}
+.ov h1{text-shadow:0 2px 0 #3a2408,0 4px 0 #000a,0 0 14px #e8b84a33}
+#start h1{font-size:44px}
+/* carved stone panel behind the start screen columns on wide layouts */
+#how,#dress,#opts,#board,#end,#quitq,#contq,#pauseOverlay{background:var(--stone-tex),radial-gradient(ellipse at 50% 20%,#332a21 0,#221b15 60%,#120e0a 100%)}
+/* stone buttons: chiseled bevel, bronze rim */
+.big,.sm,#srow .sm,#dtabs button,.tabs button,#howbtns .big{font-family:inherit;color:var(--st-text)!important;background:var(--stone-tex),linear-gradient(#4a3f33,#2c251e)!important;border:2px solid var(--st-edge)!important;border-radius:10px!important;
+ box-shadow:inset 0 2px 0 #ffffff26,inset 0 -3px 0 #00000066,0 4px 0 #0d0a07!important;text-shadow:0 2px 0 #000a;letter-spacing:.5px}
+.big:active,.sm:active{transform:translateY(2px);box-shadow:inset 0 2px 0 #00000055,0 1px 0 #0d0a07!important}
+button:focus-visible{outline:3px solid var(--st-gold-hi);outline-offset:2px}
+#go,.big#go{color:#2a1a05!important;background:var(--stone-tex),linear-gradient(#f3cf74,#c8922f)!important;border-color:#f6d98a!important;box-shadow:inset 0 2px 0 #fff6,inset 0 -4px 0 #7a5312,0 5px 0 #3a2708!important;text-shadow:0 1px 0 #ffe9b0;font-weight:900;letter-spacing:2px}
+#cont{color:#f6d98a!important;background:var(--stone-tex),linear-gradient(#3d4a52,#232c31)!important;border-color:#9fb3bd!important}
+#instb{color:var(--st-text)!important;background:var(--stone-tex),linear-gradient(#4a3f33,#2c251e)!important;border-color:var(--st-edge)!important;box-shadow:inset 0 2px 0 #ffffff26,inset 0 -3px 0 #00000066,0 4px 0 #0d0a07!important}
+#dressb{background:var(--stone-tex),linear-gradient(#4a3f33,#2c251e)!important;box-shadow:inset 0 2px 0 #ffffff26,inset 0 -3px 0 #00000066,0 4px 0 #0d0a07!important}
+#optb{background:var(--stone-tex),linear-gradient(#3c4430,#252b1e)!important;border-color:#7d8a55!important}
+#calmb[aria-pressed=true]{background:var(--stone-tex),linear-gradient(#5d6b3a,#394423)!important;border-color:#b9c98a!important}
+#diffs .sm[aria-pressed=true]{border-color:var(--st-gold-hi)!important;color:#2a1a05!important;background:var(--stone-tex),linear-gradient(#f3cf74,#c8922f)!important;text-shadow:0 1px 0 #ffe9b0!important}
+#dinos button{background:var(--stone-tex),linear-gradient(#3a3128,#241e18)!important;border:3px solid #6b5330!important;border-radius:12px!important;box-shadow:inset 0 2px 0 #ffffff1a,inset 0 -3px 0 #00000066}
+#starth,#dname,#lastrun{color:var(--st-muted)}
+#lastrun,#insth{background:#00000055!important;border:1px solid #6b5330}
+#ver{color:var(--st-muted)!important;opacity:.95!important;letter-spacing:.3px}
+#snd,#menub,#pauseb{background:var(--stone-tex),linear-gradient(#4a3f33,#2a231c)!important;border:2px solid var(--st-edge)!important;border-radius:8px!important;box-shadow:inset 0 1px 0 #ffffff26,0 3px 0 #0b0806!important;color:var(--st-gold-hi)}
+/* touch controls: carved stone discs with amber rims (HUD preview manner) */
+.cb{border:3px solid var(--st-edge-hi)!important;box-shadow:0 5px #0b0806cc,inset 0 -6px 0 #00000055,inset 0 4px 0 #ffffff2e!important;color:#f6e7c4!important}
+#bl,#br{background:var(--stone-tex),linear-gradient(#5a4d3e,#332b23)!important}
+#bj{background:var(--stone-tex),linear-gradient(#e0a83c,#a86c14)!important;color:#2a1a05!important;text-shadow:0 1px 0 #ffe2a0!important;border-color:#f6d98a!important}
+#bp{background:var(--stone-tex),linear-gradient(#6b5a86,#3d3252)!important}
+#ba{background:var(--stone-tex),linear-gradient(#c9482e,#84271a)!important;border-color:#f6d98a!important}
+#bs{background:#211b15cc;border:2px solid var(--st-edge);color:var(--st-text);border-radius:8px}
+/* How to Play: stone tablet; buttons live in a footer OUTSIDE the scroll area so they never cover a line */
+#how{justify-content:flex-start;overflow:hidden;text-align:left;padding:10px 14px 8px}
+#how h2{flex:0 0 auto;margin:2px 0 6px;text-align:center;padding-bottom:4px;border-bottom:2px solid #8a6a3c88;width:min(760px,92%)}
+#howtxt{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;width:min(760px,96%);max-width:760px!important;padding:2px 10px 8px;box-sizing:border-box;touch-action:pan-y;
+ background:var(--stone-tex),linear-gradient(#2c251e,#221c16);border:3px solid var(--st-edge);border-radius:14px;box-shadow:var(--carved);scrollbar-color:#8a6a3c #1a140e}
+#how div{max-width:760px}
+#how p{color:var(--st-text)}
+#how p.reading{background:#e8b84a;color:#2a1a05;text-shadow:none}
+#powers{color:var(--st-muted)}
+#howtxt{padding-bottom:22px;scroll-padding-bottom:22px}
+/* keep the always-visible Update button clear of the credits line and menu buttons */
+#updb{left:196px!important}
+/* modal screens sit above the always-visible Update button (z-index 40) so it never covers their controls; #start stays below it */
+#how,#dress,#opts,#board,#end,#champ,#quitq,#contq,#pauseOverlay{z-index:45!important}
+#sB{padding-bottom:58px}
+#howbtns{position:static!important;bottom:auto!important;flex:0 0 auto;width:min(760px,96%);box-sizing:border-box;margin-top:6px;padding:4px 8px!important;background:transparent!important;box-shadow:none!important;border-radius:0}
+#howbtns .big{margin-top:2px}
+#readb,#stopb{background:var(--stone-tex),linear-gradient(#e0b04a,#a8761f)!important;color:#2a1a05!important;text-shadow:0 1px 0 #ffe2a0!important;border-color:#f6d98a!important}
+#stopb{background:var(--stone-tex),linear-gradient(#b5432c,#7a2418)!important;color:#fff!important}
+#readmsg{flex:0 0 auto;margin:2px 0}
+/* Dress-Up gallery: grid scrolls inside its own column; Done stays visible; bottom padding keeps the last row fully visible */
+#dress{background:var(--stone-tex),radial-gradient(ellipse at 50% 20%,#332a21 0,#221b15 60%,#120e0a 100%);align-items:stretch;overflow:hidden}
+#dL{justify-content:center;flex:0 0 auto}
+#dR{flex:1 1 auto;min-width:0;min-height:0;justify-content:flex-start;padding:4px 0}
+#dprev{background:var(--stone-tex),radial-gradient(#4a3f33,#241e18);border:3px solid var(--st-edge);box-shadow:var(--carved)}
+#dstarline{color:var(--st-gold-hi)!important}
+#dtabs{flex:0 0 auto}
+#dtabs button.on{background:var(--stone-tex),linear-gradient(#6b7a40,#43502a)!important;border-color:var(--st-gold-hi)!important}
+#dgrid{flex:1 1 auto;min-height:0;max-height:none!important;width:100%;box-sizing:border-box;align-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:6px 6px 28px;scroll-padding-bottom:28px;scrollbar-color:#8a6a3c #1a140e}
+#dgrid button{background:var(--stone-tex),linear-gradient(#3a3128,#241e18);border:3px solid #6b5330;color:var(--st-text);box-shadow:inset 0 2px 0 #ffffff1a,inset 0 -3px 0 #00000066}
+#dgrid button.sel{border-color:var(--st-gold-hi);background:var(--stone-tex),linear-gradient(#6b7a40,#43502a)}
+#dressx{flex:0 0 auto}
+#dmsg{flex:0 0 auto;color:var(--st-gold-hi)}
+/* Options, Top 10, end screens, dialogs */
+#opts input[type=range]::-webkit-slider-runnable-track{background:#1a140e;border:2px solid var(--st-edge)}
+#opts input[type=range]::-webkit-slider-thumb{background:linear-gradient(#f3cf74,#c8922f);border-color:#f6e7c4}
+#opts input[type=range]::-moz-range-thumb{background:#e0b04a;border-color:#f6e7c4}
+.tpanel{background:var(--stone-tex),linear-gradient(#2c251e,#1c1712);border:4px solid var(--st-edge);box-shadow:var(--carved)}
+.thead{background:var(--stone-tex),linear-gradient(#3a3128,#26201a);border-bottom:3px solid var(--st-edge)}
+.ttl{color:var(--st-gold)}
+.tabs button.on{background:var(--stone-tex),linear-gradient(#6b7a40,#43502a)!important;border-color:var(--st-gold-hi)!important}
+.tsub{color:#c9d69a;background:#00000040}
+table.top{color:var(--st-text)}table.top th{color:var(--st-gold)}
+table.top tr.new{background:#e8b84a!important;color:#2a1a05}
+.col button{background:linear-gradient(#f3cf74,#c8922f);color:#2a1a05;box-shadow:0 4px #7a5312;border:2px solid #f6d98a}
+.col .L{background:#f1e6cf;color:#2a1a05;border:2px solid var(--st-edge)}
+#contq,#quitq,#pauseOverlay{background:#0f0c09e8!important}
+#contRing>div{background:#211b15!important}
+#pauseOverlay{z-index:9}
+#ppanel{min-width:min(420px,80%);padding:14px 26px 18px;border-radius:16px;background:var(--stone-tex),linear-gradient(#332a21,#211b15);border:4px solid var(--st-edge);box-shadow:var(--carved);display:flex;flex-direction:column;align-items:center}
+#ppanel h1{margin:0 0 4px;font-size:40px}
+#ppanel .prow{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+#ppanel .big{min-width:130px;min-height:52px;margin-top:6px}
+#pauseResume{color:#2a1a05!important;background:var(--stone-tex),linear-gradient(#f3cf74,#c8922f)!important;border-color:#f6d98a!important;text-shadow:0 1px 0 #ffe9b0!important}
+#pauseTitle{background:var(--stone-tex),linear-gradient(#7a3a2a,#4a2118)!important}
+#pcd{font-size:64px;font-weight:900;color:var(--st-gold-hi);line-height:1;margin:6px 0;text-shadow:0 3px 0 #000a}
+#pauseb{position:fixed;top:4px;right:100px;z-index:6;min-width:44px;min-height:44px;font-size:18px;padding:3px 8px;touch-action:manipulation}
+#champ{background:#120e0a!important}
+#champ h1{color:#f3cf74!important;text-shadow:0 5px #000,0 0 22px #c8721a!important}
+#updb{background:linear-gradient(#5d6b3a,#394423)!important;border-color:#d9c28a!important;color:#fff8e6!important;box-shadow:0 3px 0 #1d2412!important}
+/* Desktop cleanliness: no mobile touch buttons and no web Install prompt on mouse/trackpad desktops, or when a host sets .desktop-mode */
+@media (hover:hover) and (pointer:fine){#bl,#br,#bj,#bp,#ba,#bs,#instb,#insth{display:none!important}}
+html.desktop-mode #bl,html.desktop-mode #br,html.desktop-mode #bj,html.desktop-mode #bp,html.desktop-mode #ba,html.desktop-mode #bs,html.desktop-mode #instb,html.desktop-mode #insth,
+body.desktop-mode #bl,body.desktop-mode #br,body.desktop-mode #bj,body.desktop-mode #bp,body.desktop-mode #ba,body.desktop-mode #bs,body.desktop-mode #instb,body.desktop-mode #insth{display:none!important}
+
+/* WO-DC-W2-QA-UI: t2785u rotated-portrait overrides moved BELOW the equal-specificity base .tpanel/.thead/.ttl/.tabs rules so they win the cascade (Game Over / TOP 10 fit the rotated 390x844 view). */
+@media (orientation:portrait){
+ #board,#end{padding:.8vw 2vh}
+ .tpanel{width:min(95vh,1100px);height:calc(98.4vw - 24px)}
+ .thead{gap:2vh;padding:.8vw 1.5vh}
+ .ttl{font-size:min(6.4vw,5vh)}
+ .tabs{gap:1vh}.tabs button{font-size:min(5.2vw,4vh);min-height:max(44px,10.5vw);min-width:max(64px,13vh);padding:0 1.5vh}
+ .tsub{font-size:min(4.2vw,3.4vh);padding:.4vw 1vh}
+ table.top{font-size:min(5.6vw,5vh)}
+ .hint{font-size:clamp(12px,3.4vw,18px)!important}
+ #dprev{width:min(200px,46vw);height:min(200px,46vw)}
+ #dgrid{max-height:46vw}
+ #opts input[type=range]{width:min(520px,80vh)}
+ #champ{padding-top:3vw!important}#champ h1{font-size:clamp(40px,13vw,96px)!important}#champ p{font-size:clamp(16px,5vw,28px)!important}#champ .hint{margin-bottom:2vw!important}
+ /* WO-DC-W2-QA-UI: rotated-portrait Game Over initials. The stacked #endL (score + 3 letter columns + OK) is ~393px tall,
+    taller than the rotated game height at 390x844 (390px), which clipped "Game over!" and #iniSave. Lay it out in two columns. */
+ #endL:has(> #ini:not(.hide)){display:grid;grid-template-columns:auto auto;column-gap:28px;align-content:center;justify-content:center;align-items:center}
+ #endL:has(> #ini:not(.hide)) > :not(#ini){grid-column:1}
+ #endL:has(> #ini:not(.hide)) > #ini{grid-column:2;grid-row:1 / span 5}
+}
 </style><script>
 /* t2785u: expose the landscape game size while the page is CSS-rotated in portrait, and remap client coordinates. */
 (function(){
@@ -146,11 +256,11 @@ table.top tbody tr:nth-child(even){background:#ffffff12}table.top tr.new{backgro
 </script></head><body>
 <script src="slimesplash/splash.js?v=1" data-base="slimesplash/" data-sound="1" data-keep-above="#updb,#updfail"></script>
 <div id="sap"></div><canvas id="c"></canvas>
-<button id="snd" style="position:fixed;top:4px;right:4px;z-index:6;font-size:18px;background:#0008;border:0;border-radius:6px;padding:3px 6px;color:#fff">🔊</button><button id="menub" type="button" aria-label="menu" style="position:fixed;top:4px;right:52px;z-index:3;font-size:18px;background:#0008;border:0;border-radius:6px;padding:3px 6px;color:#fff">🏠</button><div id="hud"><span>⭐<b id="score">0</b></span><span id="hearts"></span><span id="belly"></span><span id="goal"></span><span>💎<b id="gems">0</b></span><span>🗺️<b id="sec">1</b></span></div>
+<button id="snd" style="position:fixed;top:4px;right:4px;z-index:6;font-size:18px;background:#0008;border:0;border-radius:6px;padding:3px 6px;color:#fff">🔊</button><button id="menub" type="button" aria-label="menu" style="position:fixed;top:4px;right:52px;z-index:3;font-size:18px;background:#0008;border:0;border-radius:6px;padding:3px 6px;color:#fff">🏠</button><button id="pauseb" class="hide" type="button" aria-label="Pause" title="Pause (P / Esc)">⏸</button><div id="hud"><span>⭐<b id="score">0</b></span><span id="hearts"></span><span id="belly"></span><span id="goal"></span><span>💎<b id="gems">0</b></span><span>🗺️<b id="sec">1</b></span></div>
 <button class="cb" id="bl">◀</button><button class="cb" id="br">▶</button><button class="cb" id="bj">JUMP</button><button class="cb hide" id="bp"></button><button class="cb hide" id="ba" type="button"></button><button id="bs" class="hide">swap power</button>
 <div id="start" class="ov"><div id="sL"><div id="slogo" style="font-size:54px">🦖🌋</div><h1>Dino Colossus</h1></div><div id="sR">
 <p id="lastrun" class="hide" style="background:#0004;border-radius:10px;padding:4px 10px"></p><p id="starth">Pick your dino:</p><div id="dinos"></div><div id="dname" style="font-size:14px;margin-top:4px"></div>
-<div id="diffs" style="margin-top:6px"><button type="button" class="sm" data-d="easy" style="border:3px solid transparent;margin:2px">Easy</button><button type="button" class="sm" data-d="medium" style="border:3px solid transparent;margin:2px">Medium</button><button type="button" class="sm" data-d="hard" style="border:3px solid transparent;margin:2px">Hard</button></div></div><div id="sB"><p>🏆 Best (<span id="bestd">MEDIUM</span>): <b id="best">0</b></p><button class="big hide" id="cont" type="button" style="background:#1e88e5;box-shadow:0 6px #0d47a1;line-height:1.15">▶ CONTINUE</button><button class="big" id="go">PLAY</button><button class="big" id="instb" style="background:#ff9800;box-shadow:0 6px #b35c00;font-size:20px;padding:10px 26px">📲 Install app</button><div id="insth" class="hide" style="font-size:13px;max-width:320px;margin-top:6px;background:#0004;border-radius:10px;padding:6px 10px"></div><div id="srow"><button class="sm" id="dressb" type="button">👕 Dress up</button><button class="sm" id="howb">❓ How to play</button><button class="sm" id="topb">🏆 Top 10</button><button class="sm" id="calmb" type="button">✨ Calm: OFF</button><button class="sm" id="optb" type="button" style="background:#00897b;min-height:48px">⚙️ Sound</button></div><p id="ver" style="font-size:11px;opacity:.7;margin:4px 0 0">v30 · A Slimetrail production</p></div></div>
+<div id="diffs" style="margin-top:6px"><button type="button" class="sm" data-d="easy" style="border:3px solid transparent;margin:2px">Easy</button><button type="button" class="sm" data-d="medium" style="border:3px solid transparent;margin:2px">Medium</button><button type="button" class="sm" data-d="hard" style="border:3px solid transparent;margin:2px">Hard</button></div></div><div id="sB"><p>🏆 Best (<span id="bestd">MEDIUM</span>): <b id="best">0</b></p><button class="big hide" id="cont" type="button" style="background:#1e88e5;box-shadow:0 6px #0d47a1;line-height:1.15">▶ CONTINUE</button><button class="big" id="go">PLAY</button><button class="big" id="instb" style="background:#ff9800;box-shadow:0 6px #b35c00;font-size:20px;padding:10px 26px">📲 Install app</button><div id="insth" class="hide" style="font-size:13px;max-width:320px;margin-top:6px;background:#0004;border-radius:10px;padding:6px 10px"></div><div id="srow"><button class="sm" id="dressb" type="button">👕 Dress up</button><button class="sm" id="howb">❓ How to play</button><button class="sm" id="topb">🏆 Top 10</button><button class="sm" id="calmb" type="button">✨ Calm: OFF</button><button class="sm" id="optb" type="button" style="background:#00897b;min-height:48px">⚙️ Sound</button></div><p id="ver" style="font-size:11px;opacity:.7;margin:4px 0 0">v31 · Designed and created by SlimeTrail Productions</p></div></div>
 <div id="how" class="ov hide"><h2>How to play</h2><div id="howtxt">
 <p data-say="Hi! You are a big, hungry dino!">🦖 Hi! You are a big, hungry dino!</p>
 <p data-say="Tap the arrows to run. Tap jump to jump.">◀ ▶ Tap the arrows to run. Tap <b>JUMP</b> to jump.</p>
@@ -167,10 +277,12 @@ table.top tbody tr:nth-child(even){background:#ffffff12}table.top tr.new{backgro
 <p data-say="The house button stops the game and goes to the menu.">🏠 The house button stops the game and goes to the menu.</p>
 <p data-say="Bump the question blocks for a surprise.">❓ Bump the ? blocks for a surprise.</p>
 <p data-say="Bonk a brick block with your head to break it!">🧱 Bonk a brick block with your head to break it!</p>
-<p data-say="You have 3 hearts and 3 lives.">❤️ You have 3 hearts and 3 lives.</p>
+<p data-say="You start with 5 hearts and 5 lives.">❤️ You start with 5 hearts and 5 lives.</p>
 <p data-say="Get a top score, and put in your name!">🏆 Get a top score, and put in your name!</p>
 <p data-say="You can earn powers. Speed, big belly, and fire breath!">⚡ You can earn powers: speed, big belly, and fire breath!</p><div id="powers" style="font-size:14px"></div>
-<p style="font-size:13px;opacity:.8">Easy: the old Hard, everything is on! Medium: twice as tough. Hard: super tough! A silly human walks away from your dino. Chase it and eat it to see its silly trick (toot, bubble or pogo)! Levels get harder as you get close to a boss. Computer: arrow keys, Space to jump, E for power.</p></div>
+<p style="font-size:13px;opacity:.8">Easy: the old Hard, everything is on! Medium: twice as tough. Hard: super tough! A silly human walks away from your dino. Chase it and eat it to see its silly trick (toot, bubble or pogo)! Levels get harder as you get close to a boss.</p>
+<p data-say="Computer: arrow keys, or W, A, S and D, to move. Space or Up to jump. E for power. F to attack. P or Escape to pause.">⌨️ Computer: arrow keys or <b>WASD</b> to move, Space or Up to jump, <b>E</b> for power, <b>F</b> to attack, <b>P</b> or <b>Esc</b> to pause.</p>
+<p data-say="Gamepad: left stick or D-pad to move, A to jump, X for power, B or Y to attack, Start to pause.">🎮 Gamepad: left stick or D-pad to move, A to jump, X for power, B or Y to attack, Start to pause.</p></div>
 <p id="readmsg" style="font-size:14px"></p><div id="howbtns"><button class="big" id="readb" type="button">🔊 Read to me</button><button class="big hide" id="stopb" type="button">⏹ Stop</button><button class="big" id="howx" type="button">Got it!</button></div></div>
 <div id="contq" class="ov hide" style="background:#000000e6;z-index:9"><h1 style="font-size:44px;margin:0">Continue?</h1><div id="contRing" style="--p:1;width:96px;height:96px;border-radius:50%;margin:8px auto;background:conic-gradient(#ffea00 calc(var(--p)*360deg),#fff3 0);display:flex;align-items:center;justify-content:center"><div style="width:76px;height:76px;border-radius:50%;background:#222;display:flex;align-items:center;justify-content:center"><b id="contN" style="font-size:40px;color:#ffea00">20</b></div></div><p style="font-size:16px">Yes = 5 new hearts and 5 lives, same level, keep your score!</p><div style="display:flex;gap:28px;margin-top:6px"><button class="big" id="contYes" type="button" style="min-width:150px;min-height:64px;font-size:28px;background:#43a047;box-shadow:0 6px #1b5e20">✅ YES</button><button class="big" id="contNo" type="button" style="min-width:150px;min-height:64px;font-size:28px;background:#e53935;box-shadow:0 6px #8e1c1c">❌ NO</button></div></div>
 <div id="quitq" class="ov hide" style="background:#000b"><h2>Go to the menu?</h2><p>Your run will end.</p><div><button class="big" id="quitYes" type="button" style="background:#ef5350;box-shadow:0 6px #8e1c1c">🏠 Yes, menu</button> <button class="big" id="quitNo" type="button">▶ No, keep playing</button></div></div>
@@ -178,7 +290,8 @@ table.top tbody tr:nth-child(even){background:#ffffff12}table.top tr.new{backgro
 <div id="end" class="ov hide"><div id="endL"><h1>Game over!</h1><p style="font-size:28px">⭐ <b id="final">0</b></p><p id="nb"></p><p id="estats" style="font-size:16px"></p><p id="dstars" class="hide" style="font-size:16px;color:#fff59d"></p>
 <div id="ini" class="hide"><p><b>🎉 TOP 10! Pick your 3 letters</b></p><div id="iniCols"></div><button class="big" id="iniSave" type="button">✔ OK</button></div>
 </div><div id="endR" class="hide"><div id="endBoard"></div><p class="hint">👆 Tap anywhere to pick a new dino</p></div></div>
-<div id="opts" class="ov hide"><h2 style="margin:0">⚙️ Sound</h2><label for="volm">🎵 Music: <span class="pct" id="volmP">100%</span></label><input type="range" id="volm" min="0" max="100" step="5" aria-label="Music volume"><label for="vols">💥 Sound effects: <span class="pct" id="volsP">40%</span></label><input type="range" id="vols" min="0" max="100" step="5" aria-label="Sound effects volume"><button class="big" id="optx" type="button">✔ Done</button></div><div id="dress" class="ov hide"><div id="dL"><h2 style="margin:0">👕 Dress up</h2><canvas id="dprev" width="200" height="200"></canvas><p id="dstarline">⭐ <b id="dstarN">0</b> stars</p></div><div id="dR"><div id="dtabs"><button type="button" data-t="c">🎨 Colors</button><button type="button" data-t="h">🎩 Hats</button><button type="button" data-t="g">🕶️ Glasses</button><button type="button" data-t="k">🦸 Capes</button><button type="button" data-t="r">✨ Trails</button><button type="button" data-t="p">🐣 Pets</button></div><div id="dgrid"></div><p id="dmsg"></p><button class="big" id="dressx" type="button">✔ Done</button></div></div>
+<div id="opts" class="ov hide"><h2 style="margin:0">⚙️ Sound</h2><label for="volm">🎵 Music: <span class="pct" id="volmP">100%</span></label><input type="range" id="volm" min="0" max="100" step="5" aria-label="Music volume"><label for="vols">💥 Sound effects: <span class="pct" id="volsP">40%</span></label><input type="range" id="vols" min="0" max="100" step="5" aria-label="Sound effects volume"><button class="big" id="optx" type="button">✔ Done</button></div><div id="dress" class="ov hide"><div id="dL"><h2 style="margin:0">👕 Dress up</h2><canvas id="dprev" width="200" height="200"></canvas><p id="dstarline">⭐ <b id="dstarN">0</b> stars</p></div><div id="dR"><div id="dtabs"><button type="button" data-t="c">🎨 Colors</button><button type="button" data-t="h">🎩 Hats</button><button type="button" data-t="g">🕶️ Glasses</button><button type="button" data-t="k">🦸 Capes</button><button type="button" data-t="r">✨ Trails</button><button type="button" data-t="p">🐣 Pets</button><button type="button" data-t="s">🦖 Skins</button></div><div id="dgrid"></div><p id="dmsg"></p><button class="big" id="dressx" type="button">✔ Done</button></div></div>
+<div id="pauseOverlay" class="ov hide" role="dialog" aria-modal="true" aria-labelledby="pauseT"><div id="ppanel"><h1 id="pauseT">Paused</h1><div id="pcd" class="hide" aria-live="assertive">3</div><div id="prow" class="prow"><button class="big" id="pauseResume" type="button">▶ Resume</button><button class="big" id="pauseRestart" type="button">↻ Restart</button><button class="big" id="pauseTitle" type="button">🏠 Title</button></div></div></div>
 <div id="board" class="ov hide"><div id="boardList"></div><p class="hint">👆 Tap anywhere to go back</p></div>
 <script>/* v27 (QA B2): the game only runs with a complete set of files. If a game file is missing (a half-finished update), the page reloads in "fallback" mode (?fb=1):
 it stops reading this page and starts the last complete saved version instead; if there is none, a clear "Try again" button shows. */
@@ -191,7 +304,7 @@ async function back(){if(!('caches'in window))return false;var ks=(await caches.
   for(var s of src){var r=await c.match(s);if(!r||!r.ok){good=false;break}t=t.split('src="'+s+'"').join('src="'+URL.createObjectURL(new Blob([await r.text()],{type:'text/javascript'}))+'"')}
   if(!good)continue;history.replaceState(null,'',clean());document.open();document.write(t);document.close();window.__dcFellBack=k;return true}return false}
 document.write('<plaintext style="display:none">');back().then(function(d){if(!d)retry()},retry)})();</script>
-<script src="sprites.js?v=30"></script><script src="vis.js?v=30"></script><script src="game.js?v=30"></script><script src="intro.js?v=30"></script>
+<script src="sprites.js?v=31"></script><script src="vis.js?v=31"></script><script src="game.js?v=31"></script><script src="intro.js?v=31"></script>
 <script>if(!window.__dcFB&&(window.__dcBad||typeof G==='undefined'||typeof VIS==='undefined'||typeof SPR==='undefined'||typeof INTRO==='undefined'))location.replace(location.pathname+(location.search?location.search+'&':'?')+'fb=1');</script>
 <button type="button" id="updb" class="hide" style="position:fixed;left:8px;bottom:8px;z-index:40;min-height:48px;padding:8px 14px;font:700 14px system-ui,sans-serif;color:#fff;background:#2e7d32;border:2px solid #fff;border-radius:12px;box-shadow:0 3px 0 #1b4d1f">Update ready — tap to reload</button>
 <script>/* v22 update button (like Starstruck): re-check for a new version on open/focus and every 5 min. The new worker caches every file, then takes over; only then this button appears. Never on the first install, never during a run, never reloads by itself. */
@@ -208,4 +321,48 @@ const inst=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(di
 if(inst())b.classList.add('hide');
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e});
 addEventListener('appinstalled',()=>{b.classList.add('hide');t.classList.add('hide')});
-b.onclick=async()=>{if(dp){dp.prompt();const r=await dp.userChoice;dp=null;if(r.outcome==='accepted')b.classList.add('hide')}else{const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);t.textContent=ios?'On iPhone: tap Share, then Add to Home Screen.':'Tap ⋮ in Chrome, then Add to Home screen / Install app.';t.classList.remove('hide')}};})();</script></body></html>
+b.onclick=async()=>{if(dp){dp.prompt();const r=await dp.userChoice;dp=null;if(r.outcome==='accepted')b.classList.add('hide')}else{const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);t.textContent=ios?'On iPhone: tap Share, then Add to Home Screen.':'Tap ⋮ in Chrome, then Add to Home screen / Install app.';t.classList.remove('hide')}};})();</script><script>
+/* WO-DC-WAVE2-C manual pause UI (#pauseb, #pauseOverlay). index.html only: uses game.js globals G, start, clearRun, finishRun, showPicker.
+   Pause = same freeze the house button uses (G.running=false, G.paused=1), so the game clock, physics and timers stop. Resume = 3-2-1 countdown. */
+(function(){
+ var pb=document.getElementById('pauseb'),ov=document.getElementById('pauseOverlay'),prow=document.getElementById('prow'),pcd=document.getElementById('pcd');
+ var bR=document.getElementById('pauseResume'),bS=document.getElementById('pauseRestart'),bT=document.getElementById('pauseTitle');
+ var open=false,counting=false,cdT=0;
+ function g(){return (typeof G!=='undefined'&&G)?G:null}
+ function shown(id){var e=document.getElementById(id);return e&&!e.classList.contains('hide')}
+ function modalOpen(){return ['quitq','contq','start','end','how','board','champ','dress','opts'].some(shown)}
+ function canPause(){var G0=g();return !!(G0&&G0.running&&!G0.dying&&!G0.champ&&!modalOpen())}
+ function syncBtn(){var on=canPause()&&!open&&!counting;pb.classList.toggle('hide',!on)}
+ function pause(){if(!canPause())return;var G0=g();G0.running=false;G0.paused=1;open=true;counting=false;
+  prow.classList.remove('hide');pcd.classList.add('hide');ov.classList.remove('hide');syncBtn();try{bR.focus({preventScroll:true})}catch(e){}}
+ function closeOv(){open=false;ov.classList.add('hide');pcd.classList.add('hide');prow.classList.remove('hide')}
+ function resume(){if(!open||counting)return;counting=true;prow.classList.add('hide');pcd.classList.remove('hide');
+  var n=3;pcd.textContent=n;
+  clearInterval(cdT);cdT=setInterval(function(){n--;
+   if(n>0){pcd.textContent=n;return}
+   clearInterval(cdT);counting=false;closeOv();var G0=g();
+   if(G0&&G0.paused&&!G0.dying&&!shown('quitq')&&!shown('contq')){G0.paused=0;G0.running=true}
+   syncBtn()},1000)}
+ function restart(){if(!open)return;clearInterval(cdT);counting=false;closeOv();try{clearRun();start()}catch(e){}syncBtn()}
+ function title(){if(!open)return;clearInterval(cdT);counting=false;closeOv();var G0=g();
+  try{if(G0){G0.running=false;G0.paused=0}clearRun();finishRun();showPicker()}catch(e){}syncBtn()}
+ pb.addEventListener('click',function(e){e.preventDefault();pause()});
+ bR.addEventListener('click',resume);bS.addEventListener('click',restart);bT.addEventListener('click',title);
+ addEventListener('keydown',function(e){
+  var k=(e.key||'').toLowerCase();
+  if(k!=='escape'&&k!=='p')return;
+  if(open){e.preventDefault();if(k==='escape')resume();return}
+  if(counting)return;
+  if(canPause()){e.preventDefault();pause()}});
+ /* if the run ends or another dialog takes over while paused, drop the overlay */
+ setInterval(function(){var G0=g();
+  if((open||counting)&&(!G0||shown('start')||shown('end')||shown('contq')||shown('champ')||G0.dying)){clearInterval(cdT);counting=false;closeOv()}
+  syncBtn()},200);
+ syncBtn();
+ window.DC_PAUSE={pause:pause,resume:resume,get open(){return open}};
+})();
+</script><script>/* WO-DC-WAVE2-C2: keep #pauseb on the same row as the 🏠 (#menub) and 🔊 (#snd) buttons, which game.js moves just below the HUD bar during play. */
+(function(){var pb=document.getElementById('pauseb'),mb=document.getElementById('menub');if(!pb||!mb)return;
+function sync(){var t=mb.style.top||'4px';if(pb.style.top!==t)pb.style.top=t}
+sync();if(window.MutationObserver)new MutationObserver(sync).observe(mb,{attributes:true,attributeFilter:['style']});
+setInterval(sync,250);addEventListener('resize',sync)})();</script></body></html>

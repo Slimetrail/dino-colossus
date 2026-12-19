@@ -2,7 +2,7 @@
 // v21 cinematic intro: plays every time the app opens (cold launch, reload, and pageshow restore), tap to skip, ends at the title.
 // All drawn on a canvas (no new files). Sound: only the existing CC0 effects (roar/stomp/land/cheer) via VIS.play, which already respects mute and needs a first tap.
 const INTRO=(()=>{
-const TAU=Math.PI*2,off=/[?&]intro=0\b/.test(location.search);
+const TAU=Math.PI*2,off=false; // Wave 2 security: URL debug bypass removed
 let cv=null,x=null,W=0,H=0,S=1,VW=844,VH=390,GY=300,DPR=1,raf=0,t0=0,last=0,T=0,ST=0,playing=false,ending=0,calm=false,TS=1,runs=0,lastEnd=null,paused=0,pauseAt=0,skipAt=0,shownAt=0;
 let L=null,P={smoke:[],lava:[],ash:[],dust:[]},fired={},ft=[],wk=[],prevC=[0,0,0,0];
 // r2 timeline (seconds at normal speed, from performance.now so slow phones keep the same length):

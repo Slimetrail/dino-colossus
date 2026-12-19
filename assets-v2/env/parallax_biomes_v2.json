@@ -1,0 +1,591 @@
+{
+  "metadata": {
+    "work_order": "WO-DC-ART-ENV-2",
+    "project": "dino-colossus",
+    "source_spec": "specs/part3_parallax_biomes.md",
+    "locked_memory": "M-792434",
+    "dpr_cap": 3,
+    "actor_rim_outline_note": "Per Game Builder M-792434: pair high-DPI stylized-but-grounded prehistoric backdrops (up to 3x DPR) with a subtle actor rim outline in the Character/Sprites lane so all default and Dress-Up dinos pop cleanly against Desert Badlands, Ice Age, and Beach strata.",
+    "tile_width_px": 1024,
+    "horizontal_wrap": "seamless_periodic",
+    "biome_crossfade_world_px": 240,
+    "ground_blend_world_px": 60,
+    "ambient_particle_global_cap": 40,
+    "calm_mode_rule": "Disable ambient particles and Plane 5 motion; preserve biome palettes."
+  },
+  "planes": [
+    {
+      "plane": 0,
+      "id": "sky",
+      "scroll_x": 0.05,
+      "vertical_shift_ratio": 0.05,
+      "alpha_max": 1.0,
+      "night_wash_factor": 1.0,
+      "notes": "Dynamic sky gradient (fixed) + sun/moon/stars/clouds at 0.05x."
+    },
+    {
+      "plane": 1,
+      "id": "far",
+      "scroll_x": 0.15,
+      "vertical_shift_ratio": 0.15,
+      "alpha_max": 1.0,
+      "night_wash_factor": 1.0,
+      "notes": "Far horizon landmarks veiled 50-65% toward horizon sky. Volcanoes restricted strictly to Volcanic biome."
+    },
+    {
+      "plane": 2,
+      "id": "mid_far",
+      "scroll_x": 0.35,
+      "vertical_shift_ratio": 0.35,
+      "alpha_max": 1.0,
+      "night_wash_factor": 1.0,
+      "notes": "Mid-far silhouettes baked into biome_<name>_mid.png back layer (30-40% haze)."
+    },
+    {
+      "plane": 3,
+      "id": "mid_near",
+      "scroll_x": 0.65,
+      "vertical_shift_ratio": 0.65,
+      "alpha_max": 1.0,
+      "night_wash_factor": 0.7,
+      "notes": "Mid-near lush props baked into biome_<name>_mid.png front layer (10-20% haze, subtle rim & ground-bounce)."
+    },
+    {
+      "plane": 4,
+      "id": "ground",
+      "scroll_x": 1.0,
+      "vertical_shift_ratio": 1.0,
+      "alpha_max": 1.0,
+      "night_wash_factor": 0.7,
+      "notes": "Playable contoured organic crust + 3 wavy geological strata (zero 30-px brick strips). Collision line stays straight beneath +/-3 px visual contour."
+    },
+    {
+      "plane": 5,
+      "id": "foreground",
+      "scroll_x": 1.25,
+      "vertical_shift_ratio": 1.25,
+      "alpha_max": 0.35,
+      "night_wash_factor": 0.7,
+      "notes": "Shared edge-framed fg_silhouettes_v2.png (top 12%, bottom 18%, center gameplay lane alpha=0, max alpha <= 89/255). Hidden in bonus cave."
+    }
+  ],
+  "shared_foreground": {
+    "file": "fg_silhouettes_v2.png",
+    "width": 1024,
+    "height": 256,
+    "scroll_x": 1.25,
+    "vertical_shift_ratio": 1.25,
+    "max_alpha_u8": 72,
+    "center_lane_y_range": [
+      31,
+      209
+    ]
+  },
+  "biomes": {
+    "jungle": {
+      "display_name": "Jungle",
+      "biome_grade": "humid green",
+      "sky_gradient": {
+        "day": {
+          "top": "#4B79CF",
+          "horizon": "#BFE3C8"
+        },
+        "night": {
+          "top": "#0F1A36",
+          "horizon": "#20364D"
+        }
+      },
+      "atmospheric_haze_tint": "#BFE3C8",
+      "palette": {
+        "plane1_far": "#8FB3A6",
+        "plane2_mid_far": "#4F7F5A",
+        "plane3_mid_near": "#3B5A3E",
+        "plane4_crust": "#55883A",
+        "plane4_strata_upper": "#6B4526",
+        "plane4_strata_mid": "#52341D",
+        "plane4_strata_deep": "#3E2716",
+        "plane5_fg_tint": "#1E3A22"
+      },
+      "assets": {
+        "far": {
+          "file": "biome_jungle_far.png",
+          "width": 1024,
+          "height": 320,
+          "scroll_x": 0.15
+        },
+        "mid": {
+          "file": "biome_jungle_mid.png",
+          "width": 1024,
+          "height": 320,
+          "scroll_x": 0.35,
+          "mid_near_scroll_x": 0.65
+        },
+        "ground": {
+          "file": "biome_jungle_ground.png",
+          "width": 1024,
+          "height": 192,
+          "scroll_x": 1.0
+        },
+        "foreground": {
+          "file": "fg_silhouettes_v2.png",
+          "width": 1024,
+          "height": 256,
+          "scroll_x": 1.25
+        }
+      },
+      "ambient_particles": [
+        {
+          "type": "pollen_motes",
+          "color": "#E8F5B0",
+          "size_px": [
+            1,
+            2
+          ],
+          "alpha": 0.35,
+          "vx": [
+            -0.3,
+            0.3
+          ],
+          "vy": [
+            0.1,
+            0.3
+          ],
+          "max_count": 16
+        },
+        {
+          "type": "drifting_leaves",
+          "color": "#6EA84A",
+          "size_px": [
+            4,
+            2
+          ],
+          "alpha": 0.7,
+          "vx": [
+            -0.3,
+            0.3
+          ],
+          "vy": [
+            0.1,
+            0.3
+          ],
+          "max_count": 8
+        }
+      ]
+    },
+    "desert": {
+      "display_name": "Desert Badlands",
+      "biome_grade": "warm amber",
+      "sky_gradient": {
+        "day": {
+          "top": "#C59762",
+          "horizon": "#F5D1A7"
+        },
+        "night": {
+          "top": "#1C1514",
+          "horizon": "#3A2B26"
+        }
+      },
+      "atmospheric_haze_tint": "#F5D1A7",
+      "palette": {
+        "plane1_far": "#D9AE80",
+        "plane2_mid_far": "#B98A58",
+        "plane3_mid_near": "#B5764A",
+        "plane4_crust": "#C9943F",
+        "plane4_strata_upper": "#9E5A30",
+        "plane4_strata_mid": "#824925",
+        "plane4_strata_deep": "#6A3A1C",
+        "plane5_fg_tint": "#6E4226"
+      },
+      "assets": {
+        "far": {
+          "file": "biome_desert_far.png",
+          "width": 1024,
+          "height": 320,
+          "scroll_x": 0.15
+        },
+        "mid": {
+          "file": "biome_desert_mid.png",
+          "width": 1024,
+          "height": 320,
+          "scroll_x": 0.35,
+          "mid_near_scroll_x": 0.65
+        },
+        "ground": {
+          "file": "biome_desert_ground.png",
+          "width": 1024,
+          "height": 192,
+          "scroll_x": 1.0
+        },
+        "foreground": {
+          "file": "fg_silhouettes_v2.png",
+          "width": 1024,
+          "height": 256,
+          "scroll_x": 1.25
+        }
+      },
+      "ambient_particles": [
+        {
+          "type": "blowing_dust",
+          "color": "#E8C698",
+          "size_px": [
+            2,
+            6
+          ],
+          "alpha": 0.3,
+          "vx": [
+            -1.2,
+            -0.6
+          ],
+          "vy": [
+            -0.1,
+            0.1
+          ],
+          "max_count": 20
+        }
+      ]
+    },
+    "swamp": {
+      "display_name": "Swamp",
+      "biome_grade": "muted olive",
+      "sky_gradient": {
+        "day": {
+          "top": "#688A83",
+          "horizon": "#B9CFC4"
+        },
+        "night": {
+          "top": "#101B1B",
+          "horizon": "#223631"
+        }
+      },
+      "atmospheric_haze_tint": "#B9CFC4",
+      "palette": {
+        "plane1_far": "#8AA394",
+        "plane2_mid_far": "#4C6847",
+        "plane3_mid_near": "#3A4A33",
+        "plane4_crust": "#4A6230",
+        "plane4_strata_upper": "#4E3E28",
+        "plane4_strata_mid": "#3B2F1E",
+        "plane4_strata_deep": "#2A2116",
+        "plane5_fg_tint": "#22301F"
+      },
+      "assets": {
+        "far": {
+          "file": "biome_swamp_far.png",
+          "width": 1024,
+          "height": 320,
+          "scroll_x": 0.15
+        },
+        "mid": {
+          "file": "biome_swamp_mid.png",
+          "width": 1024,
+          "height": 320,
+          "scroll_x": 0.35,
+          "mid_near_scroll_x": 0.65
+        },
+        "ground": {
+          "file": "biome_swamp_ground.png",
+          "width": 1024,
+          "height": 192,
+          "scroll_x": 1.0
+        },
+        "foreground": {
+          "file": "fg_silhouettes_v2.png",
+          "width": 1024,
+          "height": 256,
+          "scroll_x": 1.25
+        }
+      },
+      "ambient_particles": [
+        {
+          "type": "mist_wisps",
+          "color": "#CFE0D6",
+          "size_px": [
+            12,
+            24
+          ],
+          "alpha": 0.18,
+          "vx": [
+            -0.15,
+            0.15
+          ],
+          "vy": [
+            -0.03,
+            0.03
+          ],
+          "max_count": 8
+        },
+        {
+          "type": "fireflies",
+          "color": "#D8FF6B",
+          "size_px": [
+            2,
+            2
+          ],
+          "alpha": 0.8,
+          "vx": [
+            -0.12,
+            0.12
+          ],
+          "vy": [
+            -0.1,
+            0.1
+          ],
+          "max_count": 12,
+          "time_of_day": "dusk_night"
+        }
+      ]
+    },
+    "volcanic": {
+      "display_name": "Volcanic",
+      "biome_grade": "smoky red",
+      "sky_gradient": {
+        "day": {
+          "top": "#8E554C",
+          "horizon": "#D9A69E"
+        },
+        "night": {
+          "top": "#1E1112",
+          "horizon": "#462624"
+        }
+      },
+      "atmospheric_haze_tint": "#D9A69E",
+      "palette": {
+        "plane1_far": "#7A5650",
+        "plane2_mid_far": "#4E3A38",
+        "plane3_mid_near": "#4A3A3C",
+        "plane4_crust": "#55504E",
+        "plane4_strata_upper": "#383434",
+        "plane4_strata_mid": "#2A2727",
+        "plane4_strata_deep": "#1E1B1B",
+        "plane5_fg_tint": "#241E1E"
+      },
+      "assets": {
+        "far": {
+          "file": "biome_volcanic_far.png",
+          "width": 1024,
+          "height": 320,
+          "scroll_x": 0.15
+        },
+        "mid": {
+          "file": "biome_volcanic_mid.png",
+          "width": 1024,
+          "height": 320,
+          "scroll_x": 0.35,
+          "mid_near_scroll_x": 0.65
+        },
+        "ground": {
+          "file": "biome_volcanic_ground.png",
+          "width": 1024,
+          "height": 192,
+          "scroll_x": 1.0
+        },
+        "foreground": {
+          "file": "fg_silhouettes_v2.png",
+          "width": 1024,
+          "height": 256,
+          "scroll_x": 1.25
+        }
+      },
+      "ambient_particles": [
+        {
+          "type": "rising_embers",
+          "color": "#FF7A29",
+          "size_px": [
+            2,
+            2
+          ],
+          "alpha": 0.85,
+          "vx": [
+            -0.2,
+            0.2
+          ],
+          "vy": [
+            -0.9,
+            -0.4
+          ],
+          "max_count": 18
+        },
+        {
+          "type": "falling_ash",
+          "color": "#B8AAA6",
+          "size_px": [
+            2,
+            3
+          ],
+          "alpha": 0.45,
+          "vx": [
+            -0.25,
+            0.15
+          ],
+          "vy": [
+            0.3,
+            0.6
+          ],
+          "max_count": 20
+        }
+      ]
+    },
+    "ice_age": {
+      "display_name": "Ice Age",
+      "biome_grade": "cool blue",
+      "sky_gradient": {
+        "day": {
+          "top": "#8AB1D1",
+          "horizon": "#DDF0FF"
+        },
+        "night": {
+          "top": "#0F1E33",
+          "horizon": "#24425E"
+        }
+      },
+      "atmospheric_haze_tint": "#DDF0FF",
+      "palette": {
+        "plane1_far": "#D3E8F8",
+        "plane2_mid_far": "#A9C6DB",
+        "plane3_mid_near": "#8FAEC6",
+        "plane4_crust": "#F2FBFF",
+        "plane4_strata_upper": "#8FA9BF",
+        "plane4_strata_mid": "#6A839B",
+        "plane4_strata_deep": "#4A607A",
+        "plane5_fg_tint": "#B9D4E8"
+      },
+      "assets": {
+        "far": {
+          "file": "biome_ice_age_far.png",
+          "width": 1024,
+          "height": 320,
+          "scroll_x": 0.15
+        },
+        "mid": {
+          "file": "biome_ice_age_mid.png",
+          "width": 1024,
+          "height": 320,
+          "scroll_x": 0.35,
+          "mid_near_scroll_x": 0.65
+        },
+        "ground": {
+          "file": "biome_ice_age_ground.png",
+          "width": 1024,
+          "height": 192,
+          "scroll_x": 1.0
+        },
+        "foreground": {
+          "file": "fg_silhouettes_v2.png",
+          "width": 1024,
+          "height": 256,
+          "scroll_x": 1.25
+        }
+      },
+      "ambient_particles": [
+        {
+          "type": "snow_flurries",
+          "color": "#F2FAFF",
+          "size_px": [
+            2,
+            3
+          ],
+          "alpha": 0.8,
+          "vx": [
+            -0.6,
+            -0.1
+          ],
+          "vy": [
+            0.35,
+            0.7
+          ],
+          "max_count": 30
+        }
+      ]
+    },
+    "beach": {
+      "display_name": "Beach",
+      "biome_grade": "bright cyan",
+      "sky_gradient": {
+        "day": {
+          "top": "#5BA0D1",
+          "horizon": "#CDEEFF"
+        },
+        "night": {
+          "top": "#0D1C30",
+          "horizon": "#1F3C54"
+        }
+      },
+      "atmospheric_haze_tint": "#CDEEFF",
+      "palette": {
+        "plane1_far": "#8FC8D8",
+        "plane2_mid_far": "#5FA9A8",
+        "plane3_mid_near": "#3F7F55",
+        "plane4_crust": "#F6DC8A",
+        "plane4_strata_upper": "#D1A463",
+        "plane4_strata_mid": "#A57E48",
+        "plane4_strata_deep": "#7A5A30",
+        "plane5_fg_tint": "#2F5E3E"
+      },
+      "assets": {
+        "far": {
+          "file": "biome_beach_far.png",
+          "width": 1024,
+          "height": 320,
+          "scroll_x": 0.15
+        },
+        "mid": {
+          "file": "biome_beach_mid.png",
+          "width": 1024,
+          "height": 320,
+          "scroll_x": 0.35,
+          "mid_near_scroll_x": 0.65
+        },
+        "ground": {
+          "file": "biome_beach_ground.png",
+          "width": 1024,
+          "height": 192,
+          "scroll_x": 1.0
+        },
+        "foreground": {
+          "file": "fg_silhouettes_v2.png",
+          "width": 1024,
+          "height": 256,
+          "scroll_x": 1.25
+        }
+      },
+      "ambient_particles": [
+        {
+          "type": "sea_spray",
+          "color": "#E6F8FF",
+          "size_px": [
+            2,
+            2
+          ],
+          "alpha": 0.4,
+          "vx": [
+            -0.4,
+            0.4
+          ],
+          "vy": [
+            -0.15,
+            0.15
+          ],
+          "max_count": 10
+        },
+        {
+          "type": "drifting_seeds",
+          "color": "#F0E2B6",
+          "size_px": [
+            2,
+            2
+          ],
+          "alpha": 0.4,
+          "vx": [
+            -0.4,
+            0.4
+          ],
+          "vy": [
+            0.05,
+            0.2
+          ],
+          "max_count": 6
+        }
+      ]
+    }
+  }
+}

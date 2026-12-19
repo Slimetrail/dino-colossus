@@ -115,7 +115,12 @@ const PETS=[{id:'none',n:'No pet',cost:0},{id:'chick',n:'Chick',cost:3},{id:'bug
 const TABS={c:COLORS,h:HATS,g:GLASSES,k:BACKS,r:TRAILS,p:PETS};
 const KS='dinoColossus_DressStars',KO='dinoColossus_DressOwned',KE='dinoColossus_DressOn';
 const jget=(k,d)=>{try{const v=JSON.parse(LS[k]||'null');return v==null?d:v}catch(e){return d}};
-let stars=Math.max(0,+LS[KS]||0),owned=new Set(jget(KO,[])),on=Object.assign({c:'orig',h:'none',g:'none',k:'none',r:'none',p:'none'},jget(KE,{}));
+// WO-DC-W2-QA-VIS (3): corrupt / wrong-type saved dress-up data must never crash load
+const w2PlainObj=(v)=>!!v&&typeof v==='object'&&!Array.isArray(v);
+const w2StarsOf=(v)=>{const n=Math.floor(+v);return isFinite(n)?Math.max(0,n):0};
+function w2OwnedOf(){const raw=jget(KO,[]);return new Set(Array.isArray(raw)?raw.filter(v=>typeof v==='string'):[])}
+function w2OnOf(){const d={c:'orig',h:'none',g:'none',k:'none',r:'none',p:'none'},raw=jget(KE,{});if(w2PlainObj(raw))for(const k in d){if(typeof raw[k]==='string')d[k]=raw[k]}return d}
+let stars=w2StarsOf(LS[KS]),owned=w2OwnedOf(),on=w2OnOf();
 const isOwned=(it)=>it.cost===0||owned.has(it.id);
 function saveDress(){try{LS[KS]=stars;LS[KO]=JSON.stringify([...owned]);LS[KE]=JSON.stringify(on)}catch(e){}}
 function starsFor(score,bosses){return Math.min(8,1+Math.floor((score||0)/1500)+(bosses||0))}
@@ -144,13 +149,16 @@ const petCache={};function petSpr(id,fr){const k=id+fr;if(petCache[k])return pet
  const r=fr?rows.slice(1).concat([rows[0]]):rows;r.forEach((row,j)=>[...row].forEach((ch,i)=>{if(ch!=='.'){x.fillStyle='#1b1026';x.fillRect(i,j,3,3)}}));r.forEach((row,j)=>[...row].forEach((ch,i)=>{if(ch!=='.'){x.fillStyle=P[ch];x.fillRect(i+1,j+1,1,1)}}));return petCache[k]=c}
 function px(x,X,Y,W,H,c){x.fillStyle=c;x.fillRect(X,Y,W,H)}
 function face(x,i,o){const carn=i<3,F=FACE[carn?0:1],e=F.ex,y=F.ey;
- if(o.dizzy){px(x,e-1,y,4,4,'#fff');px(x,e-1,y,1,1,OUT);px(x,e+2,y,1,1,OUT);px(x,e,y+1,2,2,OUT);px(x,e-1,y+3,1,1,OUT);px(x,e+2,y+3,1,1,OUT)}
+ if(o.painted){}
+ else if(o.dizzy){px(x,e-1,y,4,4,'#fff');px(x,e-1,y,1,1,OUT);px(x,e+2,y,1,1,OUT);px(x,e,y+1,2,2,OUT);px(x,e-1,y+3,1,1,OUT);px(x,e+2,y+3,1,1,OUT)}
  else if(o.g==='none'){if(o.blink){px(x,e-1,y+2,4,1,OUT)}else{px(x,e-1,y,4,4,OUT);px(x,e,y,3,3,'#fff');px(x,e+1,y+1,2,2,'#1b1026');px(x,e+1,y+1,1,1,'#fff')}}
- // mouth
+ // mouth (painted art keeps its own mouth)
+ if(o.painted){}else{
  if(carn){if(o.grin){px(x,F.mx,F.my,5,2,'#5a1020');px(x,F.mx,F.my,5,1,'#fff');px(x,F.mx+1,F.my+1,2,1,'#ff6f91')}else if(o.dizzy){px(x,F.mx+1,F.my,1,1,OUT);px(x,F.mx+2,F.my+1,1,1,OUT);px(x,F.mx+3,F.my,1,1,OUT)}else{px(x,F.mx,F.my-1,4,1,'#fff');px(x,F.mx+3,F.my,1,1,OUT);px(x,F.mx,F.my,3,1,OUT)}}
  else{if(o.grin){px(x,F.mx,F.my-1,3,2,'#5a1020');px(x,F.mx+1,F.my,1,1,'#ff6f91')}else{px(x,F.mx,F.my-1,1,1,OUT);px(x,F.mx+1,F.my,2,1,OUT)}}
+ }
  // cheeks
- px(x,e-2,y+4,2,1,'rgba(255,105,150,.7)');
+ if(!o.painted)px(x,e-2,y+4,2,1,'rgba(255,105,150,.7)');
  // glasses
  const g=o.g;if(g!=='none'&&!o.dizzy){if(g==='sun'){px(x,e-3,y,7,1,OUT);px(x,e-2,y,5,3,OUT);px(x,e-1,y+1,1,1,'#7fd3ff')}else if(g==='star'){const C='#ffd600';px(x,e-1,y-1,3,5,C);px(x,e-2,y+1,5,2,C);px(x,e,y+1,1,1,'#ff4081');px(x,e-3,y+1,1,1,OUT)}else if(g==='goggles'){px(x,e-3,y+1,7,1,'#455a64');px(x,e-1,y-1,4,4,'#455a64');px(x,e,y,2,2,'#80deea')}else if(g==='3d'){px(x,e-3,y,7,1,'#fff');px(x,e-2,y,2,3,'#e53935');px(x,e+1,y,2,3,'#29b6f6')}else if(g==='heart'){const C='#ff3d7f';px(x,e-2,y,2,2,C);px(x,e+1,y,2,2,C);px(x,e-2,y+1,5,2,C);px(x,e-1,y+3,3,1,C);px(x,e-1,y+1,1,1,'#fff')}}
  back(x,carn,o.k||'none',o.t||0);hat(x,carn,o.h,o.t||0)}
@@ -170,7 +178,9 @@ function hat(x,carn,h,t){if(h==='none')return;const cx=carn?11:13,ty=carn?1:1; /
  else if(h==='bow'){px(x,cx-3,ty-2,3,3,'#ff4f9a');px(x,cx+1,ty-2,3,3,'#ff4f9a');px(x,cx,ty-1,1,1,'#c2185b')}
  else if(h==='wizard'){px(x,cx-4,ty-1,9,1,'#3949ab');px(x,cx-2,ty-3,5,2,'#3949ab');px(x,cx-1,ty-5,3,2,'#3949ab');px(x,cx,ty-7,1,2,'#3949ab');px(x,cx,ty-3,1,1,'#ffd600');px(x,cx-2,ty-2,1,1,'#ffd600')}
  else if(h==='cap'){px(x,cx-3,ty-2,6,2,'#e53935');px(x,cx+2,ty-1,3,1,'#c62828');px(x,cx-1,ty-3,1,1,'#555');const w=Math.round(Math.cos(t*20)*3);px(x,cx-1-Math.abs(w),ty-4,1+2*Math.abs(w),1,'#ffd600')}}
-function dinoDecor(x,i,sc,d){x.save();x.scale(sc,sc);x.translate(-9,-17);face(x,i,{dizzy:G.hit>20&&!G.dying?1:0,blink:st.blink>0,grin:st.grin>0,g:on.g,h:on.h,k:on.k,t:G.el});x.restore()}
+// WO-DC-W2-QA-VIS (2): painted starter / worn painted skin already have their own painted face -> never draw the legacy pixel eye/mouth/cheek on top
+function w2PaintedPlayer(){try{if(typeof skinWorn==='function'&&skinWorn())return true;if(typeof SPR!=='undefined'&&SPR.pbStarter&&SPR.pbStarter(typeof pick!=='undefined'?pick:0))return true}catch(e){}return false}
+function dinoDecor(x,i,sc,d){x.save();x.scale(sc,sc);x.translate(-9,-17);face(x,i,{painted:w2PaintedPlayer(),dizzy:G.hit>20&&!G.dying?1:0,blink:st.blink>0,grin:st.grin>0,g:on.g,h:on.h,k:on.k,t:G.el});x.restore()}
 // squash & stretch factors for the player
 function sqs(d){let sx=1,sy=1;if(!d.on){const v=Math.max(-1,Math.min(1,-d.vy/12));if(v>0){sx=1-.12*v;sy=1+.14*v}}const s=calm?st.sq*.5:st.sq;sx*=1+s*.22;sy*=1-s*.2;return [sx,sy]}
 function wobble(d){if(!d.on||!d.vx||G.fat)return Math.sin(G.el*2.2)*.025;return Math.sin(G.el*16)*.06}
@@ -203,10 +213,6 @@ function layers(B){if(layC[B.n])return layC[B.n];const ice=B.n==='Ice Age',L={};
  // far hills/mountains
  {const c=mk(LW,170),x=c.getContext('2d'),col=lerpC(B.hill,B.sky,.55);x.fillStyle=toHex(col);x.beginPath();x.moveTo(0,170);for(let i=0;i<=LW;i+=8){const y=70+Math.sin(i/LW*TAU*3)*28+Math.sin(i/LW*TAU*7+1)*14;x.lineTo(i,y)}x.lineTo(LW,170);x.fill();
   x.fillStyle=ice?'#ffffff':toHex(lerpC(B.hill,'#ffffff',.55));for(let i=0;i<LW;i+=8){const y=70+Math.sin(i/LW*TAU*3)*28+Math.sin(i/LW*TAU*7+1)*14;if(y<62)x.fillRect(i,y,8,4)}L.far=c}
- // big volcano (one per tile) with lava crater
- {const c=mk(LW,190),x=c.getContext('2d'),cx=LW*.62,base=190,top=40;x.fillStyle=toHex(lerpC('#6d5a4a',B.sky,.35));x.beginPath();x.moveTo(cx-170,base);x.lineTo(cx-26,top);x.lineTo(cx+26,top);x.lineTo(cx+170,base);x.fill();
-  x.fillStyle=toHex(lerpC('#5a4636',B.sky,.3));x.beginPath();x.moveTo(cx,top);x.lineTo(cx+26,top);x.lineTo(cx+170,base);x.lineTo(cx+60,base);x.fill();
-  x.fillStyle='#ff6d00';x.fillRect(cx-22,top-3,44,6);x.fillStyle='#ffd600';x.fillRect(cx-14,top-3,28,3);x.fillStyle='#ff6d00';x.fillRect(cx-8,top+2,6,22);x.fillRect(cx+6,top+2,5,14);L.vol=c;L.volX=cx;L.volTop=top}
  // mist band
  {const c=mk(64,60),x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,60);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.6,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,60);L.mist=c}
  // jungle mid layer (trees / ice spires / cacti by biome)
@@ -226,11 +232,6 @@ function tile(c,speed,y,w){const off=((G.camX*speed)%LW+LW)%LW;for(let x=-off;x<
 // before world translate: ctx is in view coords (0..VW, 0..VH)
 function bgFar(B,p,dk){sky(B,p,dk);const L=layers(B),gy=GY-WY;
  tile(L.far,.08,gy-170+10);
- tile(L.vol,.16,gy-190+20);
- // soft smoke + glow from the volcano crater(s)
- const off=((G.camX*.16)%LW+LW)%LW;for(let x=-off;x<VW;x+=LW){const cx=x+L.volX,cy=gy-190+20+L.volTop;if(cx<-80||cx>VW+80)continue;
-  ctx.globalAlpha=.35+.25*dk/.42+.08*Math.sin(G.el*1.5);ctx.drawImage(glowTint('#ff7a1a'),cx-50,cy-50,100,100);ctx.globalAlpha=1;
-  const n=calm?3:6;for(let i=0;i<n;i++){const k=((G.el*.12+i/n)%1);ctx.globalAlpha=(1-k)*.4;ctx.drawImage(glowTint('#e8e2dc'),cx-10-k*14+Math.sin(i+G.el*.4)*8,cy-12-k*90,22+k*40,22+k*40)}ctx.globalAlpha=1}
  const sk=sunsetK(p);if(sk>0){ctx.fillStyle='rgba(255,120,60,'+(sk*.18).toFixed(3)+')';ctx.fillRect(0,0,VW,gy)}
  ctx.globalAlpha=.8;ctx.imageSmoothingEnabled=true;ctx.drawImage(L.mist,0,gy-120,VW,60);ctx.imageSmoothingEnabled=false;ctx.globalAlpha=1;
  tile(L.mid,.42,gy-130+4)}
@@ -328,16 +329,60 @@ function icon(kind,it){const c=mk(54,54),x=c.getContext('2d');x.imageSmoothingEn
  if(kind==='c'){if(it.rb){RB.forEach((cc,j)=>{x.fillStyle=cc;x.beginPath();x.moveTo(27,27);x.arc(27,27,21,j/6*TAU,(j+1)/6*TAU);x.fill()});return c.toDataURL()}const p=it.G?it:DINO_PAL[typeof pick!=='undefined'?pick:0];x.fillStyle=OUT;x.beginPath();x.arc(27,27,22,0,TAU);x.fill();x.fillStyle=p.G;x.beginPath();x.arc(27,27,19,0,TAU);x.fill();x.fillStyle=p.B;x.beginPath();x.arc(30,32,10,0,TAU);x.fill();x.fillStyle='rgba(255,255,255,.7)';x.fillRect(16,16,8,4)}
  else{x.save();x.translate(kind==='h'?27:25,kind==='h'?44:24);x.scale(kind==='h'?4:5,kind==='h'?4:5);x.translate(-11,-2);if(kind==='h')hat(x,true,it.id,0);else{if(it.id==='none'){}else face(x,0,{g:it.id,h:'none'})}x.restore();if(it.id==='none'){x.strokeStyle='#fff8';x.lineWidth=4;x.beginPath();x.arc(27,27,16,0,TAU);x.moveTo(16,38);x.lineTo(38,16);x.stroke()}}
  return c.toDataURL()}
-function preview(){const c=document.getElementById('dprev');if(!c)return;const x=c.getContext('2d'),i=typeof pick!=='undefined'?pick:0;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.imageSmoothingEnabled=false;
- const sc=Math.floor(Math.min(c.width,c.height)/24),t=performance.now()/1000,bob=Math.abs(Math.sin(t*3))*-sc*.6,s=dinoSpr(i,0);
+function w2PreviewArt(i){try{const w=w2WornSkin();const art=w&&SPR.w2Skin?SPR.w2Skin(w.id):null;if(art)return art;if(SPR.pbStarter){const c=SPR.pbStarter(i);if(c)return c}}catch(e){}return null}
+function preview(){const c=document.getElementById('dprev');if(!c)return;const x=c.getContext('2d'),i=typeof pick!=='undefined'?pick:0;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);
+ const sc=Math.floor(Math.min(c.width,c.height)/24),t=performance.now()/1000,bob=Math.abs(Math.sin(t*3))*-sc*.6,art=w2PreviewArt(i),painted=!!art,s=art||dinoSpr(i,0);
+ x.imageSmoothingEnabled=painted;if(painted){try{x.imageSmoothingQuality='high'}catch(e){}}
  x.fillStyle='#0003';x.beginPath();x.ellipse(c.width/2,c.height-sc*2,sc*6,sc*1.2,0,0,TAU);x.fill();
- x.save();x.translate(c.width/2,c.height-sc*2+bob);x.drawImage(s,-9*sc,-18*sc,18*sc,18*sc);x.translate(0,-sc);x.scale(sc,sc);x.translate(-9,-16);face(x,i,{g:on.g,h:on.h,k:on.k,grin:st.dgrin>0,blink:(t%3)<.12,t});x.restore();x.save();x.translate(c.width/2+sc*9,c.height-sc*3);if(on.p!=='none')x.drawImage(petSpr(on.p,(t*4|0)%2),0,-sc*8,sc*8,sc*8);x.restore();
+ x.save();x.translate(c.width/2,c.height-sc*2+bob);
+ if(painted){let ph=18*sc*1.18,pw=ph*s.width/s.height;const mx=c.width-sc*2;if(pw>mx){pw=mx;ph=pw*s.height/s.width}x.drawImage(s,-pw/2,-ph,pw,ph)}else x.drawImage(s,-9*sc,-18*sc,18*sc,18*sc);
+ x.translate(0,-sc);x.scale(sc,sc);x.translate(-9,-16);face(x,i,{painted,g:on.g,h:on.h,k:on.k,grin:st.dgrin>0,blink:(t%3)<.12,t});x.restore();x.save();x.translate(c.width/2+sc*9,c.height-sc*3);if(on.p!=='none')x.drawImage(petSpr(on.p,(t*4|0)%2),0,-sc*8,sc*8,sc*8);x.restore();
  if(st.dgrin>0)st.dgrin--;if(!document.getElementById('dress').classList.contains('hide'))requestAnimationFrame(preview)}
+// ---------- WO-DC-W2-QA-VIS (2): Dress-Up "Skins" tab (data-t="s"): 20 earned painted skins + Default starter ----------
+const W2_SKIN_HINT={'skin.moss':'Clear 3 Jungle sections','skin.mudsplash':'Clear 3 Swamp sections','skin.sandstone':'Clear 3 Desert sections','skin.snowy':'Clear 3 Ice Age sections','skin.beach':'Clear 3 Beach sections',
+ 'skin.magma':'Reach a Volcanic boss zone','skin.glacial':'Clear 5 Ice Age sections with no hits','skin.amber':'Find 8 hidden caves','skin.canopy':'Clear 5 Jungle sections with no hits','skin.tidepool':'Clear 5 Beach sections with no hits',
+ 'skin.raptor':'Beat 3 rivals in one run','skin.boneplate':'Clear 5 sections in a row with no hits','skin.silly':'Catch 22 silly cave-people','skin.night':'Clear 3 night sections',
+ 'skin.meteor':'Hard mode: dodge 9 meteors','skin.lavaking':'Hard mode: survive 9 lava waves','skin.hardhide':'Hard mode: beat 25 bosses','skin.champion':'Win the Hard-mode finale','skin.fossilking':'Find 25 perfect caves','skin.comet':'Hard mode: 10 clean sections'};
+function w2EarnedSkins(){try{if(typeof SKINS!=='undefined'&&Array.isArray(SKINS))return SKINS.filter(q=>q&&q.tier!=='Starter')}catch(e){}return []}
+function w2SkinOwnedList(){try{const a=JSON.parse(LS.dinoColossus_SkinsOwned||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+function w2SkinOpen(q){try{if(w2SkinOwnedList().includes(q.id))return true;if(typeof skinUnlocked==='function')return !!skinUnlocked(q)}catch(e){}return false}
+function w2WornSkin(){try{if(typeof skinWorn==='function')return skinWorn()||null;const id=LS.dinoColossus_SkinWorn;const q=w2EarnedSkins().find(z=>z.id===id);return q&&w2SkinOpen(q)?q:null}catch(e){return null}}
+function w2WearSkin(id){ // id null/'' -> default starter
+ try{if(typeof wearSkin==='function'){wearSkin(id||null);return}}catch(e){}
+ try{if(id)LS.dinoColossus_SkinWorn=id;else delete LS.dinoColossus_SkinWorn}catch(e){}}
+const w2SkinThumbC={};
+function w2SkinThumb(q){try{const art=SPR.w2Skin?SPR.w2Skin(q.id):null;if(!art)return null;if(w2SkinThumbC[q.id])return w2SkinThumbC[q.id];
+ const c=mk(54,54),x=c.getContext('2d');x.imageSmoothingEnabled=true;try{x.imageSmoothingQuality='high'}catch(e){}
+ const k=Math.min(50/art.width,50/art.height),dw=art.width*k,dh=art.height*k;x.drawImage(art,(54-dw)/2,(54-dh)/2,dw,dh);return w2SkinThumbC[q.id]=c.toDataURL()}catch(e){return null}}
+function w2StarterThumb(){try{const i=typeof pick!=='undefined'?pick:0,art=SPR.pbStarter?SPR.pbStarter(i):null;if(!art)return null;if(w2SkinThumbC.starter!=null&&w2SkinThumbC.starterI===i)return w2SkinThumbC.starter;
+ const c=mk(54,54),x=c.getContext('2d');x.imageSmoothingEnabled=true;try{x.imageSmoothingQuality='high'}catch(e){}
+ const k=Math.min(50/art.width,50/art.height),dw=art.width*k,dh=art.height*k;x.drawImage(art,(54-dw)/2,(54-dh)/2,dw,dh);w2SkinThumbC.starterI=i;return w2SkinThumbC.starter=c.toDataURL()}catch(e){return null}}
+const w2Esc=(v)=>String(v==null?'':v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const W2_BLANK='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==';
+let w2ThumbTries=0;
+function w2RenderSkins(){const worn=w2WornSkin(),list=w2EarnedSkins();
+ const st=w2StarterThumb();
+ let h='<button type="button" data-id="__starter" class="'+(worn?'':'sel ')+'" aria-label="Default starter"><img src="'+(st||W2_BLANK)+'" alt="" draggable="false"><span>'+(worn?'Default starter':'✔ Default starter')+'</span></button>';
+ for(const q of list){const op=w2SkinOpen(q),sel=!!worn&&worn.id===q.id,th=w2SkinThumb(q),nm=w2Esc(q.name||q.id);
+  const lab=op?(sel?'✔ ON':nm):'🔒 '+w2Esc(W2_SKIN_HINT[q.id]||('Earn: '+q.tier));
+  h+='<button type="button" data-id="'+w2Esc(q.id)+'" class="'+(sel?'sel ':'')+(op?'':'lock')+'" aria-label="'+nm+(op?'':', locked')+'" title="'+nm+'"><img src="'+(th||W2_BLANK)+'" alt="" draggable="false"'+(op?'':' style="filter:grayscale(1) brightness(.55)"')+'><span>'+lab+'</span></button>'}
+ document.getElementById('dgrid').innerHTML=h;
+ if(w2ThumbTries<25&&(list.some(q=>!w2SkinThumb(q))||!st)){w2ThumbTries++;setTimeout(()=>{try{if(dtab==='s'&&!document.getElementById('dress').classList.contains('hide'))w2RenderSkins()}catch(e){}},400)}
+}
+function w2SkinTap(e){const b=e.target.closest('button[data-id]');if(!b)return;const m=document.getElementById('dmsg'),id=b.dataset.id,worn=w2WornSkin();
+ if(id==='__starter'){w2WearSkin(null);m.textContent='Default starter dino!'}
+ else{const q=w2EarnedSkins().find(z=>z.id===id);if(!q)return;
+  if(!w2SkinOpen(q)){m.textContent='🔒 '+q.name+': '+(W2_SKIN_HINT[q.id]||'keep playing to earn it')+'!';b.animate&&b.animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:250})}
+  else if(worn&&worn.id===q.id){w2WearSkin(null);m.textContent=q.name+' off. Default starter dino!'}
+  else{w2WearSkin(q.id);m.textContent=q.name+' on!';st.dgrin=30;if(tapped)play('sparkle')}}
+ renderDress()}
 let dtab='c';
-function renderDress(){const L=TABS[dtab],cur=on[dtab];document.getElementById('dstarN').textContent=stars;
+function renderDress(){document.getElementById('dstarN').textContent=stars;
  document.querySelectorAll('#dtabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===dtab));
+ if(dtab==='s'){w2RenderSkins();return}
+ const L=TABS[dtab]||COLORS,cur=on[dtab];
  document.getElementById('dgrid').innerHTML=L.map(it=>{const own=isOwned(it),sel=cur===it.id;return '<button type="button" data-id="'+it.id+'" class="'+(sel?'sel ':'')+(own?'':'lock')+'" aria-label="'+it.n+'"><img src="'+icon(dtab,it)+'" alt="" draggable="false"><span>'+(own?(sel?'✔ ON':it.n):'🔒 ⭐'+it.cost)+'</span></button>'}).join('')}
-function dressTap(e){const b=e.target.closest('button[data-id]');if(!b)return;const L=TABS[dtab],it=L.find(q=>q.id===b.dataset.id);if(!it)return;const m=document.getElementById('dmsg');
+function dressTap(e){if(dtab==='s'){w2SkinTap(e);return}const b=e.target.closest('button[data-id]');if(!b)return;const L=TABS[dtab],it=L.find(q=>q.id===b.dataset.id);if(!it)return;const m=document.getElementById('dmsg');
  if(!isOwned(it)){if(stars>=it.cost){stars-=it.cost;owned.add(it.id);on[dtab]=it.id;saveDress();m.textContent='🎉 You got '+it.n+'!';st.dgrin=60;if(tapped)play('cheer')}else{m.textContent='Need ⭐'+(it.cost-stars)+' more. Play to earn stars!';b.animate&&b.animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:250})}}
  else{on[dtab]=it.id;saveDress();m.textContent=it.n+' on!';st.dgrin=30;if(tapped)play('sparkle')}renderDress()}
 function openDress(){document.getElementById('dress').classList.remove('hide');document.getElementById('dmsg').textContent='Tap to unlock with ⭐ stars. Tap again to wear.';renderDress();requestAnimationFrame(preview)}
@@ -354,3 +399,1172 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 return {step,bgFar,fgNear,leavesDraw,fxWorld,pickupGlow,bossAura,bossBar,hudBack,hudFront,roarText,shakeOff,flashA,dinoSpr,dinoDecor,pal,sqs,wobble,starBurst,dust,play,buzz,award,cheer,setCalm,
  get calm(){return calm},get stars(){return stars},set stars(v){stars=v;saveDress()},get on(){return on},owned:()=>[...owned],SOUNDS,COLORS,HATS,GLASSES,BACKS,TRAILS,PETS,TABS,sfxOut:()=>{const o=out();return o?sfxG:null},vol:()=>({music:volM,sfx:volS,musicBus:musicG?musicG.gain.value:null,sfxBus:sfxG?sfxG.gain.value:null}),setVol,starsFor,st,BUF,SRC,get tapped(){return tapped},LOOP,get mKey(){return mSrc?mSrc.k:null},get oKey(){return oSrc?oSrc.k:null},get oLoop(){return oSrc?oSrc.loop:null},bpm,openDress,introMusic,get introDone(){return introDone}}})();
+
+// Wave 2 local copies of v30 closure helpers (they are private to the VIS closure, not visible out here)
+const W2_LW=1024,W2_TAU=Math.PI*2;
+const w2ToHex=(c)=>{if(c[0]==='#')return c;const m=c.match(/\d+/g).map(Number);return '#'+m.slice(0,3).map(v=>v.toString(16).padStart(2,'0')).join('')};
+let w2glow=null;const w2tintC={};
+function w2GlowTint(col){if(w2tintC[col])return w2tintC[col];if(!w2glow){w2glow=document.createElement('canvas');w2glow.width=w2glow.height=128;const g0=w2glow.getContext('2d'),rg=g0.createRadialGradient(64,64,4,64,64,64);rg.addColorStop(0,'rgba(255,255,255,1)');rg.addColorStop(.35,'rgba(255,255,255,.45)');rg.addColorStop(1,'rgba(255,255,255,0)');g0.fillStyle=rg;g0.fillRect(0,0,128,128)}
+ const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.drawImage(w2glow,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,128,128);return w2tintC[col]=c}
+let w2sunC=null,w2moonC=null;
+function w2Sun(){if(w2sunC)return w2sunC;const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d');x.drawImage(w2GlowTint('#fff3b0'),0,0,96,96);x.fillStyle='#fff8d0';x.beginPath();x.arc(48,48,15,0,W2_TAU);x.fill();x.fillStyle='#ffe066';x.beginPath();x.arc(48,48,13,0,W2_TAU);x.fill();return w2sunC=c}
+function w2Moon(){if(w2moonC)return w2moonC;const c=document.createElement('canvas');c.width=c.height=80;const x=c.getContext('2d');x.globalAlpha=.6;x.drawImage(w2GlowTint('#c5d4ff'),0,0,80,80);x.globalAlpha=1;x.fillStyle='#fdf7d8';x.beginPath();x.arc(40,40,12,0,W2_TAU);x.fill();x.fillStyle='#e6deb4';x.beginPath();x.arc(35,37,3,0,W2_TAU);x.arc(44,45,2,0,W2_TAU);x.fill();return w2moonC=c}
+function w2SunsetK(p){return p>.3&&p<.56?Math.sin((p-.3)/.26*Math.PI):p>.86&&p<.99?.6*Math.sin((p-.86)/.13*Math.PI):0}
+const w2Calm=()=>{try{return !!VIS.calm}catch(e){return false}};
+// ===================== Wave 2 (WO-DC-WAVE2-A): 6-biome parallax, skins, carved-stone HUD, banners, DPR =====================
+// Inline static descriptors copied from assets-v2/env/parallax_biomes_v2.json (no runtime manifest fetch -> 0 HTTP 404 in dist/).
+const W2_PLANES={sky:{sx:.05,vy:.05},far:{sx:.15,vy:.15},mid:{sx:.35,vy:.35},ground:{sx:1,vy:1},fg:{sx:1.25,vy:1.25,alpha:.35}};
+const W2_BIOMES={
+ jungle:{sky:{day:['#4B79CF','#BFE3C8'],night:['#0F1A36','#20364D']}},
+ swamp:{sky:{day:['#688A83','#B9CFC4'],night:['#101B1B','#223631']}},
+ desert:{sky:{day:['#C59762','#F5D1A7'],night:['#1C1514','#3A2B26']}},
+ ice_age:{sky:{day:['#8AB1D1','#DDF0FF'],night:['#0F1E33','#24425E']}},
+ beach:{sky:{day:['#5BA0D1','#CDEEFF'],night:['#0D1C30','#1F3C54']}},
+ volcanic:{sky:{day:['#8E554C','#D9A69E'],night:['#1E1112','#462624']}}};
+// legacy v30 names / old names / indices / canonical ids -> canonical Wave-2 id
+const W2_BIOME_ALIAS={'jungle':'jungle','swamp':'swamp','desert':'desert','desert badlands':'desert','desert_badlands':'desert','ice age':'ice_age','ice_age':'ice_age','snowy':'ice_age','beach':'beach','volcanic':'volcanic','city outskirts':'jungle'};
+const W2_INDEX=['jungle','swamp','desert','ice_age','beach','volcanic'];
+function w2BiomeId(B){if(B==null)return 'jungle';if(typeof B==='number')return W2_INDEX[B]||'jungle';
+ const k=String(B.id||B.key||B.n||B).toLowerCase().trim();if(W2_BIOMES[k])return k;if(W2_BIOME_ALIAS[k])return W2_BIOME_ALIAS[k];
+ if(typeof BIOMES!=='undefined'){const i=BIOMES.indexOf(B);if(i>=0)return W2_INDEX[i]}return 'jungle'}
+const W2A={img:{},ok:{},fail:{},prev:null,prevId:null,fade:1,lastId:null};
+function w2Img(key,file){if(W2A.img[key])return W2A.img[key];try{const im=new Image();im.decoding='async';im.onload=()=>{W2A.ok[key]=true};im.onerror=()=>{W2A.fail[key]=true};im.src=file;W2A.img[key]=im}catch(e){W2A.fail[key]=true}return W2A.img[key]}
+function w2BiomeImgs(id){return {far:w2Img(id+'_far','assets-v2/env/biome_'+id+'_far.png'),mid:w2Img(id+'_mid','assets-v2/env/biome_'+id+'_mid.png'),ground:w2Img(id+'_ground','assets-v2/env/biome_'+id+'_ground.png')}}
+function w2Fg(){return w2Img('fg','assets-v2/env/fg_silhouettes_v2.png')}
+const w2Ready=(im)=>!!im&&im.complete&&im.naturalWidth>0;
+// preload all 6 biomes + fg
+W2_INDEX.forEach(w2BiomeImgs);w2Fg();
+
+// ---------- high-DPI main canvas (backing store = CSS px * DPR, capped 2) ----------
+const W2_DPR_CAP=2;let w2dpr=1;
+function w2HiDPI(){try{const c=cv;if(!c||typeof W==='undefined')return;const d=Math.min(W2_DPR_CAP,window.devicePixelRatio||1);
+ const vw=(window.DCVIEW&&DCVIEW.W)||innerWidth,vh=(window.DCVIEW&&DCVIEW.H)||innerHeight;
+ if(W!==vw||H!==vh)return; // mid-resize: leave as is
+ const tw=Math.round(vw*d),th=Math.round(vh*d);
+ if(c.width!==tw||c.height!==th){c.width=tw;c.height=th}w2dpr=d}catch(e){}}
+const w2Smooth=()=>{ctx.imageSmoothingEnabled=true;try{ctx.imageSmoothingQuality='high'}catch(e){}};
+
+// ---------- vertical parallax driver: boss zoom (WY) + player jump elevation ----------
+function w2Lift(){try{const portraitNow=typeof portrait!=='undefined'&&portrait;const base=portraitNow?0:GY-LVH*(1-GBAND);
+ const cam=(WY||0)-base;const d=G.d;const jump=d?Math.max(0,GY-(d.y+d.h)):0;return {cam,jump}}catch(e){return {cam:0,jump:0}}}
+function w2Hex(h){const n=parseInt(h.slice(1),16);return [n>>16,n>>8&255,n&255]}
+function w2Mix(a,b,t){const A=w2Hex(a),B=w2Hex(b);return 'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')+')'}
+const w2SkyC={};
+function w2Sky(id,p){const q=Math.round(p*64),key=id+':'+q;if(w2SkyC[key])return w2SkyC[key];
+ const S0=W2_BIOMES[id].sky,n=Math.min(1,Math.max(0,darkness(q/64))/.42),day=q/64<.36||q/64>.95;
+ let top,hor;if(day){top=S0.day[0];hor=S0.day[1]}else{const s=skyAt(q/64);top=w2ToHex(s[0]);hor=w2ToHex(s[1])}
+ top=w2Mix(top,'#070b26',n*.55);hor=w2Mix(hor,'#1a237e',n*.45);
+ const c=document.createElement('canvas');c.width=1;c.height=128;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,128);g.addColorStop(0,top);g.addColorStop(1,hor);x.fillStyle=g;x.fillRect(0,0,1,128);
+ const ks=Object.keys(w2SkyC);if(ks.length>80)for(const k of ks)delete w2SkyC[k];return w2SkyC[key]=c}
+// seamless horizontal tile of a plate; plate is scaled so 1024 px covers a fixed share of the view height
+function w2Tile(im,speed,y,dw,dh,alpha){if(!w2Ready(im))return false;const off=((G.camX*speed)%dw+dw)%dw;ctx.globalAlpha=alpha==null?1:alpha;
+ for(let x=-off;x<VW+1;x+=dw)ctx.drawImage(im,x,y,dw+.5,dh);ctx.globalAlpha=1;return true}
+function w2DrawBiome(id,p,dk,alpha){const I=w2BiomeImgs(id),L=w2Lift(),gy=GY-WY;
+ // scale: plates are authored 1024 wide; draw them so one tile spans ~1.35 view heights (keeps props large and readable)
+ const dw=Math.max(W2_LW,VH*1.35),k=dw/1024;
+ w2Smooth();
+ ctx.save();if(alpha<1)ctx.globalAlpha=alpha;
+ // P0 sky (vertical shift 0.05 of camera vertical motion)
+ w2Smooth();ctx.drawImage(w2Sky(id,p),0,-8+L.cam*W2_PLANES.sky.vy,VW,VH+16);
+ ctx.globalAlpha=alpha<1?alpha:1;
+ // stars / sun / moon (kept from v30 sky, slow parallax 0.05)
+ const n=Math.min(1,dk/.42);if(n>.15){ctx.fillStyle='#fff';for(let i=0;i<60;i++){ctx.globalAlpha=(alpha<1?alpha:1)*(n-.15)*(.55+.45*Math.sin(G.el*1.3+i*1.7));const sx=((i*97.3-G.camX*.05)%VW+VW)%VW,sy=(i*53.7)%(VH*.55)+6+L.cam*.05;ctx.beginPath();ctx.arc(sx,sy,i%7===0?1.3:.8,0,W2_TAU);ctx.fill()}ctx.globalAlpha=alpha<1?alpha:1}
+ const sunK=p<.5?p/.5:-1;if(sunK>=0){const sx=VW*(.1+.8*sunK)-G.camX*.05%VW*.1,sy=VH*(.42-.32*Math.sin(sunK*Math.PI))+L.cam*.05;ctx.globalAlpha=(alpha<1?alpha:1)*(1-n);ctx.drawImage(w2Sun(),sx-48,sy-48);ctx.globalAlpha=alpha<1?alpha:1}
+ const mk2=p>=.5&&p<.98?(p-.5)/.48:-1;if(mk2>=0){const mx=VW*(.12+.76*mk2),my=VH*(.38-.28*Math.sin(mk2*Math.PI))+L.cam*.05;ctx.globalAlpha=(alpha<1?alpha:1)*Math.min(1,n*1.5);ctx.drawImage(w2Moon(),mx-40,my-40);ctx.globalAlpha=alpha<1?alpha:1}
+ const A0=alpha<1?alpha:1;
+ // P1 far (bottom anchored just below ground line)
+ const fh=320*k;w2Tile(I.far,W2_PLANES.far.sx,gy-fh+34*k+(L.cam+L.jump*.35)*W2_PLANES.far.vy,dw,fh,A0);
+ // P2/P3 mid (baked mid-far + mid-near)
+ const mh=320*k;w2Tile(I.mid,W2_PLANES.mid.sx,gy-mh+40*k+(L.cam+L.jump*.6)*W2_PLANES.mid.vy,dw,mh,A0);
+ // P4 ground plate: crust top sits on the ground line; visible in pits and under the HUD-free play area edges
+ const gh=192*k;w2Tile(I.ground,W2_PLANES.ground.sx,gy-14*k+(L.cam+L.jump)*0*W2_PLANES.ground.vy,dw,gh,A0);
+ const sk=w2SunsetK(p);if(sk>0){ctx.fillStyle='rgba(255,120,60,'+(sk*.14*A0).toFixed(3)+')';ctx.fillRect(0,0,VW,VH)}
+ ctx.restore()}
+const w2bgFarV30=VIS.bgFar;
+VIS.bgFar=function(B,p,dk){try{w2HiDPI();const id=w2BiomeId(B);
+ if(!w2Ready(w2BiomeImgs(id).far)){return w2bgFarV30(B,p,dk)}
+ if(W2A.lastId!==id){if(W2A.lastId){W2A.prevId=W2A.lastId;W2A.fade=0}W2A.lastId=id}
+ w2DrawBiome(id,p,dk,1);
+ if(W2A.prevId&&W2A.fade<1){W2A.fade=Math.min(1,W2A.fade+1/36);w2DrawBiome(W2A.prevId,p,dk,1-W2A.fade);if(W2A.fade>=1)W2A.prevId=null}
+ w2Smooth()}catch(e){try{w2bgFarV30(B,p,dk)}catch(_){}}};
+const w2fgV30=VIS.fgNear;
+VIS.fgNear=function(B){try{if(G.inBonus)return;const fg=w2Fg();if(!w2Ready(fg))return w2fgV30(B);
+ const id=w2BiomeId(B),L=w2Lift(),dw=Math.max(W2_LW,VH*1.35),dh=VH*1.0,k=dw/1024;
+ // shared edge-framed silhouette plate stretched to the view height; calm mode = static (no extra motion), alpha <= .35
+ const y=(VH-dh)+(L.cam+L.jump*.5)*0 + (w2Calm()?0:(L.cam+L.jump*.4)*(W2_PLANES.fg.vy-1));
+ w2Smooth();w2Tile(fg,W2_PLANES.fg.sx,y,dw,dh,W2_PLANES.fg.alpha);ctx.imageSmoothingEnabled=false}catch(e){try{w2fgV30(B)}catch(_){}}};
+
+// ---------- DPR: patch the main context transform so game.js identity reset maps CSS px -> device px ----------
+(function(){try{const c=document.getElementById('c');if(!c)return;const g=c.getContext('2d');const st=g.setTransform.bind(g);
+ g.setTransform=function(a,b,cc,d,e,f){if(arguments.length===6&&a===1&&b===0&&cc===0&&d===1&&e===0&&f===0){w2HiDPI();return st(w2dpr,0,0,w2dpr,0,0)}
+  if(arguments.length===1&&typeof a==='object'){return st(a)}return st(a,b,cc,d,e,f)}}catch(e){}})();
+
+// ---------- Wave 2 skins on the player (26 = 6 starters + 20 earned) ----------
+// Active earned skin: G.skin / G.skinId (Wave-2 game.js) or saved 'dinoColossus_Skin' / 'dinoColossus_Skins' {active}. None -> starter look.
+function w2ActiveSkin(){try{let s=(typeof G!=='undefined'&&(G.skinId||G.skin))||null;
+ if(!s){s=LS.dinoColossus_Skin||null;if(s&&typeof s==='string'&&(s[0]==='{'||s[0]==='['))s=null;if(!s&&LS.dinoColossus_Skins){try{const o=JSON.parse(LS.dinoColossus_Skins);s=o&&typeof o==='object'&&(o.active||o.equipped)||null}catch(e){}}}
+ if(s&&typeof s==='object')s=s.id||null;if(!s)return null;s=String(s);if(s.indexOf('skin.')!==0)s='skin.'+s;return SPR.w2Skin?SPR.w2Skin(s):null}catch(e){return null}}
+const w2dinoSprV30=VIS.dinoSpr,w2skinCache={};
+VIS.dinoSpr=function(i,fr){const base=w2dinoSprV30(i,fr);try{const sk=w2ActiveSkin();if(!sk)return base;
+ const key=sk.width+'x'+sk.height+'|'+fr+'|'+base.width;if(w2skinCache[sk.srcKey||(sk.srcKey=Object.keys(SPR.w2.skinC).find(k=>SPR.w2.skinC[k]===sk)||'x')+'|'+key])return w2skinCache[(sk.srcKey)+'|'+key];
+ // same canvas size as the v30 outlined sprite so the game.js draw rect (and fat/roll scaling) is unchanged
+ const c=document.createElement('canvas');c.width=base.width;c.height=base.height;const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+ const s=Math.min(c.width/sk.width,c.height/sk.height),dw=sk.width*s,dh=sk.height*s;x.drawImage(sk,(c.width-dw)/2,c.height-dh,dw,dh);
+ if(fr){const c2=document.createElement('canvas');c2.width=c.width;c2.height=c.height;const y=c2.getContext('2d');y.drawImage(c,0,0);y.clearRect(0,c.height-2,c.width,2);y.drawImage(c,0,c.height-2,c.width,2,0,c.height-3,c.width,2);return w2skinCache[sk.srcKey+'|'+key]=c2}
+ return w2skinCache[sk.srcKey+'|'+key]=c}catch(e){return base}};
+
+// ---------- Wave 2 multi-frame bosses: swap the drawn frame for the multiframe sheet, keep species sprite size ----------
+(function(){try{const proto=CanvasRenderingContext2D.prototype,orig=proto.drawImage;
+ const map=new WeakMap();
+ function bossFor(img){if(typeof SPR==='undefined'||!SPR.boss||!SPR.w2BossFrame)return null;if(map.has(img))return map.get(img);
+  for(let i=0;i<SPR.boss.length;i++)if(SPR.boss[i].indexOf(img)>=0){map.set(img,i);return i}map.set(img,-1);return -1}
+ proto.drawImage=function(img){try{if(img&&typeof G!=='undefined'&&G.boss&&this.canvas&&this.canvas.id==='c'){const bi=bossFor(img);
+   if(bi!=null&&bi>=0){const b=G.boss,f=SPR.w2BossFrame(b);if(f){const a=arguments;
+    if(a.length===9){const dw=a[7],dh=a[8],s=Math.min(dw/f.width,dh/f.height),w=f.width*s,h=f.height*s;return orig.call(this,f,a[5]+(dw-w)/2,a[6]+(dh-h),w,h)}
+    if(a.length===5){const dw=a[3],dh=a[4],s=Math.min(dw/f.width,dh/f.height),w=f.width*s,h=f.height*s;return orig.call(this,f,a[1]+(dw-w)/2,a[2]+(dh-h),w,h)}}}}}catch(e){}
+  return orig.apply(this,arguments)}}catch(e){}})();
+
+// ---------- minimal carved-stone HUD (<= 11.5% of viewport height) ----------
+// game.js lays the HUD out in 3 rows from y=10 to about y=60 (view units). hudBack() starts a transform that
+// compresses that band into a slim stone bar; hudFront() restores it. Everything game.js draws in between moves with it.
+const W2HUD={k:.46,ty:2,y0:4,on:false,h:0,bottom:0};
+function w2HudGeom(){const vh=(typeof VH!=='undefined')?VH:285;const maxH=vh*.115;let h=Math.min(maxH-W2HUD.ty-0.6,vh*.108); // bar bottom (ty+h) stays <= 11.5% of viewport height
+ const contentTop=6,contentBot=61;const k=Math.max(.3,Math.min(.6,(h-3-W2HUD.ty)/(contentBot-contentTop)));
+ // map contentTop -> ty+1.5ish
+ W2HUD.k=k;W2HUD.shift=W2HUD.ty+1.5-contentTop*k;W2HUD.h=h;W2HUD.bottom=W2HUD.ty+h}
+function w2Stone(x,y,w,h){const g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'#6b5a48');g.addColorStop(.12,'#55473a');g.addColorStop(.85,'#3b3128');g.addColorStop(1,'#2a231c');
+ ctx.fillStyle=g;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,Math.min(6,h*.25));else ctx.rect(x,y,w,h);ctx.fill();
+ ctx.save();ctx.clip();ctx.strokeStyle='rgba(20,14,10,.35)';ctx.lineWidth=.8;
+ for(let i=0;i<7;i++){const cx=x+((i*137)%Math.max(1,w)),cy=y+h*(.25+((i*53)%50)/100);ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+18+(i%3)*9,cy+1.5);ctx.stroke()}
+ ctx.fillStyle='rgba(255,236,200,.16)';ctx.fillRect(x,y,w,1.2);ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(x,y+h-1.4,w,1.4);ctx.restore();
+ ctx.strokeStyle='#8a7358';ctx.lineWidth=1;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x+.5,y+.5,w-1,h-1,Math.min(6,h*.25));else ctx.rect(x,y,w,h);ctx.stroke()}
+const w2hudBackV30=VIS.hudBack,w2hudFrontV30=VIS.hudFront;
+const W2_ACC=['#ffd54f','#4dd0e1','#ff8a65','#b388ff','#69f0ae','#ff80ab','#ffab40','#80d8ff','#eeff41','#ea80fc'];
+VIS.hudBack=function(){try{w2HudGeom();const a=W2_ACC[(((typeof G!=='undefined'&&G.cur)||1)-1)%W2_ACC.length];document.documentElement.style.setProperty('--acc',a);
+ w2Stone(3,W2HUD.ty,VW-6,W2HUD.h);ctx.fillStyle=a;ctx.globalAlpha=.8;ctx.fillRect(12,W2HUD.ty+W2HUD.h-1.6,VW-24,1.2);ctx.globalAlpha=1;
+ ctx.save();W2HUD.on=true;ctx.translate(0,W2HUD.shift);ctx.scale(1,W2HUD.k);
+ ctx.save();ctx.scale(1,1/W2HUD.k);w2Smooth();ctx.restore();
+ }catch(e){W2HUD.on=false;try{w2hudBackV30()}catch(_){}}};
+VIS.hudFront=function(){try{w2hudFrontV30();
+ // UI atlas icons: heart + egg life, crisp, drawn inside the compressed band
+ const ic=SPR.w2Icon;if(ic&&W2HUD.on){const hh=ic('heart');} }catch(e){}
+ finally{if(W2HUD.on){ctx.restore();W2HUD.on=false}}
+ // place later banners below the bar
+ try{w2BannersBelow()}catch(e){}};
+// HUD ratio for QA
+VIS.w2HudInfo=()=>{w2HudGeom();const S0=(typeof S!=='undefined')?S:1,cssH=(typeof H!=='undefined')?H:412;return {barTopPx:W2HUD.ty*S0,barBottomPx:(W2HUD.ty+W2HUD.h)*S0,ratio:(W2HUD.ty+W2HUD.h)*S0/cssH,k:W2HUD.k,dpr:w2dpr}};
+
+// ---------- banners never overlap the HUD ----------
+function w2BannerTopWorld(){w2HudGeom();const oy=(typeof OY!=='undefined')?OY:0;return (WY||0)+Math.max(0,(W2HUD.ty+W2HUD.h+5)*1 - oy/(typeof S!=='undefined'?S:1))}
+function w2BannersBelow(){if(typeof G==='undefined'||!G)return;
+ // floating messages are clamped by game.js to WY+96/S; nothing to do when that is already below the bar
+}
+// silly human: prehistoric art, NO pre-eat banner / arrow / ring; post-eat effect banner kept, placed below the HUD
+function w2InstallSilly(){try{if(typeof sillyDraw!=='function'||sillyDraw.__w2)return;
+ const origBanner=typeof silBanner==='function'?silBanner:null;
+ if(origBanner&&!origBanner.__w2){const nb=function(t,bg,fg,a,k){const bz=Math.round(Math.max(18,Math.min(30,VW/18))*k);ctx.save();ctx.font='bold '+bz+'px "Courier New",monospace';let tw=ctx.measureText(t).width;const pad=12,bw=Math.min(VW-16,tw+pad*2),bh=bz+pad*1.4;
+   const bx=G.camX+(VW-bw)/2,oy=(typeof OY!=='undefined')?OY:0;let top=w2HudGeom(),minTop=(WY||0)+(W2HUD.ty+W2HUD.h+6);
+   const by=Math.max(minTop,(WY||0)+(oy>0?0:0)+ (W2HUD.ty+W2HUD.h+6))+Math.sin(G.el*10)*1.5;
+   ctx.globalAlpha=.85+.15*a;w2Stone(bx,by,bw,bh);ctx.strokeStyle=bg;ctx.lineWidth=2;ctx.strokeRect(bx+2,by+2,bw-4,bh-4);ctx.restore();G.silBot=by+bh+4;
+   pxText(t,bx+bw/2,by+pad*.7,tw>bw-pad*2?Math.floor(bz*(bw-pad*2)/tw):bz,fg,'center')};nb.__w2=true;silBanner=nb}
+ const nd=function(){const s=G.sil;G.silBot=0;if(!s||!(s.warn>0||s.fx))return;const d=G.d,cx=d.x+d.w/2,cy=d.y+d.h/2;
+  if(!(s.warn>0))return sillyFx(s,d,cx,cy);
+  const hm=sillyHum();if(!hm)return;const f=SPR.w2SillyFrame?SPR.w2SillyFrame(s):null;
+  if(f){const hgt=48,sc=hgt/f.height,w=f.width*sc,bob=Math.sin(G.el*9)*1.2;ctx.save();w2Smooth();const fx=hm.x+11;
+   if(s.side<0){ctx.translate(fx,0);ctx.scale(-1,1);ctx.translate(-fx,0)}
+   ctx.drawImage(f,fx-w/2,hm.y+hm.h-hgt+bob,w,hgt);ctx.restore();ctx.imageSmoothingEnabled=false}
+  else{ // fallback while decoding: plain prehistoric-toned figure, still no banner/arrow/ring
+   const mx=hm.x,my=hm.y;ctx.fillStyle='#a8743c';ctx.fillRect(mx+5,my+20,12,18);ctx.fillStyle='#e0ac7a';ctx.beginPath();ctx.arc(mx+11,my+12,8,0,W2_TAU);ctx.fill();ctx.fillStyle='#5a3a1a';ctx.fillRect(mx+6,my+38,4,8);ctx.fillRect(mx+12,my+38,4,8)}
+ };
+ nd.__w2=true;sillyDraw=nd}catch(e){}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',w2InstallSilly);else setTimeout(w2InstallSilly,0);
+setTimeout(w2InstallSilly,500);
+VIS.w2={biomeId:w2BiomeId,assets:W2A,hud:W2HUD};
+// ---------- Wave 2 ground plate drawn over the v30 brick ground (below the ground line only, so actors stay on top-free) ----------
+const w2fgPrev=VIS.fgNear;
+VIS.fgNear=function(B){try{if(!G.inBonus){const id=w2BiomeId(B),I=w2BiomeImgs(id);if(w2Ready(I.ground)){
+  const gy=GY-WY,dw=Math.max(W2_LW,VH*1.35),k=dw/1024,gh=192*k,L=w2Lift();
+  ctx.save();ctx.beginPath();ctx.rect(0,gy-1,VW,VH-gy+2);ctx.clip();w2Smooth();
+  // subtle vertical parallax on the crust while jumping / boss zoom
+  w2Tile(I.ground,1.0,gy-14*k+(L.cam)*0.0-(L.jump*.06),dw,gh,1);ctx.restore();ctx.imageSmoothingEnabled=false}}}catch(e){}
+ try{w2fgPrev(B)}catch(e){}};
+// ---------- Wave 2 earned skin art: runs AFTER game.js tint wrapper so the painted full-body skin is shown, not a flat tint ----------
+function w2InstallSkin(){try{if(typeof skinWorn!=='function'||VIS.dinoSpr.__w2skin)return;const prev=VIS.dinoSpr;
+ const f=function(i,fr){try{const s=skinWorn();const art=s&&SPR.w2Skin?SPR.w2Skin(s.id):null;if(art){const base=w2dinoSprV30(i,fr);const key=s.id+'|'+fr+'|'+base.width+'x'+base.height;
+   if(w2skinCache[key])return w2skinCache[key];
+   // high-res backing (4x the v30 sprite) with the SAME aspect, so game.js's destination rect is unchanged but the painted art stays crisp
+   const RS=4,c=document.createElement('canvas');c.width=base.width*RS;c.height=base.height*RS;const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+   const k=Math.min(c.width/art.width,c.height/art.height),dw=art.width*k,dh=art.height*k;x.drawImage(art,(c.width-dw)/2,c.height-dh-(fr?0.6*RS:0),dw,dh);c.__w2skinArt=true;return w2skinCache[key]=c}}catch(e){}
+  return prev(i,fr)};f.__w2skin=true;VIS.dinoSpr=f}catch(e){}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',w2InstallSkin);else setTimeout(w2InstallSkin,0);
+setTimeout(w2InstallSkin,600);
+
+// ---------- crisp painted skins: game.js draws the player with imageSmoothingEnabled=false; enable high-quality smoothing only for Wave-2 skin canvases ----------
+(function(){try{const proto=CanvasRenderingContext2D.prototype,prev=proto.drawImage;
+ proto.drawImage=function(img){if(img&&img.__w2skinArt){const se=this.imageSmoothingEnabled,sq=this.imageSmoothingQuality;try{this.imageSmoothingEnabled=true;this.imageSmoothingQuality='high';return prev.apply(this,arguments)}finally{this.imageSmoothingEnabled=se;this.imageSmoothingQuality=sq}}
+  return prev.apply(this,arguments)}}catch(e){}})();
+
+// ---------- WO-DC-WAVE2-FINALE-A (t2890u, t2891u, t2892u, t2894u): End-of-Mini-Level Finish Volcano, Prehistoric Parachutes & Dino Dance Party ----------
+let w2FinaleLastFrame = -1;
+
+function w2DrawPrehistoricCanopy(x, y, kind, sway) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(sway);
+  const isHide = String(kind || "").toLowerCase() === "hide";
+  // Twisted prehistoric vine suspension cords
+  ctx.strokeStyle = "#4e6b2a";
+  ctx.lineWidth = 1.6;
+  const cordPts = [-20, -9, 9, 20];
+  for (let i = 0; i < cordPts.length; i++) {
+    ctx.beginPath();
+    ctx.moveTo(cordPts[i], -22);
+    ctx.quadraticCurveTo(cordPts[i] * 0.45, -8, cordPts[i] * 0.18, 4);
+    ctx.stroke();
+  }
+  if (isHide) {
+    // Stitched prehistoric hide parachute (warm tanned pelt + bone-needle cross-stitches, zero modern nylon)
+    const g = ctx.createLinearGradient(0, -44, 0, -20);
+    g.addColorStop(0, "#c68b52");
+    g.addColorStop(0.65, "#9c6230");
+    g.addColorStop(1, "#6f421d");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(-24, -22);
+    ctx.bezierCurveTo(-24, -45, 24, -45, 24, -22);
+    ctx.quadraticCurveTo(14, -26, 6, -21);
+    ctx.quadraticCurveTo(0, -25, -6, -21);
+    ctx.quadraticCurveTo(-14, -26, -24, -22);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "#4b2a10";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.strokeStyle = "#f2dec0";
+    ctx.lineWidth = 1.1;
+    for (const sx of [-9, 9]) {
+      ctx.beginPath();
+      ctx.moveTo(sx * 0.55, -39);
+      ctx.lineTo(sx, -23);
+      ctx.stroke();
+      for (let sy = -36; sy <= -25; sy += 4) {
+        const t = (sy + 39) / 16;
+        const cx = sx * (0.55 + 0.45 * t);
+        ctx.beginPath();
+        ctx.moveTo(cx - 2.2, sy - 1);
+        ctx.lineTo(cx + 2.2, sy + 1);
+        ctx.stroke();
+      }
+    }
+  } else {
+    // Giant prehistoric fern-leaf parachute ("fern"): arched scalloped frond with central midrib
+    const g = ctx.createLinearGradient(0, -45, 0, -20);
+    g.addColorStop(0, "#66bb46");
+    g.addColorStop(0.6, "#3b8c2a");
+    g.addColorStop(1, "#215a18");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(-25, -21);
+    ctx.bezierCurveTo(-26, -45, 26, -45, 25, -21);
+    ctx.quadraticCurveTo(18, -26, 12, -21);
+    ctx.quadraticCurveTo(6, -26, 0, -21);
+    ctx.quadraticCurveTo(-6, -26, -12, -21);
+    ctx.quadraticCurveTo(-18, -26, -25, -21);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "#194312";
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    ctx.strokeStyle = "#a6e676";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(0, -41);
+    ctx.lineTo(0, -22);
+    for (let vy = -38; vy <= -26; vy += 4) {
+      const span = 16 - (vy + 38) * 0.35;
+      ctx.moveTo(0, vy);
+      ctx.lineTo(-span, vy + 4);
+      ctx.moveTo(0, vy);
+      ctx.lineTo(span, vy + 4);
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function w2DrawFoldedChute(x, baseY, kind) {
+  ctx.save();
+  ctx.translate(x + 14, baseY - 3);
+  const isHide = String(kind || "").toLowerCase() === "hide";
+  ctx.fillStyle = isHide ? "#9c6230" : "#3b8c2a";
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 10, 4, -0.15, 0, W2_TAU);
+  ctx.fill();
+  ctx.strokeStyle = isHide ? "#4b2a10" : "#194312";
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.restore();
+}
+
+function w2DrawPrehistoricCaveman(x, y, sway, idx, dancing, el) {
+  ctx.save();
+  const hop = dancing ? Math.abs(Math.sin(el * 9.5 + idx * 1.15)) * 12 : 0;
+  const wiggle = dancing ? Math.sin(el * 9.5 + idx * 1.15) * 0.16 : sway * 0.75;
+  ctx.translate(x, y + 6 - hop);
+  ctx.rotate(wiggle);
+  const f = (typeof SPR !== "undefined" && SPR.w2SillyFrame)
+    ? SPR.w2SillyFrame({ warn: 1, t: el + idx * 0.37 })
+    : null;
+  if (f) {
+    const hgt = 30, sc = hgt / f.height, w = f.width * sc;
+    w2Smooth();
+    ctx.drawImage(f, -w / 2, -2, w, hgt);
+  } else {
+    // Strictly prehistoric fur-pelt caveman fallback (zero modern clothes)
+    ctx.fillStyle = "#e0ac7a";
+    ctx.beginPath(); ctx.arc(0, 4, 5, 0, W2_TAU); ctx.fill();
+    ctx.fillStyle = "#3e2513";
+    ctx.fillRect(-5, -1, 10, 4);
+    ctx.fillStyle = "#a46a34";
+    ctx.fillRect(-5, 9, 10, 12);
+    ctx.fillStyle = "#5a3a1a";
+    ctx.fillRect(-4, 21, 3, 6);
+    ctx.fillRect(1, 21, 3, 6);
+    // Cheering / vine-holding raised arms
+    const armWave = dancing ? Math.sin(el * 14 + idx) * 3 : 0;
+    ctx.strokeStyle = "#e0ac7a";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(-4, 11); ctx.lineTo(-7, -3 + armWave);
+    ctx.moveTo(4, 11); ctx.lineTo(7, -3 - armWave);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function w2DrawFinishVolcanoGoal(cx, baseY, el, active) {
+  const h = 132, w0 = 156, w1 = 42;
+  ctx.save();
+  w2Smooth();
+  // Single unmistakable steaming carved-rock mini-volcano at the end of each mini-level
+  const g = ctx.createLinearGradient(cx, baseY - h, cx, baseY);
+  g.addColorStop(0, "#5e4a3b");
+  g.addColorStop(0.55, "#46372c");
+  g.addColorStop(1, "#2f241c");
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.moveTo(cx - w0 / 2, baseY);
+  ctx.lineTo(cx - w1 / 2, baseY - h);
+  ctx.lineTo(cx + w1 / 2, baseY - h);
+  ctx.lineTo(cx + w0 / 2, baseY);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = "#221912";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Carved-stone strata & glowing magma cracks
+  ctx.strokeStyle = "rgba(255,220,170,0.16)";
+  ctx.lineWidth = 1.2;
+  for (let sy = 24; sy < h; sy += 24) {
+    const k = sy / h, rw = (w0 + (w1 - w0) * k) * 0.46;
+    ctx.beginPath(); ctx.moveTo(cx - rw, baseY - sy); ctx.lineTo(cx + rw, baseY - sy); ctx.stroke();
+  }
+  const pulse = 0.72 + 0.28 * Math.sin(el * (active ? 11 : 4.5));
+  ctx.strokeStyle = "rgba(255,115,20," + (0.65 * pulse).toFixed(2) + ")";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(cx - 5, baseY - h + 4); ctx.lineTo(cx - 14, baseY - h + 38); ctx.lineTo(cx - 7, baseY - h + 66);
+  ctx.moveTo(cx + 7, baseY - h + 5); ctx.lineTo(cx + 15, baseY - h + 32);
+  ctx.stroke();
+
+  // Molten crater rim
+  ctx.fillStyle = "#ff6d00";
+  ctx.beginPath(); ctx.ellipse(cx, baseY - h, w1 * 0.46, 6, 0, 0, W2_TAU); ctx.fill();
+  ctx.fillStyle = "#fff176";
+  ctx.beginPath(); ctx.ellipse(cx, baseY - h, w1 * 0.26, 3.2, 0, 0, W2_TAU); ctx.fill();
+
+  // Gentle rising steam puffs (no jump-height bonus markers)
+  for (let i = 0; i < 6; i++) {
+    const ph = ((el * 0.55 + i / 6) % 1);
+    const py = (baseY - h - 8) - ph * 110;
+    const px = cx + Math.sin(el * 2.5 + i * 1.9) * (4 + ph * 10);
+    const pr = 7 + ph * 11;
+    ctx.fillStyle = "rgba(245,238,225," + ((1 - ph) * 0.34).toFixed(2) + ")";
+    ctx.beginPath(); ctx.arc(px, py, pr, 0, W2_TAU); ctx.fill();
+  }
+  ctx.restore();
+}
+
+function w2DrawVolcanoEruption(cx, baseY, el, finale) {
+  const craterY = baseY - 132;
+  const ft = Math.max(0, Number(finale.t ?? finale.timer ?? finale.elapsed ?? 0.5));
+  const burst = Math.min(1, 0.45 + Math.sin(el * 10) * 0.15 + Math.min(0.4, ft * 0.6));
+  ctx.save();
+  w2Smooth();
+
+  // Warm volcanic sky glow
+  const rg = ctx.createRadialGradient(cx, craterY - 24, 12, cx, craterY - 24, 210);
+  rg.addColorStop(0, "rgba(255,210,80," + (0.58 * burst).toFixed(2) + ")");
+  rg.addColorStop(0.4, "rgba(255,95,20," + (0.34 * burst).toFixed(2) + ")");
+  rg.addColorStop(1, "rgba(255,60,10,0)");
+  ctx.fillStyle = rg;
+  ctx.beginPath(); ctx.arc(cx, craterY - 24, 210, 0, W2_TAU); ctx.fill();
+
+  // Explosive central lava fountain jet
+  for (let i = 0; i < 16; i++) {
+    const phase = ((el * 2.2 + i / 16) % 1);
+    const spread = ((i % 5) - 2) * 15;
+    const fx = cx + spread * phase * 1.65;
+    const fy = craterY - (145 * phase - 95 * phase * phase);
+    const r = (1 - phase * 0.6) * (7.5 + (i % 3) * 2.5);
+    ctx.fillStyle = phase < 0.35 ? "#fff59d" : phase < 0.7 ? "#ff9100" : "#ff3d00";
+    ctx.beginPath(); ctx.arc(fx, fy, Math.max(1.5, r), 0, W2_TAU); ctx.fill();
+  }
+
+  // Arcing glowing embers & sparks across the sky
+  for (let i = 0; i < 28; i++) {
+    const ph = ((el * 1.35 + i * 0.193) % 1);
+    const dir = (i % 2 === 0 ? 1 : -1) * (0.35 + ((i * 37) % 100) / 100);
+    const vx = dir * 185;
+    const vy = -(155 + ((i * 53) % 95));
+    const ex = cx + vx * ph;
+    const ey = craterY + vy * ph + 150 * ph * ph;
+    const alpha = Math.max(0, 1 - ph * 1.05);
+    ctx.fillStyle = i % 3 === 0
+      ? "rgba(255,248,160," + alpha.toFixed(2) + ")"
+      : "rgba(255,120,25," + alpha.toFixed(2) + ")";
+    ctx.beginPath(); ctx.arc(ex, ey, 2.2 + (1 - ph) * 2.8, 0, W2_TAU); ctx.fill();
+  }
+  ctx.restore();
+}
+
+function w2DrawMusicNote(x, y, sym, col, alpha) {
+  ctx.save();
+  ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+  ctx.font = "bold 16px sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = "#1b1208";
+  ctx.fillText(sym, x + 1, y + 1);
+  ctx.fillStyle = col;
+  ctx.fillText(sym, x, y);
+  ctx.restore();
+}
+
+function w2DrawDinoDanceParty(dinoX, dinoY, baseY, el, chutes) {
+  ctx.save();
+  w2Smooth();
+  const beat = Math.abs(Math.sin(el * 9.5));
+  const tailWag = Math.sin(el * 14);
+
+  // Pulsing golden rhythm ring under the dancing dino
+  ctx.strokeStyle = "rgba(255,224,102," + (0.35 + beat * 0.45).toFixed(2) + ")";
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.ellipse(dinoX, baseY - 2, 34 + beat * 12, 7 + beat * 3, 0, 0, W2_TAU);
+  ctx.stroke();
+
+  // Playful wiggle / tail-wag motion arcs around the dino
+  ctx.strokeStyle = "rgba(255,245,157," + (0.55 + 0.35 * beat).toFixed(2) + ")";
+  ctx.lineWidth = 2;
+  const wagSide = tailWag >= 0 ? -1 : 1;
+  ctx.beginPath();
+  ctx.arc(dinoX + wagSide * 26, dinoY - 12 - beat * 6, 12, wagSide < 0 ? 2.1 : -0.8, wagSide < 0 ? 3.8 : 0.9);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(dinoX - wagSide * 24, dinoY - 20 - beat * 6, 9, wagSide > 0 ? 2.2 : -0.7, wagSide > 0 ? 3.7 : 0.8);
+  ctx.stroke();
+
+  // Floating musical notes rising from the dino and dancing cavemen
+  const noteColors = ["#fff59d", "#ffab40", "#80d8ff", "#ff80ab", "#69f0ae"];
+  for (let i = 0; i < 6; i++) {
+    const ph = ((el * 0.85 + i / 6) % 1);
+    const nx = dinoX + Math.sin(el * 3.5 + i * 1.7) * 34 + (i - 2.5) * 14;
+    const ny = (dinoY - 22) - ph * 68;
+    w2DrawMusicNote(nx, ny, i % 2 === 0 ? "♪" : "♫", noteColors[i % noteColors.length], 1 - ph);
+  }
+  for (let i = 0; i < chutes.length; i++) {
+    const c = chutes[i];
+    if (!c || !Number.isFinite(c.x)) continue;
+    const ph = ((el * 0.95 + i * 0.31) % 1);
+    const nx = c.x + Math.sin(el * 4 + i * 2) * 10;
+    const ny = (baseY - 38) - ph * 46;
+    w2DrawMusicNote(nx, ny, i % 2 === 0 ? "♫" : "♪", noteColors[(i + 2) % noteColors.length], 1 - ph);
+  }
+  ctx.restore();
+}
+
+function w2DrawFinaleWorld() {
+  try {
+    if (typeof G === "undefined" || !G || G.inBonus) return;
+    const el = Number(G.el) || 0;
+    if (w2FinaleLastFrame === el) return;
+    w2FinaleLastFrame = el;
+    const baseY = (typeof GY !== "undefined") ? GY : 240;
+    const fin = (G.finale && typeof G.finale === "object") ? G.finale : null;
+
+    // 1. Single Finish Volcano Landmark at the end of each mini-level (zero mid-level volcanoes)
+    let goalX = null;
+    if (fin && Number.isFinite(fin.x)) {
+      goalX = fin.x;
+    } else if (Array.isArray(G.vols)) {
+      const endV = G.vols.find((v) => v && v.end);
+      if (endV) goalX = endV.x + (endV.w || 0) * 0.5;
+    }
+    if (goalX !== null && Math.abs(goalX - (G.camX || 0) - ((typeof VW !== "undefined" ? VW : 480) * 0.5)) < ((typeof VW !== "undefined" ? VW : 480) + 260)) {
+      w2DrawFinishVolcanoGoal(goalX, baseY, el, Boolean(fin && fin.active));
+    }
+
+    // 2. Celebratory Volcanic Eruption + 3. Prehistoric Parachute People + Dance Party
+    if (!fin || !fin.active) return;
+    if (goalX !== null) {
+      w2DrawVolcanoEruption(goalX, baseY, el, fin);
+    }
+    const chutes = Array.isArray(fin.chutes) ? fin.chutes : [];
+    let anyLanded = false;
+    for (let i = 0; i < chutes.length; i++) {
+      const c = chutes[i];
+      if (!c || !Number.isFinite(c.x) || !Number.isFinite(c.y)) continue;
+      const kind = c.type || c.chute || c.kind || (i % 2 ? "hide" : "fern");
+      const landed = Boolean(c.landed || (fin.dancing && c.y >= baseY - 36));
+      if (landed) {
+        anyLanded = true;
+        w2DrawFoldedChute(c.x, baseY, kind);
+        w2DrawPrehistoricCaveman(c.x, Math.min(c.y, baseY - 32), 0, i, true, el);
+      } else {
+        const sway = Number.isFinite(c.sway)
+          ? c.sway
+          : Math.sin(el * 2.8 + (Number.isFinite(c.phase) ? c.phase : i * 1.37)) * 0.22;
+        w2DrawPrehistoricCanopy(c.x, c.y, kind, sway);
+        w2DrawPrehistoricCaveman(c.x, c.y, sway, i, false, el);
+      }
+    }
+    if (fin.dancing || anyLanded) {
+      const dinoX = (G.p && Number.isFinite(G.p.x)) ? G.p.x + ((G.p.w || 36) * 0.5) : (goalX ?? (G.camX || 0) + 200) - 60;
+      const dinoY = (G.p && Number.isFinite(G.p.y)) ? G.p.y : baseY - 40;
+      w2DrawDinoDanceParty(dinoX, dinoY, baseY, el, chutes);
+    }
+  } catch (e) {}
+}
+
+// Hook into VIS.fxWorld (world space) + expose VIS.drawFinale (no jump-height bonus banners)
+const w2fxWorldPrev = VIS.fxWorld;
+VIS.fxWorld = function () {
+  try { if (typeof w2fxWorldPrev === "function") w2fxWorldPrev.apply(this, arguments); } catch (e) {}
+  w2DrawFinaleWorld();
+};
+VIS.drawFinale = w2DrawFinaleWorld;
+VIS.drawFinaleBanner = function () {};
+
+// ---------- WO-DC-WAVE2-PARACHUTE-AND-BOSS-VIS (t2888u/t2889u + t2895u): 8 Boss Families, Projectiles & Parachute Catch Bonus Mini-Game ----------
+const W2_BOSS_FAM_COLORS = {
+  F1: { aura: "#ff5252", rim: "#ffab40", name: "APEX THEROPOD" },
+  F2: { aura: "#ff9100", rim: "#ffd54f", name: "HORNED CHARGER" },
+  F3: { aura: "#8bc34a", rim: "#dce775", name: "SAUROPOD TITAN" },
+  F4: { aura: "#40c4ff", rim: "#b3e5fc", name: "SKY FLYER" },
+  F5: { aura: "#ffb300", rim: "#ffe082", name: "ARMORED SPIKY" },
+  F6: { aura: "#00e5ff", rim: "#80d8ff", name: "AQUATIC HUNTER" },
+  F7: { aura: "#76ff03", rim: "#ccff90", name: "FRILL SPITTER" },
+  F8: { aura: "#ff3d00", rim: "#ffea00", name: "COLOSSUS KING" },
+};
+
+function w2ResolveBossFamily(b) {
+  if (!b) return "F1";
+  if (typeof SPR !== "undefined" && typeof SPR.w2BossFamily === "function") return SPR.w2BossFamily(b);
+  const direct = b.family || (b.T && b.T.family);
+  if (typeof direct === "string" && W2_BOSS_FAM_COLORS[direct]) return direct;
+  const n = Number(b.n || (b.T && b.T.n) || ((b.T && Number.isFinite(b.T.i)) ? b.T.i + 1 : 0));
+  const map = { 1:"F3",2:"F4",3:"F1",4:"F2",5:"F5",6:"F5",7:"F6",8:"F7",9:"F1",10:"F2",11:"F1",12:"F7",13:"F2",14:"F6",15:"F4",16:"F5",17:"F3",18:"F1",19:"F6",20:"F8" };
+  return map[n] || "F1";
+}
+
+function w2DrawBossVarietyAura(b) {
+  try {
+    if (!b || b.gone) return;
+    const el = (typeof G !== "undefined" && Number(G.el)) ? G.el : 0;
+    const fam = w2ResolveBossFamily(b);
+    const pal = W2_BOSS_FAM_COLORS[fam] || W2_BOSS_FAM_COLORS.F1;
+    const cx = (Number(b.x) || 0) + (Number(b.w) || 80) * 0.5;
+    const cy = (Number(b.y) || 0) + (Number(b.h) || 80) * 0.5;
+    const rx = Math.max(36, (Number(b.w) || 80) * 0.65);
+    const ry = Math.max(34, (Number(b.h) || 80) * 0.6);
+    const hpRatio = (Number(b.max) > 0) ? (Number(b.hp) || 0) / Number(b.max) : 1;
+    const isKing = fam === "F8" || Number(b.n) === 20 || (b.T && Number(b.T.n) === 20);
+    const kingStage = isKing ? (Number(b.stage) || (hpRatio > 0.66 ? 1 : hpRatio > 0.33 ? 2 : 3)) : 0;
+    const enraged = Boolean(b.enraged || Number(b.phase) >= 2 || (!isKing && hpRatio <= 0.5 && hpRatio > 0) || (isKing && kingStage >= 2));
+
+    ctx.save();
+    w2Smooth();
+
+    // Subtle family signature ground/back aura
+    const baseA = enraged ? 0.42 : 0.2;
+    const rg = ctx.createRadialGradient(cx, cy, 8, cx, cy, Math.max(rx, ry) * (enraged ? 1.35 : 1.05));
+    rg.addColorStop(0, enraged ? "rgba(255,61,0," + baseA.toFixed(2) + ")" : "rgba(255,215,120,0.16)");
+    rg.addColorStop(0.55, pal.aura + (enraged ? "55" : "26"));
+    rg.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = rg;
+    ctx.beginPath(); ctx.ellipse(cx, cy, rx * 1.35, ry * 1.35, 0, 0, W2_TAU); ctx.fill();
+
+    // Phase 2 Enrage (50% HP) fiery pulse + rising rage sparks
+    if (enraged) {
+      const pulse = 0.65 + 0.35 * Math.sin(el * 12);
+      ctx.strokeStyle = "rgba(255,82,20," + (0.75 * pulse).toFixed(2) + ")";
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.ellipse(cx, cy, rx * (1.02 + pulse * 0.08), ry * (1.02 + pulse * 0.08), 0, 0, W2_TAU); ctx.stroke();
+      for (let i = 0; i < 8; i++) {
+        const ph = ((el * 1.9 + i / 8) % 1);
+        const sx = cx + Math.sin(el * 4 + i * 2.1) * rx * 0.85;
+        const sy = (cy + ry * 0.5) - ph * (ry * 1.7);
+        ctx.fillStyle = i % 2 === 0 ? "rgba(255,234,0," + (1 - ph).toFixed(2) + ")" : "rgba(255,82,20," + (1 - ph).toFixed(2) + ")";
+        ctx.beginPath(); ctx.arc(sx, sy, 2 + (1 - ph) * 2.5, 0, W2_TAU); ctx.fill();
+      }
+    }
+
+    // Telegraph ring (readable on phone screens)
+    if (b.tele && !b.vuln) {
+      const tp = 0.5 + 0.5 * Math.sin(el * 20);
+      ctx.strokeStyle = pal.rim;
+      ctx.lineWidth = 2.5 + tp * 2;
+      ctx.beginPath(); ctx.ellipse(cx, cy, rx * (1.12 + tp * 0.12), ry * (1.12 + tp * 0.12), 0, 0, W2_TAU); ctx.stroke();
+    }
+
+    // Family-specific visual cue accents
+    if (fam === "F6") {
+      // Aquatic Hunter geyser / water spray ring
+      ctx.strokeStyle = "rgba(128,216,255,0.65)";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(cx, (Number(b.y) || 0) + (Number(b.h) || 80) - 2, rx * 0.9, 7, 0, 0, W2_TAU); ctx.stroke();
+    } else if (fam === "F7") {
+      // Frill Spitter toxic shimmer
+      ctx.strokeStyle = "rgba(118,255,3,0.55)";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(cx, cy - ry * 0.2, rx * 0.65, 0, W2_TAU); ctx.stroke();
+    }
+
+    // Boss 20 Colossus King 3-stage visuals (Stage 1: 3 volcano plates, Stage 2: armor shed + core, Stage 3: blazing crown + core finale)
+    if (isKing) {
+      if (kingStage === 1) {
+        const plates = Number.isFinite(b.plates) ? b.plates : 3;
+        for (let i = 0; i < 3; i++) {
+          const px = cx + (i - 1) * 24;
+          const py = (Number(b.y) || 0) + 6 - (i === 1 ? 8 : 0);
+          const intact = i < plates;
+          ctx.fillStyle = intact ? "#ff6d00" : "rgba(90,70,60,0.45)";
+          ctx.strokeStyle = intact ? "#ffea00" : "#3e2723";
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(px - 8, py + 10); ctx.lineTo(px, py - 8); ctx.lineTo(px + 8, py + 10);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
+      } else {
+        // Stage 2 & 3 glowing magma core (flares bright gold-white when open)
+        const coreOpen = Boolean(b.coreOpen || b.open === "core" || b.vuln);
+        const cp = 0.65 + 0.35 * Math.sin(el * (coreOpen ? 18 : 8));
+        ctx.fillStyle = coreOpen ? "rgba(255,255,220," + cp.toFixed(2) + ")" : "rgba(255,110,20," + (0.65 * cp).toFixed(2) + ")";
+        ctx.beginPath(); ctx.arc(cx, cy + 4, coreOpen ? 15 : 10, 0, W2_TAU); ctx.fill();
+        if (kingStage >= 3) {
+          // Stage 3 blazing volcanic crown above the king
+          const crownY = (Number(b.y) || 0) - 10;
+          ctx.fillStyle = "#ffea00";
+          ctx.strokeStyle = "#ff3d00";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(cx - 22, crownY + 8);
+          ctx.lineTo(cx - 16, crownY - 10);
+          ctx.lineTo(cx - 6, crownY + 2);
+          ctx.lineTo(cx, crownY - 16);
+          ctx.lineTo(cx + 6, crownY + 2);
+          ctx.lineTo(cx + 16, crownY - 10);
+          ctx.lineTo(cx + 22, crownY + 8);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
+      }
+    }
+    ctx.restore();
+  } catch (e) {}
+}
+
+function w2DrawBossProjectiles() {
+  try {
+    if (typeof G === "undefined" || !G) return;
+    const el = Number(G.el) || 0;
+    const baseY = (typeof GY !== "undefined") ? GY : 240;
+    const lists = [];
+    if (Array.isArray(G.bshots)) lists.push(G.bshots);
+    if (Array.isArray(G.bossProj) && !lists.includes(G.bossProj)) lists.push(G.bossProj); // WO-DC-W2-QA-VIS (1): Wave 2 boss projectiles live in G.bossProj
+    if (Array.isArray(G.bossProjectiles) && !lists.includes(G.bossProjectiles)) lists.push(G.bossProjectiles);
+    if (Array.isArray(G.puddles)) lists.push(G.puddles);
+    if (Array.isArray(G.hazards)) lists.push(G.hazards);
+    if (Array.isArray(G.waves)) lists.push(G.waves);
+    if (Array.isArray(G.meteors)) lists.push(G.meteors);
+
+    ctx.save();
+    w2Smooth();
+    for (let li = 0; li < lists.length; li++) {
+      const arr = lists[li];
+      for (let i = 0; i < arr.length; i++) {
+        const p = arr[i];
+        if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) continue;
+        // Wave 2 (game.js bvSpawnProj): type 'P1'..'P6' is authoritative; kind is the physics class ('shot' P1/P2, 'glob'/'pool' P4, 'meteor'/'shard' P3, 'feather' P5, 'ring' P6)
+        const ty = String(p.type || "").toUpperCase();
+        const raw = /^P[1-6]$/.test(ty) ? ty.toLowerCase() : String(p.projType || p.kind || p.k || p.type || "").toLowerCase();
+        const r = Number(p.r) || 12;
+        const fromW2 = arr === G.bossProj;
+
+        if (raw === "p2" || raw === "coconut" || raw === "bounce") {
+          // P2 Bouncing Coconut
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(el * 10 + i);
+          ctx.fillStyle = "#6d421f";
+          ctx.beginPath(); ctx.arc(0, 0, r, 0, W2_TAU); ctx.fill();
+          ctx.strokeStyle = "#3b220d"; ctx.lineWidth = 2; ctx.stroke();
+          ctx.fillStyle = "#3b220d";
+          ctx.beginPath(); ctx.arc(-3, -3, 2, 0, W2_TAU); ctx.arc(3, -3, 2, 0, W2_TAU); ctx.arc(0, 2, 2.2, 0, W2_TAU); ctx.fill();
+          ctx.restore();
+        } else if (raw === "p3" || raw === "meteor" || raw === "comet" || raw === "shard") {
+          // P3 Splitting Meteor / Shard
+          const rg = ctx.createRadialGradient(p.x, p.y, 2, p.x, p.y, r * 2.1);
+          rg.addColorStop(0, "#fff59d"); rg.addColorStop(0.45, "#ff6d00"); rg.addColorStop(1, "rgba(255,61,0,0)");
+          ctx.fillStyle = rg;
+          ctx.beginPath(); ctx.arc(p.x, p.y, r * 2.1, 0, W2_TAU); ctx.fill();
+          ctx.fillStyle = "#4e342e";
+          ctx.beginPath(); ctx.arc(p.x, p.y, r * 0.78, 0, W2_TAU); ctx.fill();
+          ctx.strokeStyle = "#ffea00"; ctx.lineWidth = 1.6; ctx.stroke();
+        } else if ((raw === "p4" || raw === "glob") && p.kind !== "pool") {
+          // P4 Acid / Lava glob in flight (lands and becomes a pool)
+          const lava = !!p.lava;
+          const rg = ctx.createRadialGradient(p.x - r * 0.3, p.y - r * 0.3, 1, p.x, p.y, r * 1.6);
+          rg.addColorStop(0, lava ? "#fff59d" : "#f4ffb8"); rg.addColorStop(0.5, lava ? "#ff6d00" : "#76ff03"); rg.addColorStop(1, lava ? "rgba(255,61,0,0)" : "rgba(118,255,3,0)");
+          ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(p.x, p.y, r * 1.6, 0, W2_TAU); ctx.fill();
+          ctx.fillStyle = lava ? "#ff6d00" : "#64dd17"; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, W2_TAU); ctx.fill();
+          ctx.fillStyle = lava ? "#ffea00" : "#ccff90"; ctx.beginPath(); ctx.arc(p.x - r * 0.3, p.y - r * 0.3, r * 0.35, 0, W2_TAU); ctx.fill();
+        } else if (raw === "p4" || raw === "glob" || raw === "acid" || raw === "lava" || raw === "puddle" || raw === "pool") {
+          // P4 Lingering Acid / Lava Puddle
+          const isAcid = !(p.lava || raw === "lava") && (raw === "acid" || raw === "p4" || raw === "glob" || raw === "pool" || raw === "puddle" || p.elem === "acid");
+          const life = Number.isFinite(p.life) ? p.life : p.l;
+          const blink = (Number.isFinite(life) && life < 30 && ((life >> 2) % 2));
+          ctx.globalAlpha = blink ? 0.45 : 0.92;
+          const pr = Number(p.r) || 26;
+          const py = (p.kind === "pool" || p.onGround) ? baseY - 2 : p.y;
+          ctx.fillStyle = isAcid ? "#76ff03" : "#ff6d00";
+          ctx.beginPath(); ctx.ellipse(p.x, py, pr, 7, 0, 0, W2_TAU); ctx.fill();
+          ctx.fillStyle = isAcid ? "#ccff90" : "#ffea00";
+          ctx.beginPath(); ctx.ellipse(p.x, py - 1, pr * 0.65, 3.5, 0, 0, W2_TAU); ctx.fill();
+          // Bubbling pops
+          const bx = p.x + Math.sin(el * 6 + i) * pr * 0.5;
+          ctx.beginPath(); ctx.arc(bx, py - 4 - Math.abs(Math.sin(el * 8 + i)) * 5, 3, 0, W2_TAU); ctx.fill();
+          ctx.globalAlpha = 1;
+        } else if (raw === "p6" || raw === "sonic" || raw === "ring" || raw === "honk" || raw === "wave") {
+          // P6 Sweeping Sonic Ring
+          if (fromW2 && Number.isFinite(p.radius)) {
+            // Wave 2 ring expands left AND right from its origin along the ground; hit zone = |dist - radius| < 16, feet below crest
+            const rad = Math.max(0, Number(p.radius)), ch = Math.max(12, Number(p.crest) || 22), gy = baseY;
+            for (const sx of [-1, 1]) {
+              const wx = p.x + sx * rad;
+              const rg = ctx.createLinearGradient(wx - sx * 14, 0, wx + sx * 4, 0);
+              rg.addColorStop(0, "rgba(0,229,255,0)"); rg.addColorStop(1, "rgba(0,229,255,.75)");
+              ctx.fillStyle = rg; ctx.fillRect(Math.min(wx - sx * 14, wx + sx * 4), gy - ch, 18, ch);
+              ctx.strokeStyle = "#e0fbff"; ctx.lineWidth = 3;
+              ctx.beginPath(); ctx.moveTo(wx, gy); ctx.quadraticCurveTo(wx + sx * 7, gy - ch * 0.55, wx, gy - ch); ctx.stroke();
+              ctx.strokeStyle = "rgba(255,245,157,0.85)"; ctx.lineWidth = 1.5;
+              ctx.beginPath(); ctx.moveTo(wx - sx * 6, gy); ctx.quadraticCurveTo(wx + sx * 1, gy - ch * 0.55, wx - sx * 6, gy - ch); ctx.stroke();
+            }
+          } else {
+          const sr = Math.max(14, Number(p.radius) || Number(p.r) || 22, Number(p.crest) || 0);
+          ctx.strokeStyle = "#00e5ff";
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.ellipse(p.x, p.y, sr * 0.55, sr, 0, 0, W2_TAU); ctx.stroke();
+          ctx.strokeStyle = "rgba(255,245,157,0.85)";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.ellipse(p.x, p.y, sr * 0.35, sr * 0.72, 0, 0, W2_TAU); ctx.stroke();
+          }
+        } else if (raw === "p5" || raw === "feather" || raw === "spike" || raw === "quill") {
+          // P5 Feather / Spike Dart
+          const ang = Math.atan2(Number(p.vy) || 0, Number(p.vx) || 1);
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(ang);
+          ctx.fillStyle = "#ffe082"; ctx.strokeStyle = "#5d4037"; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(13, 0); ctx.lineTo(-10, -5); ctx.lineTo(-6, 0); ctx.lineTo(-10, 5); ctx.closePath();
+          ctx.fill(); ctx.stroke();
+          ctx.restore();
+        } else if (fromW2 || raw === "p1" || raw === "rock" || raw === "boulder" || raw === "shot") {
+          // P1 Arcing Rock / Boulder (also the safe fallback for any Wave 2 bossProj entry)
+          ctx.fillStyle = "#78695c"; ctx.strokeStyle = "#2b211a"; ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(p.x - r, p.y + 2); ctx.lineTo(p.x - r * 0.5, p.y - r * 0.9);
+          ctx.lineTo(p.x + r * 0.6, p.y - r * 0.8); ctx.lineTo(p.x + r, p.y + 1);
+          ctx.lineTo(p.x + r * 0.4, p.y + r * 0.9); ctx.lineTo(p.x - r * 0.6, p.y + r * 0.85);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
+      }
+    }
+    ctx.restore();
+  } catch (e) {}
+}
+
+// ---------- Parachute People Catch Bonus Mini-Game (G.parachuteGame, t2895u) ----------
+let w2PgLastFrame = -1;
+
+function w2DrawBonusParachuteCanopy(x, y, kind, sway, el, idx) {
+  const k = String(kind || "fern").toLowerCase();
+  if (k === "gold" || k === "golden" || k === "golden-leaf" || k === "golden_leaf") {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(sway);
+    // Shimmering golden aura
+    const rg = ctx.createRadialGradient(0, -30, 4, 0, -30, 38);
+    rg.addColorStop(0, "rgba(255,245,140,0.65)");
+    rg.addColorStop(1, "rgba(255,213,79,0)");
+    ctx.fillStyle = rg;
+    ctx.beginPath(); ctx.arc(0, -30, 38, 0, W2_TAU); ctx.fill();
+    // Vine cords
+    ctx.strokeStyle = "#8d6e23"; ctx.lineWidth = 1.6;
+    for (const cx of [-20, -9, 9, 20]) {
+      ctx.beginPath(); ctx.moveTo(cx, -22); ctx.quadraticCurveTo(cx * 0.45, -8, cx * 0.18, 4); ctx.stroke();
+    }
+    // Golden prehistoric leaf canopy
+    const g = ctx.createLinearGradient(0, -45, 0, -20);
+    g.addColorStop(0, "#fff9c4"); g.addColorStop(0.45, "#ffd54f"); g.addColorStop(1, "#ff8f00");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(-25, -21); ctx.bezierCurveTo(-26, -45, 26, -45, 25, -21);
+    ctx.quadraticCurveTo(18, -26, 12, -21); ctx.quadraticCurveTo(6, -26, 0, -21);
+    ctx.quadraticCurveTo(-6, -26, -12, -21); ctx.quadraticCurveTo(-18, -26, -25, -21);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "#b26a00"; ctx.lineWidth = 1.5; ctx.stroke();
+    // Shimmering sparkles
+    for (let s = 0; s < 3; s++) {
+      const a = el * 3.5 + s * 2.1 + idx;
+      const sx = Math.cos(a) * 24, sy = -30 + Math.sin(a) * 12;
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(sx, sy, 2.2, 0, W2_TAU); ctx.fill();
+    }
+    ctx.restore();
+    return;
+  }
+  if (k === "ptero" || k === "pterosaur" || k === "pterosaur-hide" || k === "hide") {
+    w2DrawPrehistoricCanopy(x, y, "hide", sway);
+    return;
+  }
+  w2DrawPrehistoricCanopy(x, y, "fern", sway);
+}
+
+function w2DrawParachuteGameWorld() {
+  try {
+    if (typeof G === "undefined" || !G || !G.parachuteGame || !G.parachuteGame.active) return;
+    const el = Number(G.el) || 0;
+    if (w2PgLastFrame === el) return;
+    w2PgLastFrame = el;
+    const pg = G.parachuteGame;
+    const baseY = (typeof GY !== "undefined") ? GY : 240;
+    const chutes = Array.isArray(pg.chutes) ? pg.chutes : [];
+
+    for (let i = 0; i < chutes.length; i++) {
+      const c = chutes[i];
+      if (!c || c.caught || !Number.isFinite(c.x) || !Number.isFinite(c.y)) continue;
+      const kind = c.type || c.chute || c.kind || (c.golden ? "golden-leaf" : (i % 3 === 0 ? "golden-leaf" : i % 2 ? "pterosaur-hide" : "fern"));
+      const sway = Number.isFinite(c.sway) ? c.sway : Math.sin(el * 2.9 + (Number.isFinite(c.phase) ? c.phase : i * 1.3)) * 0.22;
+      w2DrawBonusParachuteCanopy(c.x, c.y, kind, sway, el, i);
+      w2DrawPrehistoricCaveman(c.x, c.y, sway, i, false, el);
+    }
+
+    // Escalating combo catch popups (+50, +100, GOLDEN +250!)
+    const popups = Array.isArray(pg.popups) ? pg.popups : [];
+    for (let i = 0; i < popups.length; i++) {
+      const pop = popups[i];
+      if (!pop || !Number.isFinite(pop.x) || !Number.isFinite(pop.y)) continue;
+      const col = pop.golden ? "#fff59d" : (pop.color || "#69f0ae");
+      const txt = pop.text || (pop.golden ? "GOLDEN +" + (pop.pts || 250) + "!" : "+" + (pop.pts || 50));
+      if (typeof pxText === "function") {
+        pxText(txt, pop.x, pop.y, pop.golden ? 15 : 13, col, "center");
+      }
+    }
+
+    // Happy dino dance during tally phase
+    if (pg.phase === "tally") {
+      const dino = G.d || G.p;
+      const dinoX = (dino && Number.isFinite(dino.x)) ? dino.x + ((dino.w || 36) * 0.5) : (G.camX || 0) + ((typeof VW !== "undefined" ? VW : 480) * 0.5);
+      const dinoY = (dino && Number.isFinite(dino.y)) ? dino.y : baseY - 40;
+      w2DrawDinoDanceParty(dinoX, dinoY, baseY, el, []);
+    }
+  } catch (e) {}
+}
+
+function w2DrawParachuteGameHud() {
+  try {
+    if (typeof G === "undefined" || !G || !G.parachuteGame || !G.parachuteGame.active) return;
+    const pg = G.parachuteGame;
+    w2HudGeom();
+    const vw = (typeof VW !== "undefined") ? VW : 480;
+    const by = W2HUD.ty + W2HUD.h + 6; // Strictly below the 11.29% carved-stone HUD bar
+
+    if (pg.phase === "tally") {
+      const caught = Number(pg.caught) || 0;
+      const bonus = Number(pg.bonusScore) || 0;
+      const title = "PARACHUTE BONUS!";
+      const sub = "CAUGHT: " + caught + "  + " + bonus + " PTS";
+      const bw = Math.min(vw - 24, 290), bh = 46, bx = (vw - bw) * 0.5;
+      ctx.save();
+      w2Stone(bx, by, bw, bh);
+      ctx.strokeStyle = "#ffd54f"; ctx.lineWidth = 2; ctx.strokeRect(bx + 2, by + 2, bw - 4, bh - 4);
+      ctx.restore();
+      if (typeof pxText === "function") {
+        pxText(title, bx + bw * 0.5, by + 6, 15, "#fff59d", "center");
+        pxText(sub, bx + bw * 0.5, by + 25, 13, "#69f0ae", "center");
+      }
+      return;
+    }
+
+    // Play phase: countdown + caught counter + combo badge strictly below 11.29% HUD
+    const rem = Math.max(0, (Number(pg.dur) || 20) - (Number(pg.t) || 0));
+    const caught = Number(pg.caught) || 0;
+    const combo = Number(pg.combo) || 0;
+    const bonus = Number(pg.bonusScore) || 0;
+    const label = "TIME " + rem.toFixed(1) + "s  |  CAUGHT " + caught + (combo > 1 ? "  x" + combo : "") + "  +" + bonus;
+    const bw = Math.min(vw - 24, 320), bh = 26, bx = (vw - bw) * 0.5;
+    ctx.save();
+    w2Stone(bx, by, bw, bh);
+    ctx.strokeStyle = combo > 1 ? "#ffd54f" : "#69f0ae"; ctx.lineWidth = 1.6; ctx.strokeRect(bx + 1.5, by + 1.5, bw - 3, bh - 3);
+    ctx.restore();
+    if (typeof pxText === "function") {
+      pxText(label, bx + bw * 0.5, by + 6, 12, "#fff59d", "center");
+    }
+  } catch (e) {}
+}
+
+// Hook Boss Variety Aura, Boss Projectiles & Parachute Bonus Mini-Game cleanly into VIS
+const w2BossAuraPrev = VIS.bossAura;
+VIS.bossAura = function (b) {
+  try { if (typeof w2BossAuraPrev === "function") w2BossAuraPrev.apply(this, arguments); } catch (e) {}
+  w2DrawBossVarietyAura(b);
+};
+const w2FxWorldBossPgPrev = VIS.fxWorld;
+VIS.fxWorld = function () {
+  try { if (typeof w2FxWorldBossPgPrev === "function") w2FxWorldBossPgPrev.apply(this, arguments); } catch (e) {}
+  w2DrawBossProjectiles();
+  w2DrawParachuteGameWorld();
+};
+const w2HudFrontPgPrev = VIS.hudFront;
+VIS.hudFront = function () {
+  try { if (typeof w2HudFrontPgPrev === "function") w2HudFrontPgPrev.apply(this, arguments); } catch (e) {}
+  w2DrawParachuteGameHud();
+};
+VIS.drawBossVariety = w2DrawBossVarietyAura;
+VIS.drawBossProjectiles = w2DrawBossProjectiles;
+VIS.drawParachuteGame = w2DrawParachuteGameWorld;
+VIS.drawParachuteGameHud = w2DrawParachuteGameHud;
+
+// ---------- WO-DC-BUILD-WAVE2-STARCOINS (t2897u, ask-pewg4l): Sparkling Gold-Star Coins, Compact HUD Counter & 1-UP! Banner ----------
+let w2StarCoinsLastFrame = -1;
+
+function w2Draw5PointStar(x, y, rOuter, rInner, sx, fill, stroke) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(sx, 1);
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI * 0.5 + i * Math.PI / 5;
+    const r = (i % 2 === 0) ? rOuter : rInner;
+    const px = Math.cos(a) * r, py = Math.sin(a) * r;
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  ctx.fillStyle = fill;
+  ctx.fill();
+  if (stroke) {
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function w2DrawStarCoinsWorld() {
+  try {
+    if (typeof G === "undefined" || !G) return;
+    const el = Number(G.el) || 0;
+    if (w2StarCoinsLastFrame === el) return;
+    w2StarCoinsLastFrame = el;
+    const camX = Number(G.camX) || 0;
+    const vw = (typeof VW !== "undefined") ? VW : 480;
+
+    // 1. Sparkling little 5-point gold star coins (G.starCoins)
+    if (Array.isArray(G.starCoins) && G.starCoins.length) {
+      ctx.save();
+      w2Smooth();
+      for (let i = 0; i < G.starCoins.length; i++) {
+        const c = G.starCoins[i];
+        if (!c || c.taken || c.got || c.collected || !Number.isFinite(c.x) || !Number.isFinite(c.y)) continue;
+        if (c.x < camX - 32 || c.x > camX + vw + 32) continue;
+        const bob = Math.sin(el * 4.2 + i * 0.9) * 2.4;
+        const spin = Math.max(0.32, Math.abs(Math.cos(el * 3.8 + i * 0.7)));
+        const cy = c.y + bob;
+        // Soft warm coin glow
+        ctx.fillStyle = "rgba(255,235,120,0.28)";
+        ctx.beginPath(); ctx.arc(c.x, cy, 10.5, 0, W2_TAU); ctx.fill();
+        // Distinct small 5-point gold star coin (never confused with big unlock stars)
+        const g = ctx.createLinearGradient(0, cy - 8, 0, cy + 8);
+        g.addColorStop(0, "#fff9c4");
+        g.addColorStop(0.5, "#ffd54f");
+        g.addColorStop(1, "#ff8f00");
+        w2Draw5PointStar(c.x, cy, 7.6, 3.4, spin, g, "#6d4c00");
+        // Periodic sparkle glint cross
+        const glint = Math.sin(el * 7 + i * 1.9);
+        if (glint > 0.35) {
+          const gx = c.x + 5, gy = cy - 5, gs = 2.8 * glint;
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(gx - gs, gy); ctx.lineTo(gx + gs, gy);
+          ctx.moveTo(gx, gy - gs); ctx.lineTo(gx, gy + gs);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    // 2. Crisp floating +points popups (G.scorePopups / G.pointPopups) for chomps, stomps, dumps & catches
+    const pLists = [G.scorePopups, G.pointPopups];
+    for (let li = 0; li < pLists.length; li++) {
+      const arr = pLists[li];
+      if (!Array.isArray(arr)) continue;
+      for (let i = 0; i < arr.length; i++) {
+        const pop = arr[i];
+        if (!pop || !Number.isFinite(pop.x) || !Number.isFinite(pop.y)) continue;
+        const txt = String(pop.text || pop.t || (Number.isFinite(pop.pts) ? "+" + pop.pts : "")).toUpperCase();
+        if (!txt) continue;
+        const col = pop.color || pop.c || "#fff59d";
+        if (typeof pxText === "function") {
+          ctx.save();
+          if (Number.isFinite(pop.l)) ctx.globalAlpha = Math.max(0, Math.min(1, pop.l));
+          pxText(txt, pop.x, pop.y, Number(pop.sz) || 13, col, "center");
+          ctx.restore();
+        }
+      }
+    }
+  } catch (e) {}
+}
+
+function w2DrawStarCoinHudAndOneUp() {
+  try {
+    if (typeof G === "undefined" || !G) return;
+    w2HudGeom();
+    const vw = (typeof VW !== "undefined") ? VW : 480;
+    const el = Number(G.el) || 0;
+    const hudBottom = W2HUD.ty + W2HUD.h;
+
+    // 1. Compact ★ <count>/100 pill tucked cleanly below the left edge of the 11.29% HUD (zero overlap with BELLY, PAUSE, 🏠, 🔊)
+    const rawCount = G.starCoinCount ?? G.starCoinsCount ?? G.coins ?? null;
+    if (rawCount !== null || Array.isArray(G.starCoins)) {
+      const cnt = Math.max(0, Math.floor(Number(rawCount ?? 0)));
+      const label = "★ " + cnt + "/100";
+      const pw = 68, ph = 18, px = 6, py = hudBottom + 4;
+      ctx.save();
+      w2Stone(px, py, pw, ph);
+      ctx.strokeStyle = "#ffd54f";
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(px + 1, py + 1, pw - 2, ph - 2);
+      ctx.restore();
+      if (typeof pxText === "function") {
+        pxText(label, px + pw * 0.5, py + 3.5, 10, "#fff59d", "center");
+      }
+    }
+
+    // 2. Celebratory floating 1-UP! banner with gold star sparkles (cleanly below the 11.29% HUD bar)
+    const oneUp = G.oneUpBanner;
+    const oneUpActive = Boolean(
+      oneUp && (
+        (typeof oneUp === "number" && oneUp > 0) ||
+        (typeof oneUp === "boolean" && oneUp) ||
+        (typeof oneUp === "object" && (oneUp.active || (Number(oneUp.l) > 0) || (Number(oneUp.t) > 0)))
+      )
+    );
+    if (oneUpActive) {
+      const text = (typeof oneUp === "object" && (oneUp.text || oneUp.t && typeof oneUp.t === "string")) ? String(oneUp.text || oneUp.t) : "★ 1-UP! ★";
+      const bw = Math.min(vw - 160, 176), bh = 32;
+      const bx = (vw - bw) * 0.5;
+      const by = hudBottom + 8 + Math.sin(el * 10) * 2;
+      ctx.save();
+      w2Stone(bx, by, bw, bh);
+      ctx.strokeStyle = "#69f0ae";
+      ctx.lineWidth = 2.2;
+      ctx.strokeRect(bx + 2, by + 2, bw - 4, bh - 4);
+      // Orbiting gold star sparkles around the 1-UP! banner
+      for (let s = 0; s < 4; s++) {
+        const a = el * 4 + s * (Math.PI * 0.5);
+        const sx = bx + bw * 0.5 + Math.cos(a) * (bw * 0.54);
+        const sy = by + bh * 0.5 + Math.sin(a) * (bh * 0.55);
+        w2Draw5PointStar(sx, sy, 5.2, 2.3, 1, "#fff59d", "#ff8f00");
+      }
+      ctx.restore();
+      if (typeof pxText === "function") {
+        pxText(text, bx + bw * 0.5, by + 7, 16, "#69f0ae", "center");
+      }
+    }
+  } catch (e) {}
+}
+
+// Hook into VIS.fxWorld & VIS.hudFront + export helpers
+const w2FxWorldStarPrev = VIS.fxWorld;
+VIS.fxWorld = function () {
+  try { if (typeof w2FxWorldStarPrev === "function") w2FxWorldStarPrev.apply(this, arguments); } catch (e) {}
+  w2DrawStarCoinsWorld();
+};
+const w2HudFrontStarPrev = VIS.hudFront;
+VIS.hudFront = function () {
+  try { if (typeof w2HudFrontStarPrev === "function") w2HudFrontStarPrev.apply(this, arguments); } catch (e) {}
+  w2DrawStarCoinHudAndOneUp();
+};
+VIS.drawStarCoins = w2DrawStarCoinsWorld;
+VIS.drawStarCoinHud = w2DrawStarCoinHudAndOneUp;
+
+// ---------- WO-DC-WAVE2-POLISH-B: painted 5-point gold-star coin sprite (star_coin from the starters & props sheet) ----------
+// Drawn once per frame here only (game.js drawStarCoins() returns early while VIS.drawStarCoins exists, so no double-draw).
+// Collected coins (taken || got || collected) are skipped above. Falls back to the POLISH-A vector 5-point star until decoded.
+const w2StarCoinsVec = w2DrawStarCoinsWorld;
+function w2DrawStarCoinsPainted() {
+  try {
+    if (typeof G === "undefined" || !G || typeof SPR === "undefined" || !SPR.pbDraw) return w2StarCoinsVec();
+    const art = SPR.pb("star_coin");
+    if (!art || G.boss || G.inBonus || !Array.isArray(G.starCoins) || !G.starCoins.length) return w2StarCoinsVec();
+    const el = Number(G.el) || 0;
+    if (w2StarCoinsLastFrame === el) return;
+    w2StarCoinsLastFrame = el;
+    const camX = Number(G.camX) || 0;
+    const vw = (typeof VW !== "undefined") ? VW : 480;
+    ctx.save();
+    w2Smooth();
+    for (let i = 0; i < G.starCoins.length; i++) {
+      const c = G.starCoins[i];
+      if (!c || c.taken || c.got || c.collected || !Number.isFinite(c.x) || !Number.isFinite(c.y)) continue;
+      if (c.x < camX - 32 || c.x > camX + vw + 32) continue;
+      const ph = Number.isFinite(c.phase) ? c.phase : i * 0.9;
+      const bob = Math.sin(el * 4.2 + ph) * 2.4;
+      const cy = c.y + bob;
+      const turn = Math.cos(el * 2.6 + ph); // gentle spin: horizontal squeeze only, never an oval rim
+      const sx = (turn < 0 ? -1 : 1) * Math.max(0.38, Math.abs(turn));
+      const h = c.secret ? 24 : 21;
+      ctx.fillStyle = "rgba(255,235,120,0.22)";
+      ctx.beginPath(); ctx.arc(c.x, cy, h * 0.62, 0, W2_TAU); ctx.fill();
+      SPR.pbDraw(art, c.x, cy, h, false, [sx, 1]);
+      const glint = Math.sin(el * 7 + ph * 1.9);
+      if (glint > 0.35) {
+        const gx = c.x + h * 0.28, gy = cy - h * 0.28, gs = 3.2 * glint;
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(gx - gs, gy); ctx.lineTo(gx + gs, gy);
+        ctx.moveTo(gx, gy - gs); ctx.lineTo(gx, gy + gs);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+    // keep the floating +points popups from the previous renderer (coins already drawn this frame, so it skips them)
+    const keep = w2StarCoinsLastFrame; w2StarCoinsLastFrame = -1;
+    const coins = G.starCoins; G.starCoins = null;
+    try { w2StarCoinsVec(); } finally { G.starCoins = coins; w2StarCoinsLastFrame = keep; }
+  } catch (e) { try { w2StarCoinsVec(); } catch (_) {} }
+}
+w2DrawStarCoinsWorld = w2DrawStarCoinsPainted;
+VIS.drawStarCoins = w2DrawStarCoinsPainted;

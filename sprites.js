@@ -60,3 +60,252 @@ const BUG=["K......K",".K.GG.K.","..GGGG..","WGGGGGGW","WGGLGGGW",".GGGGGG.","K.
 function buildCritters(){SPR.liz=mkSpr(LIZ,{G:'#7cb342',W:'#fff',K:'#000'});SPR.dodo=mkSpr(DODO,{B:'#8d99ae',W:'#fff',K:'#000',Y:'#fbc02d'});SPR.mammoth=mkSpr(MAMMOTH,{B:'#8d5a3b',W:'#fff',K:'#000',T:'#fff8e1'});SPR.bug=mkSpr(BUG,{G:'#43a047',L:'#a5d6a7',W:'#e1f5fe',K:'#1b1b1b'})}
 buildSprites();buildDeco();buildCritters();
 function spr(c,x,y,s,flip){ctx.save();ctx.imageSmoothingEnabled=false;if(flip){ctx.translate(x+c.width*s,y);ctx.scale(-1,1);ctx.drawImage(c,0,0,c.width*s,c.height*s)}else ctx.drawImage(c,x,y,c.width*s,c.height*s);ctx.restore()}
+
+// ===================== Wave 2 (WO-DC-WAVE2-A): assets-v2 atlases =====================
+// Static inline descriptors (pixel rects measured from the delivered PNGs). No manifest JSON is fetched at runtime,
+// so dist/ bundles that omit review manifests never 404. Images load async; until decoded (or if one fails) every
+// lookup returns null and callers keep the v30 procedural drawing, so frame 1 never throws.
+const W2_SKIN_SHEET={file:'assets-v2/skins/dc_skins_20_sheet.png',w:2100,h:2224};
+// 20 earned cosmetic-only full-body skins, tiers 1-5 (skins_v2_manifest.json order). rect = [x,y,w,h] of the dino art.
+const W2_SKINS=[
+ {i:1,id:'skin.moss',n:'Jungle Moss Camo',tier:1,rect:[76,217,317,183]},
+ {i:2,id:'skin.mudsplash',n:'Swamp Mud Splash',tier:1,rect:[483,217,317,183]},
+ {i:3,id:'skin.sandstone',n:'Sandstone Stripes',tier:1,rect:[890,217,317,183]},
+ {i:4,id:'skin.snowy',n:'Snowy Puff',tier:1,rect:[1300,219,311,181]},
+ {i:5,id:'skin.beach',n:'Sunny Beach Shell',tier:1,rect:[1704,217,317,183]},
+ {i:6,id:'skin.magma',n:'Volcanic Magma Rex',tier:2,rect:[76,627,317,183]},
+ {i:7,id:'skin.glacial',n:'Glacial Crystal Spikes',tier:2,rect:[484,628,316,182]},
+ {i:8,id:'skin.amber',n:'Amber Fossil Glow',tier:2,rect:[890,627,317,183]},
+ {i:9,id:'skin.canopy',n:'Canopy Bloom',tier:2,rect:[1297,627,317,183]},
+ {i:10,id:'skin.tidepool',n:'Tidepool Sparkle',tier:2,rect:[1704,627,317,183]},
+ {i:11,id:'skin.raptor',n:'Rainbow Feathered Raptor',tier:3,rect:[273,1036,324,184]},
+ {i:12,id:'skin.boneplate',n:'Apex Bone-Plate',tier:3,rect:[687,1037,317,183]},
+ {i:13,id:'skin.silly',n:'Silly Spots',tier:3,rect:[1094,1037,317,183]},
+ {i:14,id:'skin.night',n:'Starry Night Hide',tier:3,rect:[1501,1037,317,183]},
+ {i:15,id:'skin.meteor',n:'Meteor-Scarred Titan',tier:4,rect:[280,1447,317,183]},
+ {i:16,id:'skin.lavaking',n:'Lava Flow King',tier:4,rect:[687,1447,317,183]},
+ {i:17,id:'skin.hardhide',n:'Hard-Mode Iron Hide',tier:4,rect:[1094,1447,317,183]},
+ {i:18,id:'skin.champion',n:'Champion Gold Rex',tier:4,rect:[1501,1447,317,183]},
+ {i:19,id:'skin.fossilking',n:'Ancient Fossil King',tier:5,rect:[613,1857,317,183]},
+ {i:20,id:'skin.comet',n:'Comet Tail Legend',tier:5,rect:[1169,1857,317,183]}
+];
+// 6 starters = the 6 v30 playable dinos (their own default full-body look, drawn procedurally as in v30)
+const W2_STARTERS=[{i:0,id:'starter.rexy',n:'Rexy'},{i:1,id:'starter.blue',n:'Blue'},{i:2,id:'starter.rosie',n:'Rosie'},{i:3,id:'starter.bronto',n:'Bronto'},{i:4,id:'starter.sunny',n:'Sunny'},{i:5,id:'starter.purps',n:'Purps'}];
+const W2_HUMAN_SHEET={file:'assets-v2/chars/silly_human_prehistoric_sheet.png',w:1400,h:800};
+// strictly prehistoric cave people: row 1 regular cast (A-D), row 2 hidden Silly Cave-Person subtle tells T1-T4
+const W2_HUMANS={regular:[[119,103,113,273],[469,105,113,271],[820,98,110,278],[1170,118,110,258]],silly:[[103,465,144,279],[449,473,151,271],[800,505,149,214],[1176,465,98,279]]};
+const W2_BOSS_SHEET={file:'assets-v2/chars/dino_boss_multiframe_sheet.png',w:1400,h:900};
+const W2_BOSS={run:[[43,70,274,168],[396,73,269,165],[744,74,272,164],[1106,63,249,175]],react:[[104,290,274,253],[568,376,263,166],[1047,328,225,214]],boss:[[97,646,164,209],[429,686,202,169],[769,698,221,157],[1108,631,243,224]]};
+const W2_ICON_SHEET={file:'assets-v2/ui/dc_ui_icons_atlas.png',w:1152,h:640};
+const W2_ICONS={heart:[41,48,111,104],egg:[247,37,82,110],star:[423,31,114,110],pause:[635,39,74,102],herbivore:[806,33,116,114],carnivore:[994,29,124,123],
+ lock:[48,232,96,117],speed:[243,234,90,116],belly:[435,234,90,116],flame:[627,234,90,116],meteor:[819,234,90,116],tar:[1011,234,90,116],
+ magnet:[147,434,90,116],tornado:[339,434,90,116],glide:[531,434,90,116],stink:[723,434,90,116],miniherd:[915,434,90,116]};
+const W2={ready:{skins:false,humans:false,boss:false,icons:false},failed:{},img:{},skinC:{},humanC:{},bossC:{},iconC:{}};
+function w2Canvas(w,h){const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));return c}
+function w2Load(key,file,done){try{const im=new Image();im.decoding='async';W2.img[key]=im;
+ im.onload=()=>{try{done(im);W2.ready[key]=true}catch(e){W2.failed[key]=1}};
+ im.onerror=()=>{W2.failed[key]=1};im.src=file}catch(e){W2.failed[key]=1}}
+// trim a canvas to its opaque bounds
+function w2Trim(c){const x=c.getContext('2d',{willReadFrequently:true}),d=x.getImageData(0,0,c.width,c.height),p=d.data;let x0=c.width,y0=c.height,x1=-1,y1=-1;
+ for(let j=0;j<c.height;j++)for(let i=0;i<c.width;i++){if(p[(j*c.width+i)*4+3]>24){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}}
+ if(x1<0)return c;const o=w2Canvas(x1-x0+1,y1-y0+1);o.getContext('2d').drawImage(c,x0,y0,o.width,o.height,0,0,o.width,o.height);return o}
+function w2Cut(im,r){const c=w2Canvas(r[2],r[3]);c.getContext('2d').drawImage(im,r[0],r[1],r[2],r[3],0,0,r[2],r[3]);return w2Trim(c)}
+// skin cards sit on an opaque slate panel: key the panel colour out with a soft edge (border median = local panel colour)
+function w2KeySkin(im,r){const W=r[2],H=r[3],c=w2Canvas(W,H),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,r[0],r[1],W,H,0,0,W,H);
+ const d=x.getImageData(0,0,W,H),p=d.data,bs=[[],[],[]];
+ for(let i=0;i<W;i++)for(const j of [0,H-1]){const k=(j*W+i)*4;bs[0].push(p[k]);bs[1].push(p[k+1]);bs[2].push(p[k+2])}
+ for(let j=0;j<H;j++)for(const i of [0,W-1]){const k=(j*W+i)*4;bs[0].push(p[k]);bs[1].push(p[k+1]);bs[2].push(p[k+2])}
+ const med=a=>{a.sort((u,v)=>u-v);return a[a.length>>1]},B=[med(bs[0]),med(bs[1]),med(bs[2])];
+ for(let k=0;k<p.length;k+=4){const dist=Math.abs(p[k]-B[0])+Math.abs(p[k+1]-B[1])+Math.abs(p[k+2]-B[2]);p[k+3]=dist<=20?0:dist>=56?255:Math.round((dist-20)/36*255)}
+ x.putImageData(d,0,0);return w2Trim(c)}
+// subtle light actor rim outline (CEO lock: readable against Desert Badlands / Ice Age / Beach)
+function w2Rim(src,col,px){const pad=px+1,c=w2Canvas(src.width+pad*2,src.height+pad*2),x=c.getContext('2d');
+ const m=w2Canvas(src.width,src.height),mx=m.getContext('2d');mx.drawImage(src,0,0);mx.globalCompositeOperation='source-in';mx.fillStyle=col;mx.fillRect(0,0,m.width,m.height);
+ x.globalAlpha=.8;for(let a=0;a<12;a++){const t=a/12*Math.PI*2;x.drawImage(m,pad+Math.cos(t)*px,pad+Math.sin(t)*px)}x.globalAlpha=1;x.drawImage(src,pad,pad);return c}
+// fit art into a canvas with the ORIGINAL sprite pixel size so game.js math that reads sprite size is unchanged
+function w2Fit(src,w,h,bob){const c=w2Canvas(w,h),x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+ const s=Math.min(w/src.width,h/src.height),dw=src.width*s,dh=src.height*s;x.drawImage(src,(w-dw)/2,h-dh-(bob?Math.min(1,h*.05):0),dw,dh);return c}
+w2Load('skins',W2_SKIN_SHEET.file,im=>{for(const s of W2_SKINS)W2.skinC[s.id]=w2Rim(w2KeySkin(im,s.rect),'#fff6dc',3)});
+w2Load('humans',W2_HUMAN_SHEET.file,im=>{W2.humanC.regular=W2_HUMANS.regular.map(r=>w2Cut(im,r));W2.humanC.silly=W2_HUMANS.silly.map(r=>w2Cut(im,r));
+ // regular prehistoric people replace the v30 pixel people in place (same arrays, so every game.js reference picks them up)
+ if(SPR.person)SPR.person.forEach((pair,v)=>{const base=W2.humanC.regular[v%4],w=pair[0].width,h=pair[0].height;const mk=(bob)=>{const H=Math.round(h*4),Wd=Math.round(H*base.width/base.height)+2,c=w2Fit(base,Wd,H,bob);c.__w2lw=w;c.__w2lh=h;return c};pair[0]=mk(0);pair[1]=mk(1)})});
+w2Load('boss',W2_BOSS_SHEET.file,im=>{for(const k in W2_BOSS)W2.bossC[k]=W2_BOSS[k].map(r=>w2Cut(im,r))});
+w2Load('icons',W2_ICON_SHEET.file,im=>{for(const k in W2_ICONS)W2.iconC[k]=w2Cut(im,W2_ICONS[k])});
+SPR.w2=W2;
+SPR.w2Skin=id=>W2.skinC[id]||null;
+SPR.w2Icon=id=>W2.iconC[id]||null;
+SPR.w2Skins=()=>W2_STARTERS.map(s=>({id:s.id,n:s.n,tier:0,starter:true})).concat(W2_SKINS.map(s=>({id:s.id,n:s.n,tier:s.tier,starter:false})));
+SPR.w2BossFrame=b=>{const F=W2.bossC;if(!F.boss||!b)return null;
+ if(b.vuln||b.gone)return F.boss[3];
+ if(b.tele)return F.boss[1];
+ if(b.roar&&F.react)return F.react[0];
+ if(b.mode==='charge'||b.mode==='dive')return F.boss[2];
+ return F.boss[0]};
+SPR.w2SillyFrame=()=>{const F=W2.humanC.silly;if(!F||!F.length)return null;const t=(typeof G!=='undefined'&&G.el)||0;return F[(t*2.2|0)%F.length]};
+// Wave 2: high-res replacements keep their logical v30 size, so spr() draws them in the same footprint but with full detail
+const w2sprV30=spr;
+spr=function(c,x,y,s,flip){if(!c||!c.__w2lw)return w2sprV30(c,x,y,s,flip);const w=c.__w2lw*s,h=c.__w2lh*s;ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+ if(flip){ctx.translate(x+w,y);ctx.scale(-1,1);ctx.drawImage(c,0,0,w,h)}else ctx.drawImage(c,x,y,w,h);ctx.restore()};
+
+// ---------- WO-DC-WAVE2-PARACHUTE-AND-BOSS-VIS (t2888u/t2889u): 8 Distinct Boss Families Atlas ----------
+const W2_BOSS_FAM_SHEET = { file: "assets-v2/chars/dino_boss_families_sheet.png", w: 1400, h: 1800, cols: 4, rows: 6 };
+const W2_BOSS_FAM_ROWS = ["F3", "F4", "F5", "F6", "F7", "F8"];
+// Canonical 20-boss family map (specs/dc-boss-variety.md Part 1, reconciled by Aphrodite)
+const W2_BOSS_FAMILY_BY_NUM = {
+  1: "F3", 2: "F4", 3: "F1", 4: "F2", 5: "F5",
+  6: "F5", 7: "F6", 8: "F7", 9: "F1", 10: "F2",
+  11: "F1", 12: "F7", 13: "F2", 14: "F6", 15: "F4",
+  16: "F5", 17: "F3", 18: "F1", 19: "F6", 20: "F8"
+};
+W2.ready.bossFam = false;
+W2.bossFamC = {};
+
+w2Load("bossFam", W2_BOSS_FAM_SHEET.file, (im) => {
+  const cw = Math.floor(W2_BOSS_FAM_SHEET.w / W2_BOSS_FAM_SHEET.cols);
+  const ch = Math.floor(W2_BOSS_FAM_SHEET.h / W2_BOSS_FAM_SHEET.rows);
+  for (let r = 0; r < W2_BOSS_FAM_ROWS.length; r++) {
+    const fam = W2_BOSS_FAM_ROWS[r];
+    const frames = [];
+    for (let c = 0; c < W2_BOSS_FAM_SHEET.cols; c++) {
+      frames.push(w2Rim(w2Cut(im, [c * cw, r * ch, cw, ch]), "#fff6dc", 2));
+    }
+    W2.bossFamC[fam] = frames;
+  }
+  // Upgrade SPR.boss[i] entries in place with high-res family frames while preserving logical v30 footprint
+  if (Array.isArray(SPR.boss)) {
+    SPR.boss.forEach((pair, idx) => {
+      if (!pair || !pair[0]) return;
+      const fam = W2_BOSS_FAMILY_BY_NUM[idx + 1] || "F1";
+      const frames = W2.bossFamC[fam] || (W2.bossC && W2.bossC.boss);
+      if (!frames || !frames.length) return;
+      const lw = pair[0].__w2lw || pair[0].width;
+      const lh = pair[0].__w2lh || pair[0].height;
+      const mkBoss = (srcCanvas, bob) => {
+        const H = Math.round(lh * 4);
+        const Wd = Math.round(H * srcCanvas.width / Math.max(1, srcCanvas.height)) + 2;
+        const out = w2Fit(srcCanvas, Wd, H, bob);
+        out.__w2lw = lw;
+        out.__w2lh = lh;
+        return out;
+      };
+      pair[0] = mkBoss(frames[0], 0);
+      pair[1] = mkBoss(frames[2] || frames[1] || frames[0], 1);
+    });
+  }
+});
+
+SPR.w2BossFamily = (b) => {
+  if (!b) return "F1";
+  if (typeof b === "string" && /^F[1-8]$/.test(b)) return b;
+  const direct = b.family || (b.T && b.T.family);
+  if (typeof direct === "string" && /^F[1-8]$/.test(direct)) return direct;
+  const num = Number(b.n || (b.T && b.T.n) || ((b.T && Number.isFinite(b.T.i)) ? b.T.i + 1 : 0));
+  return W2_BOSS_FAMILY_BY_NUM[num] || "F1";
+};
+
+SPR.w2BossFamilyFrames = (fam) => {
+  if (W2.bossFamC && W2.bossFamC[fam]) return W2.bossFamC[fam];
+  if (fam === "F2" && W2.bossC && W2.bossC.run) return W2.bossC.run;
+  if (W2.bossC && W2.bossC.boss) return W2.bossC.boss;
+  return null;
+};
+
+const w2BossFramePrev = SPR.w2BossFrame;
+SPR.w2BossFrame = (b) => {
+  if (!b) return null;
+  const fam = SPR.w2BossFamily(b);
+  const frames = SPR.w2BossFamilyFrames(fam);
+  if (frames && frames.length) {
+    const enraged = Boolean(b.enraged || (b.phase >= 2) || (b.stage >= 3) || (b.hp > 0 && b.max > 0 && b.hp / b.max <= 0.5));
+    if (b.vuln || b.gone || enraged) return frames[3] || frames[0];
+    if (b.tele || b.roar) return frames[1] || frames[0];
+    if (b.mode === "charge" || b.mode === "dive" || b.mode === "lunge" || b.mode === "spit" || b.mode === "slam") return frames[2] || frames[0];
+    return frames[0];
+  }
+  return typeof w2BossFramePrev === "function" ? w2BossFramePrev(b) : null;
+};
+
+// ---------- WO-DC-WAVE2-POLISH-B: painted starter dinos, little enemy dinos, world props & gold-star coin ----------
+// Loads assets-v2/chars/dino_starters_and_props_sheet.png and reads assets-v2/chars/starters_props_manifest.json
+// (content_box + anchors). The inline table below is the same manifest data, used only if the JSON cannot be read,
+// so the painted art still appears offline. Until decoded (or if the sheet fails) the older sprites stay as fallback.
+const PB_SHEET='assets-v2/chars/dino_starters_and_props_sheet.png',PB_MANIFEST='assets-v2/chars/starters_props_manifest.json';
+const PB_FALLBACK={
+ rexy:{cb:[92,96,443,312],ax:.5,ay:1,cat:'starter_dino'},blue:{cb:[683,97,469,311],ax:.5,ay:1,cat:'starter_dino'},
+ rosie:{cb:[1278,96,488,312],ax:.5,ay:1,cat:'starter_dino'},bronto:{cb:[1938,76,376,332],ax:.5,ay:1,cat:'starter_dino'},
+ sunny:{cb:[79,532,470,300],ax:.5,ay:1,cat:'starter_dino'},purps:{cb:[665,531,506,301],ax:.5,ay:1,cat:'starter_dino'},
+ little_dino_1:{cb:[1301,611,442,221],ax:.5,ay:1,cat:'little_dino'},little_dino_2:{cb:[1857,590,538,242],ax:.5,ay:1,cat:'little_dino'},
+ bush_fern:{cb:[158,994,312,262],ax:.5,ay:1,cat:'world_prop'},mushroom_giant:{cb:[779,976,277,280],ax:.5,ay:1,cat:'world_prop'},
+ tree_cycad:{cb:[1377,934,290,322],ax:.5,ay:1,cat:'world_prop'},block_stone:{cb:[1998,995,256,261],ax:.5,ay:1,cat:'world_prop'},
+ block_mystery:{cb:[190,1420,248,260],ax:.5,ay:1,cat:'world_prop'},star_coin:{cb:[799,1383,237,226],ax:.5,ay:.5,cat:'pickup'}};
+const PB_STARTERS=['rexy','blue','rosie','bronto','sunny','purps'];
+const PB={ready:false,manifest:false,manifestSource:'inline',defs:PB_FALLBACK,spr:{},img:null,failed:false,sheet:PB_SHEET};
+function pbFromManifest(m){try{const out={};let n=0;for(const k in PB_FALLBACK){const s=m&&m.sprites&&m.sprites[k];if(!s)return null;
+  const cb=s.content_box||{x:s.x,y:s.y,w:s.w,h:s.h};if(![cb.x,cb.y,cb.w,cb.h].every(Number.isFinite)||cb.w<2||cb.h<2)return null;
+  out[k]={cb:[cb.x,cb.y,cb.w,cb.h],ax:Number.isFinite(s.anchor_x)?s.anchor_x:.5,ay:Number.isFinite(s.anchor_y)?s.anchor_y:1,cat:s.category||PB_FALLBACK[k].cat};n++}
+ return n===14?out:null}catch(e){return null}}
+function pbCut(im,d){const c=w2Canvas(d.cb[2],d.cb[3]),x=c.getContext('2d');x.drawImage(im,d.cb[0],d.cb[1],d.cb[2],d.cb[3],0,0,d.cb[2],d.cb[3]);c.__pbAx=d.ax;c.__pbAy=d.ay;return c}
+function pbBuild(im){const spr={};for(const k in PB.defs)spr[k]=pbCut(im,PB.defs[k]);PB.spr=spr;PB.ready=true;
+ try{if(typeof renderPick==='function'&&document.getElementById('dinos'))renderPick()}catch(e){}}
+function pbStart(){let mf=null;try{mf=fetch(PB_MANIFEST).then(r=>{if(!r.ok)throw new Error('manifest '+r.status);return r.json()}).then(m=>{const d=pbFromManifest(m);if(d){PB.defs=d;PB.manifest=true;PB.manifestSource='json'}}).catch(()=>{})}catch(e){mf=null}
+ w2Load('startersProps',PB_SHEET,im=>{PB.img=im;if(mf)mf.then(()=>pbBuild(im));else pbBuild(im)})}
+// Draw sprite `name` with its manifest anchor at (ax,ay). h = drawn height; width keeps the art's own aspect (never stretched).
+// flip mirrors horizontally around the anchor (art faces right). sq=[sx,sy] subtle squash/stretch. alpha optional.
+SPR.pbReady=()=>PB.ready;
+SPR.pb=name=>PB.ready?(PB.spr[name]||null):null;
+SPR.pbInfo=()=>({ready:PB.ready,manifest:PB.manifest,manifestSource:PB.manifestSource,keys:Object.keys(PB.spr)});
+SPR.pbStarter=(i)=>PB.ready?(PB.spr[PB_STARTERS[((i%6)+6)%6]]||null):null;
+SPR.pbDraw=function(name,ax,ay,h,flip,sq,alpha){const c=typeof name==='string'?SPR.pb(name):name;if(!c)return false;const w=h*c.width/c.height;
+ ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';if(alpha!=null)ctx.globalAlpha*=alpha;ctx.translate(ax,ay);
+ if(flip)ctx.scale(-1,1);if(sq)ctx.scale(sq[0],sq[1]);ctx.drawImage(c,-w*(c.__pbAx==null?.5:c.__pbAx),-h*(c.__pbAy==null?1:c.__pbAy),w,h);ctx.restore();return true};
+// Painted picker thumbnail (data URL) for the starter select screen
+SPR.pbThumb=function(i){const c=SPR.pbStarter(i);if(!c)return null;const o=w2Canvas(80,80),x=o.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+ const s=Math.min(76/c.width,76/c.height),w=c.width*s,h=c.height*s;x.drawImage(c,(80-w)/2,78-h,w,h);return o.toDataURL()};
+pbStart();
+
+// ---------- WO-DC-3PROPS-WIRE: painted spear hunter, lashed-log wood platform & thatched hut ----------
+// Loads assets-v2/chars/dino_extra_props_sheet.png and reads assets-v2/chars/extra_props_manifest.json
+// (content_box + anchors), same pattern as the POLISH-B starters & props loader above. The inline table is the same
+// manifest data, used only if the JSON cannot be read, so the painted art still appears offline.
+// Until decoded (or if the sheet fails) the older 8-bit sprites stay as the fallback.
+const XP_SHEET='assets-v2/chars/dino_extra_props_sheet.png',XP_MANIFEST='assets-v2/chars/extra_props_manifest.json';
+const XP_FALLBACK={
+ spear_hunter:{cb:[40,48,300,332],ax:.5,ay:1,face:'right'},
+ wood_platform:{cb:[404,44,652,98],ax:.5,ay:0,face:'none'},
+ thatched_hut:{cb:[1120,48,384,332],ax:.5,ay:1,face:'none'}};
+const XP={ready:false,manifest:false,manifestSource:'inline',defs:XP_FALLBACK,spr:{},img:null,sheet:XP_SHEET};
+function xpFromManifest(m){try{const out={};let n=0;for(const k in XP_FALLBACK){const s=m&&m.sprites&&m.sprites[k];if(!s)return null;
+  const cb=s.content_box||{x:s.x,y:s.y,w:s.w,h:s.h};if(![cb.x,cb.y,cb.w,cb.h].every(Number.isFinite)||cb.w<2||cb.h<2)return null;
+  out[k]={cb:[cb.x,cb.y,cb.w,cb.h],ax:Number.isFinite(s.anchor_x)?s.anchor_x:.5,ay:Number.isFinite(s.anchor_y)?s.anchor_y:XP_FALLBACK[k].ay,face:s.facing||XP_FALLBACK[k].face};n++}
+ return n===3?out:null}catch(e){return null}}
+function xpBuild(im){const spr={};for(const k in XP.defs){const d=XP.defs[k],c=w2Canvas(d.cb[2],d.cb[3]),x=c.getContext('2d');
+  x.drawImage(im,d.cb[0],d.cb[1],d.cb[2],d.cb[3],0,0,d.cb[2],d.cb[3]);c.__xpAx=d.ax;c.__xpAy=d.ay;spr[k]=c}
+ XP.spr=spr;XP.ready=true}
+function xpStart(){let mf=null;try{mf=fetch(XP_MANIFEST).then(r=>{if(!r.ok)throw new Error('manifest '+r.status);return r.json()}).then(m=>{const d=xpFromManifest(m);if(d){XP.defs=d;XP.manifest=true;XP.manifestSource='json'}}).catch(()=>{})}catch(e){mf=null}
+ w2Load('extraProps',XP_SHEET,im=>{XP.img=im;if(mf)mf.then(()=>xpBuild(im));else xpBuild(im)})}
+SPR.xpReady=()=>XP.ready;
+SPR.xp=name=>XP.ready?(XP.spr[name]||null):null;
+SPR.xpInfo=()=>({ready:XP.ready,manifest:XP.manifest,manifestSource:XP.manifestSource,keys:Object.keys(XP.spr),defs:XP.defs});
+// Draw spear_hunter / thatched_hut with the manifest anchor at (ax,ay); h = drawn height, width keeps aspect.
+// flip mirrors around the anchor (spear_hunter art faces right, so flip when the ranger walks left).
+SPR.xpDraw=function(name,ax,ay,h,flip,alpha){const c=SPR.xp(name);if(!c)return false;const w=h*c.width/c.height;
+ ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';if(alpha!=null)ctx.globalAlpha*=alpha;ctx.translate(ax,ay);
+ if(flip)ctx.scale(-1,1);ctx.drawImage(c,-w*(c.__xpAx==null?.5:c.__xpAx),-h*(c.__xpAy==null?1:c.__xpAy),w,h);ctx.restore();return true};
+// wood_platform: 3-slice. Left end + left rope lashing and right end + right rope lashing are drawn at their natural
+// aspect (never stretched); only the plain log stretch between them is stretched to fill the platform width, so the
+// lashings stay crisp on every platform width. The manifest anchor is top-center (0.5, 0.0) = the top walking surface,
+// so (cx, top) is the centre of the platform's top edge.
+const XP_PLAT_SLICE={left:112,right:540}; // content-box x of the cuts, just outside the two end lashings
+SPR.xpPlatform=function(cx,top,w,h){const c=SPR.xp('wood_platform');if(!c||!(w>0)||!(h>0))return false;const W=c.width,H=c.height,s=h/H;
+ const lw=Math.min(XP_PLAT_SLICE.left,W),rw=Math.min(W-XP_PLAT_SLICE.right,W-lw),dl=lw*s,dr=rw*s;
+ const x0=cx-w*(c.__xpAx==null?.5:c.__xpAx),y0=top-h*(c.__xpAy==null?0:c.__xpAy);
+ ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+ if(dl+dr>=w){ // very narrow ledge: scale the whole log down to fit, no middle
+  ctx.drawImage(c,x0,y0,w,h);
+ }else{
+  ctx.drawImage(c,0,0,lw,H,x0,y0,dl,h);
+  ctx.drawImage(c,lw,0,W-lw-rw,H,x0+dl,y0,w-dl-dr,h);
+  ctx.drawImage(c,W-rw,0,rw,H,x0+w-dr,y0,dr,h);
+ }
+ ctx.restore();return true};
+xpStart();
