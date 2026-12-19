@@ -1,11 +1,11 @@
 // Dino Colossus — offline service worker (Wave 2, Build 31, WO-DC-WAVE2-D).
 // Network-first for navigations (./, index.html), version.json, and game *.js so phones never serve stale HTML/JS;
 // cache-first for static art/audio (assets-v2/, icons/, sounds/, slimesplash/) with 100% offline fallback.
-const VER = "32";
-const CACHE = "dinocol-v32";
+const VER = "33";
+const CACHE = "dinocol-v33";
 const OWN_CACHE = /^dinocol-/;
 
-// Every runtime file of the v32 build. Query strings (?v=32, ?v=1) are ignored on lookup, so entries carry no query.
+// Every runtime file of the v33 build. Query strings (?v=33, ?v=1) are ignored on lookup, so entries carry no query.
 const PRECACHE = [
   "./",
   "./index.html",
@@ -68,6 +68,10 @@ const PRECACHE = [
   "./assets-v2/chars/dino_extra_props_sheet.png",
   "./assets-v2/chars/extra_props_manifest.json",
   "./assets-v2/ui/dc_ui_icons_atlas.png",
+  "./assets-v2/v33-no8bit/entities/dc_v33_entities_sheet.png",
+  "./assets-v2/v33-no8bit/entities/dc_v33_entities_manifest.json",
+  "./assets-v2/v33-no8bit/player-anim/dc_v33_player_anim_sheet.png",
+  "./assets-v2/v33-no8bit/player-anim/dc_v33_player_anim_manifest.json",
 ];
 
 // All-or-nothing precache on install, then activate immediately via skipWaiting().

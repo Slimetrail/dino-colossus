@@ -1,0 +1,541 @@
+{
+  "sheet": "dc_v33_entities_sheet.png",
+  "version": "v33-no8bit",
+  "width": 2048,
+  "height": 1056,
+  "padding_px": 16,
+  "sprite_count": 28,
+  "style_reference": [
+    "assets-v2/chars/dino_starters_and_props_sheet.png"
+  ],
+  "audit_findings": {
+    "purple_square_on_triceratops": {
+      "file": "game.js",
+      "line": 744,
+      "cause": "When G.bv > 0.02 (non-fat belly fullness), game.js:744 draws 3 nested flat ctx.fillRect squares (#000, pal.G, pal.B) directly over the painted starter dino torso (renders as a purple square under purple palette).",
+      "replacement_sprite": "belly_power_badge"
+    },
+    "flat_orange_rectangle_on_snow_ground": {
+      "file": "game.js",
+      "lines": [
+        716,
+        713
+      ],
+      "cause": "G.lava (game.js:716) draws flat #ff3d00 orange fillRect(f.x, f.y-8, f.w, 8) along the ground; s2.pits (game.js:713) draws flat #ff3d00/#ff9100 pit rects.",
+      "replacement_sprite": "hazard_lava_pool"
+    },
+    "flat_trapezoid_finish_volcano": {
+      "file": "vis.js",
+      "lines": "745-797",
+      "cause": "w2DrawFinishVolcanoGoal draws a flat brown geometric trapezoid with thin horizontal strata lines (and game.js:687-689 volcanoPx draws stepped rects).",
+      "replacement_sprite": "prop_volcano_goal"
+    }
+  },
+  "notes": "Rects include 16px transparent padding around each sprite. anchor_x/anchor_y are fractions of the rect (0.5,1.0 = bottom-center feet/base; 0.5,0.5 = center; prop_flame 0.0,0.5 = left-center mouth origin). content_box is the tight non-transparent sprite bounds.",
+  "sprites": {
+    "rival_trex_0": {
+      "x": 0,
+      "y": 35,
+      "w": 312,
+      "h": 211,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "category": "rival_dino",
+      "facing": "right",
+      "legacy_key": "SPR.rival[0] (sprites.js:35, game.js:730)",
+      "content_box": {
+        "x": 16,
+        "y": 51,
+        "w": 280,
+        "h": 179
+      },
+      "notes": "Wave-2 orange tiger-striped Rival T-Rex stride frame 0 (replaces 8-bit CARN_A orange pixel block)."
+    },
+    "rival_trex_1": {
+      "x": 312,
+      "y": 43,
+      "w": 312,
+      "h": 203,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "category": "rival_dino",
+      "facing": "right",
+      "legacy_key": "SPR.rival[1] (sprites.js:35, game.js:730)",
+      "content_box": {
+        "x": 328,
+        "y": 59,
+        "w": 280,
+        "h": 171
+      },
+      "notes": "Wave-2 orange tiger-striped Rival T-Rex stride frame 1 (opposite leg lunging forward for smooth 2-frame run)."
+    },
+    "big_dino": {
+      "x": 624,
+      "y": 0,
+      "w": 312,
+      "h": 246,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "category": "world_dino",
+      "facing": "right",
+      "legacy_key": "SPR.bigDino (sprites.js:36, game.js:727)",
+      "content_box": {
+        "x": 640,
+        "y": 16,
+        "w": 280,
+        "h": 214
+      },
+      "notes": "Wave-2 olive-green prehistoric chomper dinosaur (replaces 8-bit SPR.bigDino pixel block)."
+    },
+    "critter_dodo": {
+      "x": 936,
+      "y": 33,
+      "w": 232,
+      "h": 213,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "category": "critter",
+      "facing": "right",
+      "legacy_key": "SPR.dodo (sprites.js:57,60, game.js:723)",
+      "content_box": {
+        "x": 952,
+        "y": 49,
+        "w": 200,
+        "h": 181
+      },
+      "notes": "Wave-2 slate-grey & cream prehistoric dodo with bold dark outline (replaces grey 8-bit bird on snow)."
+    },
+    "critter_lizard": {
+      "x": 1168,
+      "y": 93,
+      "w": 232,
+      "h": 153,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "category": "critter",
+      "facing": "right",
+      "legacy_key": "SPR.liz (sprites.js:56,60, game.js:723)",
+      "content_box": {
+        "x": 1184,
+        "y": 109,
+        "w": 200,
+        "h": 121
+      },
+      "notes": "Wave-2 mossy-green frilled prehistoric lizard (replaces 8-bit SPR.liz)."
+    },
+    "critter_mammoth": {
+      "x": 1400,
+      "y": 64,
+      "w": 252,
+      "h": 182,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "category": "critter",
+      "facing": "right",
+      "legacy_key": "SPR.mammoth (sprites.js:58,60, game.js:723)",
+      "content_box": {
+        "x": 1416,
+        "y": 80,
+        "w": 220,
+        "h": 150
+      },
+      "notes": "Wave-2 shaggy brown prehistoric woolly mammoth with ivory tusks (replaces 8-bit brown tusked boar/mammoth)."
+    },
+    "critter_bug": {
+      "x": 1652,
+      "y": 97,
+      "w": 222,
+      "h": 149,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "category": "critter",
+      "facing": "right",
+      "legacy_key": "SPR.bug (sprites.js:59,60, game.js:723)",
+      "content_box": {
+        "x": 1668,
+        "y": 113,
+        "w": 190,
+        "h": 117
+      },
+      "notes": "Wave-2 emerald prehistoric horned beetle (replaces 8-bit SPR.bug)."
+    },
+    "pet_babydino": {
+      "x": 0,
+      "y": 251,
+      "w": 189,
+      "h": 202,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "category": "dressup_pet",
+      "facing": "right",
+      "legacy_key": "vis.js PETS.babydino / petSpr('babydino') (vis.js:114,249)",
+      "content_box": {
+        "x": 16,
+        "y": 267,
+        "w": 157,
+        "h": 170
+      },
+      "notes": "Wave-2 cute emerald baby dino companion pet (replaces tiny green 8-bit baby dino)."
+    },
+    "pet_chick": {
+      "x": 189,
+      "y": 251,
+      "w": 169,
+      "h": 202,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "category": "dressup_pet",
+      "facing": "right",
+      "legacy_key": "vis.js PETS.chick / petSpr('chick') (vis.js:114,249)",
+      "content_box": {
+        "x": 205,
+        "y": 267,
+        "w": 137,
+        "h": 170
+      },
+      "notes": "Wave-2 fluffy golden prehistoric chick companion pet."
+    },
+    "pet_bug": {
+      "x": 358,
+      "y": 258,
+      "w": 202,
+      "h": 195,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "category": "dressup_pet",
+      "facing": "right",
+      "legacy_key": "vis.js PETS.bug / petSpr('bug') (vis.js:114,249)",
+      "content_box": {
+        "x": 374,
+        "y": 274,
+        "w": 170,
+        "h": 163
+      },
+      "notes": "Wave-2 glossy red-and-black spotted ladybug companion pet."
+    },
+    "pet_bunny": {
+      "x": 560,
+      "y": 246,
+      "w": 180,
+      "h": 207,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "category": "dressup_pet",
+      "facing": "right",
+      "legacy_key": "vis.js PETS.bunny / petSpr('bunny') (vis.js:114,249)",
+      "content_box": {
+        "x": 576,
+        "y": 262,
+        "w": 148,
+        "h": 175
+      },
+      "notes": "Wave-2 cream-white fluffy bunny companion pet with warm shading & dark outline for snow readability."
+    },
+    "pickup_bone": {
+      "x": 740,
+      "y": 266,
+      "w": 161,
+      "h": 187,
+      "anchor_x": 0.5,
+      "anchor_y": 0.5,
+      "category": "pickup",
+      "facing": "none",
+      "legacy_key": "SPR.bone (sprites.js:53,55, game.js:693,699)",
+      "content_box": {
+        "x": 756,
+        "y": 282,
+        "w": 129,
+        "h": 155
+      },
+      "notes": "Wave-2 ivory dinosaur bone with bold dark-brown outline (replaces white 8-bit snow/ground bones)."
+    },
+    "pickup_gem": {
+      "x": 901,
+      "y": 266,
+      "w": 138,
+      "h": 187,
+      "anchor_x": 0.5,
+      "anchor_y": 0.5,
+      "category": "pickup",
+      "facing": "none",
+      "legacy_key": "SPR.gem (sprites.js:16,45, game.js:720,770)",
+      "content_box": {
+        "x": 917,
+        "y": 282,
+        "w": 106,
+        "h": 155
+      },
+      "notes": "Wave-2 faceted cyan-teal crystal diamond gem (world pickup & HUD counter)."
+    },
+    "pickup_heart": {
+      "x": 1039,
+      "y": 274,
+      "w": 187,
+      "h": 179,
+      "anchor_x": 0.5,
+      "anchor_y": 0.5,
+      "category": "pickup_hud",
+      "facing": "none",
+      "legacy_key": "SPR.heart (sprites.js:17,45, game.js:776)",
+      "content_box": {
+        "x": 1055,
+        "y": 290,
+        "w": 155,
+        "h": 147
+      },
+      "notes": "Wave-2 glossy two-lobed ruby-red heart icon (HUD hearts bar & pickups)."
+    },
+    "pickup_star_sparkle": {
+      "x": 1226,
+      "y": 269,
+      "w": 187,
+      "h": 184,
+      "anchor_x": 0.5,
+      "anchor_y": 0.5,
+      "category": "pickup_fx",
+      "facing": "none",
+      "legacy_key": "SPR.star (sprites.js:21,47, game.js:725,730,733,749)",
+      "content_box": {
+        "x": 1242,
+        "y": 285,
+        "w": 155,
+        "h": 152
+      },
+      "notes": "Wave-2 radiant golden 5-point sparkle star with dark-bronze outline (replaces yellow 8-bit sparkle)."
+    },
+    "pickup_pellet": {
+      "x": 1413,
+      "y": 271,
+      "w": 171,
+      "h": 182,
+      "anchor_x": 0.5,
+      "anchor_y": 0.5,
+      "category": "pickup",
+      "facing": "none",
+      "legacy_key": "SPR.pellet (sprites.js:18,45, game.js:719)",
+      "content_box": {
+        "x": 1429,
+        "y": 287,
+        "w": 139,
+        "h": 150
+      },
+      "notes": "Wave-2 glowing golden amber energy pellet orb."
+    },
+    "hud_life_dino": {
+      "x": 1584,
+      "y": 278,
+      "w": 187,
+      "h": 175,
+      "anchor_x": 0.5,
+      "anchor_y": 0.5,
+      "category": "hud",
+      "facing": "right",
+      "legacy_key": "HUD LIVES mini dino icon (game.js:776 replacing clipped SPR.dino[pick][0])",
+      "content_box": {
+        "x": 1600,
+        "y": 294,
+        "w": 155,
+        "h": 143
+      },
+      "notes": "Wave-2 crisp miniature painted Rexy head icon engineered for top HUD LIVES bar readability."
+    },
+    "belly_power_badge": {
+      "x": 1771,
+      "y": 261,
+      "w": 175,
+      "h": 192,
+      "anchor_x": 0.5,
+      "anchor_y": 0.5,
+      "category": "player_overlay",
+      "facing": "none",
+      "legacy_key": "game.js:744 G.bv > 0.02 belly fullness overlay (replaces flat purple/palette fillRect square on player torso)",
+      "content_box": {
+        "x": 1787,
+        "y": 277,
+        "w": 143,
+        "h": 160
+      },
+      "notes": "AUDIT FINDING: game.js:744 draws 3 stacked fillRect squares (#000, pal.G, pal.B) on top of player dino when G.bv > 0.02; this gold-rimmed amethyst crest replaces that flat purple square."
+    },
+    "hazard_boulder": {
+      "x": 0,
+      "y": 491,
+      "w": 242,
+      "h": 234,
+      "anchor_x": 0.5,
+      "anchor_y": 0.5,
+      "category": "hazard",
+      "facing": "none",
+      "legacy_key": "SPR.boulder (sprites.js:15,44, game.js:718,726)",
+      "content_box": {
+        "x": 16,
+        "y": 507,
+        "w": 210,
+        "h": 202
+      },
+      "notes": "Wave-2 craggy prehistoric rolling granite boulder."
+    },
+    "hazard_meteor": {
+      "x": 242,
+      "y": 453,
+      "w": 261,
+      "h": 272,
+      "anchor_x": 0.5,
+      "anchor_y": 0.5,
+      "category": "hazard",
+      "facing": "left",
+      "legacy_key": "SPR.meteor (sprites.js:20,46, game.js:718)",
+      "content_box": {
+        "x": 258,
+        "y": 469,
+        "w": 229,
+        "h": 240
+      },
+      "notes": "Wave-2 fiery plunging meteor with molten cracked volcanic core and blazing flame tail (replaces 8-bit falling fireballs)."
+    },
+    "hazard_lava_pool": {
+      "x": 503,
+      "y": 554,
+      "w": 272,
+      "h": 171,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "category": "hazard",
+      "facing": "none",
+      "legacy_key": "G.lava ground flow (game.js:716) & s2.pits lava surface (game.js:713)",
+      "content_box": {
+        "x": 519,
+        "y": 570,
+        "w": 240,
+        "h": 139
+      },
+      "notes": "AUDIT FINDING: game.js:716 draws a flat #ff3d00 orange fillRect on the ground (and game.js:713 draws flat #ff3d00/#ff9100 pit rects); this bubbling basalt-rimmed magma pool replaces it."
+    },
+    "prop_flame": {
+      "x": 775,
+      "y": 574,
+      "w": 222,
+      "h": 151,
+      "anchor_x": 0.0,
+      "anchor_y": 0.5,
+      "category": "prop_fx",
+      "facing": "right",
+      "legacy_key": "SPR.flame (sprites.js:22,47, game.js:750)",
+      "content_box": {
+        "x": 791,
+        "y": 590,
+        "w": 190,
+        "h": 119
+      },
+      "notes": "Wave-2 roaring dino flame-breath jet pointing right (rotated horizontally to match game.js:750 mouth jet)."
+    },
+    "prop_cave": {
+      "x": 997,
+      "y": 490,
+      "w": 292,
+      "h": 235,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "category": "world_prop",
+      "facing": "none",
+      "legacy_key": "SPR.cave (sprites.js:54-55, game.js:715)",
+      "content_box": {
+        "x": 1013,
+        "y": 506,
+        "w": 260,
+        "h": 203
+      },
+      "notes": "Wave-2 mossy prehistoric stacked-boulder bonus cave archway."
+    },
+    "prop_chute": {
+      "x": 1289,
+      "y": 493,
+      "w": 228,
+      "h": 232,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "category": "prop",
+      "facing": "none",
+      "legacy_key": "SPR.chute (sprites.js:19,46, game.js:758)",
+      "content_box": {
+        "x": 1305,
+        "y": 509,
+        "w": 196,
+        "h": 200
+      },
+      "notes": "Wave-2 red-and-cream striped canvas parachute canopy with taut rigging cords."
+    },
+    "prop_campfire": {
+      "x": 1517,
+      "y": 504,
+      "w": 232,
+      "h": 221,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "category": "world_prop",
+      "facing": "none",
+      "legacy_key": "SPR.fire (sprites.js:52,55, game.js:710-711)",
+      "content_box": {
+        "x": 1533,
+        "y": 520,
+        "w": 200,
+        "h": 189
+      },
+      "notes": "Wave-2 prehistoric stone-ringed campfire with crossed logs and painted flames (replaces 8-bit SPR.fire deco)."
+    },
+    "prop_volcano_goal": {
+      "x": 0,
+      "y": 725,
+      "w": 392,
+      "h": 331,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "category": "world_landmark",
+      "facing": "none",
+      "legacy_key": "vis.js:745-797 w2DrawFinishVolcanoGoal & game.js:687-689 volcanoPx",
+      "content_box": {
+        "x": 16,
+        "y": 741,
+        "w": 360,
+        "h": 299
+      },
+      "notes": "Wave-2 epic craggy prehistoric finish-goal volcano with glowing lava crater, magma veins, and curling smoke puffs (replaces flat brown trapezoid)."
+    },
+    "npc_person": {
+      "x": 392,
+      "y": 814,
+      "w": 206,
+      "h": 242,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "category": "npc",
+      "facing": "right",
+      "legacy_key": "SPR.person (sprites.js:10-11,40, game.js:722,729,754,757,758)",
+      "content_box": {
+        "x": 408,
+        "y": 830,
+        "w": 174,
+        "h": 210
+      },
+      "notes": "Wave-2 prehistoric cave villager running right in leopard-pelt tunic."
+    },
+    "npc_ranger": {
+      "x": 598,
+      "y": 815,
+      "w": 252,
+      "h": 241,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "category": "npc",
+      "facing": "right",
+      "legacy_key": "SPR.ranger (sprites.js:12,43, game.js:725)",
+      "content_box": {
+        "x": 614,
+        "y": 831,
+        "w": 220,
+        "h": 209
+      },
+      "notes": "Wave-2 prehistoric cave ranger/tracker with hooded cloak and spear, facing right."
+    }
+  }
+}

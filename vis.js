@@ -145,7 +145,14 @@ const PETG={chick:[['..yy....','.yyyy...','.yoyyo..','yyyyyy..','.yyyyy..','..yy
  bug:[['........','...kk...','.rrkrr..','rkrrkrr.','rrrkrrr.','rkrrkrr.','.rrrrr..','.k...k..'],{r:'#e53935',k:'#212121'}],
  bunny:[['.w..w...','.w..w...','.wwww...','wkwwkw..','wwppww..','.wwww...','.wwwww..','.w..w...'],{w:'#f5f5f5',k:'#212121',p:'#ff8fb1'}],
  babydino:[['....gg..','...gkg..','...ggg..','g.ggg...','gggggg..','.gggg...','.g..g...','........'],{g:'#66bb6a',k:'#212121'}]};
-const petCache={};function petSpr(id,fr){const k=id+fr;if(petCache[k])return petCache[k];const [rows,P]=PETG[id]||PETG.chick,c=document.createElement('canvas');c.width=10;c.height=10;const x=c.getContext('2d');
+const petCache={};function petSpr(id,fr){
+ const v33Pet=(typeof SPR!=='undefined'&&typeof SPR.v33==='function')?SPR.v33('pet_'+id):null;
+ if(v33Pet&&v33Pet.width>0&&v33Pet.height>0){const vk='v33_'+id+'_'+(fr?1:0);if(petCache[vk])return petCache[vk];
+  const c=document.createElement('canvas');c.width=64;c.height=64;const x=c.getContext('2d');
+  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+  const sc=Math.min(58/v33Pet.width,58/v33Pet.height),dw=v33Pet.width*sc,dh=v33Pet.height*sc,bob=fr?3:0;
+  x.drawImage(v33Pet,(64-dw)/2,62-dh-bob,dw,dh);return petCache[vk]=c}
+ const k=id+fr;if(petCache[k])return petCache[k];const [rows,P]=PETG[id]||PETG.chick,c=document.createElement('canvas');c.width=10;c.height=10;const x=c.getContext('2d');
  const r=fr?rows.slice(1).concat([rows[0]]):rows;r.forEach((row,j)=>[...row].forEach((ch,i)=>{if(ch!=='.'){x.fillStyle='#1b1026';x.fillRect(i,j,3,3)}}));r.forEach((row,j)=>[...row].forEach((ch,i)=>{if(ch!=='.'){x.fillStyle=P[ch];x.fillRect(i+1,j+1,1,1)}}));return petCache[k]=c}
 function px(x,X,Y,W,H,c){x.fillStyle=c;x.fillRect(X,Y,W,H)}
 function face(x,i,o){const carn=i<3,F=FACE[carn?0:1],e=F.ex,y=F.ey;
@@ -477,7 +484,7 @@ function w2DrawBiome(id,p,dk,alpha){const I=w2BiomeImgs(id),L=w2Lift(),gy=GY-WY;
  // P2/P3 mid (baked mid-far + mid-near)
  const mh=320*k;w2Tile(I.mid,W2_PLANES.mid.sx,gy-mh+40*k+(L.cam+L.jump*.6)*W2_PLANES.mid.vy,dw,mh,A0);
  // P4 ground plate: crust top sits on the ground line; visible in pits and under the HUD-free play area edges
- const gh=192*k;w2Tile(I.ground,W2_PLANES.ground.sx,gy-14*k+(L.cam+L.jump)*0*W2_PLANES.ground.vy,dw,gh,A0);
+ const gh=192*k;ctx.save();v33ClipKeepGround(gy-16*k-2,VH+4,true);w2Tile(I.ground,W2_PLANES.ground.sx,gy-14*k+(L.cam+L.jump)*0*W2_PLANES.ground.vy,dw,gh,A0);ctx.restore();
  const sk=w2SunsetK(p);if(sk>0){ctx.fillStyle='rgba(255,120,60,'+(sk*.14*A0).toFixed(3)+')';ctx.fillRect(0,0,VW,VH)}
  ctx.restore()}
 const w2bgFarV30=VIS.bgFar;
@@ -513,15 +520,18 @@ VIS.dinoSpr=function(i,fr){const base=w2dinoSprV30(i,fr);try{const sk=w2ActiveSk
  if(fr){const c2=document.createElement('canvas');c2.width=c.width;c2.height=c.height;const y=c2.getContext('2d');y.drawImage(c,0,0);y.clearRect(0,c.height-2,c.width,2);y.drawImage(c,0,c.height-2,c.width,2,0,c.height-3,c.width,2);return w2skinCache[sk.srcKey+'|'+key]=c2}
  return w2skinCache[sk.srcKey+'|'+key]=c}catch(e){return base}};
 
-// ---------- Wave 2 multi-frame bosses: swap the drawn frame for the multiframe sheet, keep species sprite size ----------
+// ---------- Wave 2 multi-frame bosses: safety net if anything draws SPR.boss[i] directly without spr() ----------
 (function(){try{const proto=CanvasRenderingContext2D.prototype,orig=proto.drawImage;
  const map=new WeakMap();
  function bossFor(img){if(typeof SPR==='undefined'||!SPR.boss||!SPR.w2BossFrame)return null;if(map.has(img))return map.get(img);
   for(let i=0;i<SPR.boss.length;i++)if(SPR.boss[i].indexOf(img)>=0){map.set(img,i);return i}map.set(img,-1);return -1}
  proto.drawImage=function(img){try{if(img&&typeof G!=='undefined'&&G.boss&&this.canvas&&this.canvas.id==='c'){const bi=bossFor(img);
-   if(bi!=null&&bi>=0){const b=G.boss,f=SPR.w2BossFrame(b);if(f){const a=arguments;
-    if(a.length===9){const dw=a[7],dh=a[8],s=Math.min(dw/f.width,dh/f.height),w=f.width*s,h=f.height*s;return orig.call(this,f,a[5]+(dw-w)/2,a[6]+(dh-h),w,h)}
-    if(a.length===5){const dw=a[3],dh=a[4],s=Math.min(dw/f.width,dh/f.height),w=f.width*s,h=f.height*s;return orig.call(this,f,a[1]+(dw-w)/2,a[2]+(dh-h),w,h)}}}}}catch(e){}
+   if(bi!=null&&bi>=0){const b=G.boss,f=SPR.w2BossFrame(b);if(f&&f.width>0&&f.height>0){const a=arguments;
+    const prevSmooth=this.imageSmoothingEnabled;this.imageSmoothingEnabled=true;this.imageSmoothingQuality='high';
+    try{
+     if(a.length===9){const dw=a[7],dh=a[8],th=Math.max(dh*1.2,108),tw=th*(f.width/Math.max(1,f.height));return orig.call(this,f,a[5]+(dw-tw)/2,a[6]+dh-th+2,tw,th)}
+     if(a.length===5){const dw=a[3],dh=a[4],th=Math.max(dh*1.2,108),tw=th*(f.width/Math.max(1,f.height));return orig.call(this,f,a[1]+(dw-tw)/2,a[2]+dh-th+2,tw,th)}
+    }finally{this.imageSmoothingEnabled=prevSmooth}}}}}catch(e){}
   return orig.apply(this,arguments)}}catch(e){}})();
 
 // ---------- minimal carved-stone HUD (<= 11.5% of viewport height) ----------
@@ -584,10 +594,12 @@ VIS.w2={biomeId:w2BiomeId,assets:W2A,hud:W2HUD};
 const w2fgPrev=VIS.fgNear;
 VIS.fgNear=function(B){try{if(!G.inBonus){const id=w2BiomeId(B),I=w2BiomeImgs(id);if(w2Ready(I.ground)){
   const gy=GY-WY,dw=Math.max(W2_LW,VH*1.35),k=dw/1024,gh=192*k,L=w2Lift();
-  ctx.save();ctx.beginPath();ctx.rect(0,gy-1,VW,VH-gy+2);ctx.clip();w2Smooth();
+  ctx.save();ctx.beginPath();ctx.rect(0,gy-1,VW,VH-gy+2);ctx.clip();v33ClipKeepGround(gy-1,VH+4,true);w2Smooth();
   // subtle vertical parallax on the crust while jumping / boss zoom
   w2Tile(I.ground,1.0,gy-14*k+(L.cam)*0.0-(L.jump*.06),dw,gh,1);ctx.restore();ctx.imageSmoothingEnabled=false}}}catch(e){}
- try{w2fgPrev(B)}catch(e){}};
+ try{ // v33: the near silhouette plate (bottom band) is kept off the pit openings too
+  const P=v33Pits();if(!P.length){w2fgPrev(B)}else{const gy=GY-WY;ctx.save();v33ClipKeepGround(gy-1,VH+4,true);try{w2fgPrev(B)}finally{ctx.restore()}}
+ }catch(e){}};
 // ---------- Wave 2 earned skin art: runs AFTER game.js tint wrapper so the painted full-body skin is shown, not a flat tint ----------
 function w2InstallSkin(){try{if(typeof skinWorn!=='function'||VIS.dinoSpr.__w2skin)return;const prev=VIS.dinoSpr;
  const f=function(i,fr){try{const s=skinWorn();const art=s&&SPR.w2Skin?SPR.w2Skin(s.id):null;if(art){const base=w2dinoSprV30(i,fr);const key=s.id+'|'+fr+'|'+base.width+'x'+base.height;
@@ -743,6 +755,35 @@ function w2DrawPrehistoricCaveman(x, y, sway, idx, dancing, el) {
 }
 
 function w2DrawFinishVolcanoGoal(cx, baseY, el, active) {
+  const vSpr = (typeof SPR !== "undefined" && typeof SPR.v33 === "function") ? SPR.v33("prop_volcano_goal") : null;
+  if (vSpr && vSpr.width > 0 && vSpr.height > 0) {
+    const vh = 152, vw = vh * (vSpr.width / Math.max(1, vSpr.height));
+    ctx.save();
+    try {
+      w2Smooth();
+      // Soft molten halo behind crater
+      const pulse = 0.72 + 0.28 * Math.sin(el * (active ? 11 : 4.5));
+      const rg = ctx.createRadialGradient(cx, baseY - vh * 0.88, 6, cx, baseY - vh * 0.88, 72);
+      rg.addColorStop(0, "rgba(255,145,0," + (0.48 * pulse).toFixed(2) + ")");
+      rg.addColorStop(1, "rgba(255,80,0,0)");
+      ctx.fillStyle = rg;
+      ctx.fillRect(cx - 76, baseY - vh - 46, 152, 130);
+      // Painted Wave-2 volcano goal sprite (bottom-center anchored on ground)
+      ctx.drawImage(vSpr, cx - vw / 2, baseY - vh + 6, vw, vh);
+      // Gentle rising steam puffs from crater
+      for (let i = 0; i < 6; i++) {
+        const ph = ((el * 0.55 + i / 6) % 1);
+        const py = (baseY - vh + 4) - ph * 96;
+        const px = cx + Math.sin(el * 2.5 + i * 1.9) * (4 + ph * 10);
+        const pr = 6 + ph * 10;
+        ctx.fillStyle = "rgba(245,238,225," + ((1 - ph) * 0.34).toFixed(2) + ")";
+        ctx.beginPath(); ctx.arc(px, py, pr, 0, W2_TAU); ctx.fill();
+      }
+    } finally {
+      ctx.restore();
+    }
+    return;
+  }
   const h = 132, w0 = 156, w1 = 42;
   ctx.save();
   w2Smooth();
@@ -1568,3 +1609,263 @@ function w2DrawStarCoinsPainted() {
 }
 w2DrawStarCoinsWorld = w2DrawStarCoinsPainted;
 VIS.drawStarCoins = w2DrawStarCoinsPainted;
+
+// ===================== v33 (WO-DC-V33-VISIBLE-PITS-RENDER, Jeremy t2997u/t2998u): unmistakable bottomless pits =====================
+// Pits = sec.pits from game.js (authoritative: game.js draws its lava there) UNION gaps between ground/arena solids that reach GY.
+// Both are confirmed against G.solids, so a pit that a solid (e.g. the boss arena floor) covers is never cut open.
+const v33P={list:[],frame:-1,cam:0,secs:null};
+function v33Covered(a,b){const S=G.solids;if(!S)return false;for(let i=0;i<S.length;i++){const s=S[i];if((s.k=='g'||s.k=='arena')&&s.y<=GY+1&&s.y+s.h>GY+4&&s.x<=a+1&&s.x+s.w>=b-1)return true}return false}
+function v33Pits(){const out=v33P.list;try{
+ if(typeof G==='undefined'||!G||!G.d||G.inBonus||!G.secs){out.length=0;return out}
+ if(v33P.frame===G.el&&v33P.cam===G.camX&&v33P.secs===G.secs.length)return out;
+ out.length=0;const raw=[];
+ for(const s2 of G.secs){const ps=s2.pits;if(!ps)continue;for(const pt of ps)if(pt&&pt.w>0&&!v33Covered(pt.x,pt.x+pt.w))raw.push([pt.x,pt.x+pt.w])}
+ // gaps between ground solids (catches any hole not listed in sec.pits)
+ if(G.solids){const segs=[];for(const s of G.solids)if((s.k=='g'||s.k=='arena')&&s.y<=GY+1&&s.y+s.h>GY+4)segs.push(s);
+  segs.sort((a,b)=>a.x-b.x);let end=null;
+  for(const s of segs){if(end!=null&&s.x-end>2){const a=end,b=s.x,m=(a+b)/2;let listed=false;for(const r of raw)if(m>=r[0]-1&&m<=r[1]+1){listed=true;break}
+    if(!listed&&G.secs.some(q=>a>=q.x0-1&&b<=q.x0+q.L+1))raw.push([a,b])}
+   end=end==null?s.x+s.w:Math.max(end,s.x+s.w)}}
+ raw.sort((a,b)=>a[0]-b[0]);
+ for(const r of raw){const L=out.length;if(L&&r[0]<=out[L-1][1]+.5)out[L-1][1]=Math.max(out[L-1][1],r[1]);else out.push([r[0],r[1]])}
+ v33P.frame=G.el;v33P.cam=G.camX;v33P.secs=G.secs.length;
+}catch(e){out.length=0}
+return out}
+// clip (view coords) to everything EXCEPT the pit columns, within the vertical band y0..y1 (outside the band nothing is removed)
+function v33ClipKeepGround(y0,y1,viewSpace){const P=v33Pits();if(!P.length)return;const cam=viewSpace?Math.round(G.camX||0):0;
+ ctx.beginPath();ctx.rect(-4,y0,VW+8,y1-y0);
+ for(let i=0;i<P.length;i++){const x0=P[i][0]-cam,x1=P[i][1]-cam;if(x1<-4||x0>VW+4)continue;ctx.rect(x0,y0,x1-x0,y1-y0)}
+ ctx.clip('evenodd')}
+const V33_LIP={jungle:['#5fae3a','#2f6b22','#8fd35a'],swamp:['#6b8f3a','#354d1c','#9ab85a'],desert:['#e2b86a','#9c7434','#f6d896'],
+ ice_age:['#f4fbff','#b9d3e6','#ffffff'],beach:['#f3dc96','#b89858','#fff1c2'],volcanic:['#6a5a52','#332a26','#8e7a6c']};
+const V33_ROCK={jungle:['#5a4432','#3a2a1e','#7a5e44'],swamp:['#4c4434','#2e2a1e','#6a6048'],desert:['#a8763e','#6e4a22','#c8965a'],
+ ice_age:['#8aa6c0','#4f6a86','#c4dcf0'],beach:['#b08a52','#74562e','#d0aa70'],volcanic:['#4a3a36','#261e1c','#6a524a']};
+const v33h=(n)=>{const v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v)};
+function v33BiomeAt(x){try{const s=curSec(x);return w2BiomeId(s&&s.biome)}catch(e){return 'jungle'}}
+// repaint the Wave-2 background inside the pit column above GY so game.js's translucent orange pit glow ("brown smudge") no longer sits over the pit mouth
+function v33ClearGlow(P){const cam=Math.round(G.camX||0),wy=WY||0;
+ let B=null;try{const s=curSec(G.camX+VW/2);B=s&&s.biome}catch(e){}
+ const id=w2BiomeId(B);if(!w2Ready(w2BiomeImgs(id).far))return;
+ const p=G.inBonus?.25:(G.dayT%CYCLE)/CYCLE,dk=G.inBonus?0:darkness(p);
+ ctx.save();ctx.translate(cam,wy);
+ ctx.beginPath();let any=false;
+ for(let i=0;i<P.length;i++){const x0=P[i][0]-cam,x1=P[i][1]-cam;if(x1<-4||x0>VW+4)continue;ctx.rect(x0,GY-wy-50,x1-x0,50);any=true}
+ if(any){ctx.clip();w2DrawBiome(id,p,dk,1);if(W2A.prevId&&W2A.fade<1)w2DrawBiome(W2A.prevId,p,dk,1-W2A.fade)}
+ ctx.restore();ctx.imageSmoothingEnabled=false}
+function v33DrawPits(){const P=v33Pits();if(!P.length)return;
+ v33ClearGlow(P);
+ const wy=WY||0,bot=wy+VH+6,t=(typeof G.el==='number'?G.el:0),calm=w2Calm();
+ ctx.save();
+ for(let i=0;i<P.length;i++){const a=P[i][0],b=P[i][1];if(b<G.camX-40||a>G.camX+VW+40)continue;
+  const w=b-a,id=v33BiomeAt((a+b)/2),rock=V33_ROCK[id]||V33_ROCK.jungle,lip=V33_LIP[id]||V33_LIP.jungle,depth=bot-GY;
+  ctx.save();ctx.beginPath();ctx.rect(a,GY,w,depth);ctx.clip();
+  // deep abyssal chasm
+  const g=ctx.createLinearGradient(0,GY,0,bot);g.addColorStop(0,'#151018');g.addColorStop(.45,'#0c0910');g.addColorStop(1,'#050408');
+  ctx.fillStyle=g;ctx.fillRect(a,GY,w,depth);
+  // subtle ember / mist glow at the very bottom of the screen
+  const eg=ctx.createLinearGradient(0,bot-depth*.42,0,bot);eg.addColorStop(0,'rgba(255,110,40,0)');eg.addColorStop(.7,'rgba(255,96,32,.16)');eg.addColorStop(1,'rgba(255,140,60,.34)');
+  ctx.fillStyle=eg;ctx.fillRect(a,bot-depth*.42,w,depth*.42);
+  const mist=ctx.createRadialGradient((a+b)/2,bot-6,4,(a+b)/2,bot-6,Math.max(w*.9,depth*.4));mist.addColorStop(0,'rgba(190,150,255,.16)');mist.addColorStop(1,'rgba(190,150,255,0)');
+  ctx.fillStyle=mist;ctx.fillRect(a,bot-depth*.5,w,depth*.5);
+  // rocky cliff walls on the left and right faces, with vertical strata and broken ledges
+  const ww=Math.min(16,w*.24);
+  for(let side=0;side<2;side++){const x0=side?b-ww:a;
+   const wg=ctx.createLinearGradient(side?b:a,0,side?b-ww:a+ww,0);wg.addColorStop(0,rock[1]);wg.addColorStop(.55,rock[0]);wg.addColorStop(1,'rgba(0,0,0,0)');
+   ctx.fillStyle=wg;ctx.fillRect(side?b-ww:a,GY,ww,depth);
+   // natural cliff face: irregular rock facets (lit upper-left, shadowed lower-right), fading into the abyss
+   for(let y=GY+2,k=0;y<bot;k++){const fh=9+v33h(a*1.3+k*2.1+side*5)*12,fade=Math.max(.18,1-(y-GY)/depth*.85);
+    const inset=1+v33h(a*.9+k*3.7+side)*3, fw=ww*(.55+v33h(a*2.2+k*1.7+side*3)*.42), fx0=side?b-inset-fw:a+inset, slant=(v33h(k*4.3+side)-.5)*5;
+    ctx.globalAlpha=fade*.9;ctx.fillStyle=rock[0];ctx.beginPath();ctx.moveTo(fx0,y);ctx.lineTo(fx0+fw,y+slant*.4);ctx.lineTo(fx0+fw-(side?0:1),y+fh+slant);ctx.lineTo(fx0+fw*.15,y+fh);ctx.closePath();ctx.fill();
+    ctx.globalAlpha=fade*.55;ctx.fillStyle=rock[2];ctx.beginPath();ctx.moveTo(fx0,y);ctx.lineTo(fx0+fw,y+slant*.4);ctx.lineTo(fx0+fw*.8,y+2.2+slant*.4);ctx.lineTo(fx0+.5,y+2);ctx.closePath();ctx.fill();
+    ctx.globalAlpha=fade*.6;ctx.fillStyle=rock[1];ctx.beginPath();ctx.moveTo(fx0+fw*.15,y+fh);ctx.lineTo(fx0+fw-(side?0:1),y+fh+slant);ctx.lineTo(fx0+fw-1,y+fh+slant-2.4);ctx.lineTo(fx0+fw*.15,y+fh-2);ctx.closePath();ctx.fill();
+    if(v33h(a*5+k*2.9+side)>.5){ctx.globalAlpha=fade*.5;ctx.strokeStyle=rock[1];ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(fx0+fw*.45,y+2);ctx.lineTo(fx0+fw*.55,y+fh*.55);ctx.lineTo(fx0+fw*.4,y+fh-1);ctx.stroke()}
+    ctx.globalAlpha=1;y+=fh+1.5+v33h(k*7.1+side)*3}
+   // jagged broken inner silhouette where the wall meets the dark void
+   ctx.fillStyle='rgba(5,4,8,.55)';ctx.beginPath();const ie=side?b-ww:a+ww;ctx.moveTo(ie+(side?ww:-(ww)),GY);
+   for(let y=GY,k=0;y<bot+10;y+=8+v33h(a*1.9+k*1.3+side)*10,k++){const jw=ww*(.62+v33h(a*.7+k*3.1+side)*.5);ctx.lineTo(side?b-jw:a+jw,y)}
+   ctx.lineTo(side?b-ww*1.4:a+ww*1.4,bot+10);ctx.lineTo(side?b+2:a-2,bot+10);ctx.closePath();
+   ctx.save();ctx.globalCompositeOperation='destination-over';ctx.restore();
+   // shadow deepening toward the abyss on the inner edge
+  }
+  // inner rim shadow just under the lip
+  const rs=ctx.createLinearGradient(0,GY,0,GY+18);rs.addColorStop(0,'rgba(0,0,0,.75)');rs.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=rs;ctx.fillRect(a,GY,w,18);
+  // falling pebbles / crumbles from both rims (deterministic, time based, no allocations)
+  const span=depth+10;
+  for(let side=0;side<2;side++)for(let k=0;k<3;k++){const seed=a*.37+side*17+k*5.3,per=1.6+v33h(seed)*1.2;
+   const ph=(((calm?0:t)/per)+v33h(seed*1.9))%1,fy=GY+2+ph*ph*span;if(fy>bot)continue;
+   const fx=(side?b-3-v33h(seed*2.3)*7:a+3+v33h(seed*2.3)*7)+Math.sin(ph*9+seed)*1.5;let sz=1.6+v33h(seed*3.7)*2.2;
+   sz*=1.35;ctx.globalAlpha=Math.max(0,.95-ph*.9);ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(fx-sz*.35,fy-sz*2.6,sz*.7,sz*2.2);ctx.fillStyle=rock[2];ctx.fillRect(fx-sz/2,fy-sz/2,sz,sz);ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(fx-sz/2,fy-sz/2,sz*.5,sz*.4);ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(fx-sz/2,fy+sz/2-1,sz,1);
+   if(k===0){ctx.fillStyle='rgba(200,190,180,.25)';ctx.fillRect(fx-1,fy-7,2,5)}}
+  ctx.globalAlpha=1;ctx.restore();
+  // cliff rims: broken edge, biome lip, bright lip highlight, overhang + hanging roots/grass tufts
+  for(let side=0;side<2;side++){const ex=side?b:a,dir=side?-1:1; // dir points into the pit
+   ctx.save();
+   // jagged broken rock edge dropping into the pit
+   ctx.fillStyle=rock[1];ctx.beginPath();ctx.moveTo(ex,GY-1);ctx.lineTo(ex+dir*7,GY-1);
+   for(let k=0;k<4;k++){const yy=GY+3+k*4.5;ctx.lineTo(ex+dir*(3+v33h(ex+k*2.7+side)*6),yy)}
+   ctx.lineTo(ex,GY+20);ctx.closePath();ctx.fill();
+   ctx.fillStyle=rock[0];ctx.beginPath();ctx.moveTo(ex,GY);ctx.lineTo(ex+dir*4,GY);
+   for(let k=0;k<3;k++){const yy=GY+3+k*4;ctx.lineTo(ex+dir*(2+v33h(ex*1.3+k+side)*3.5),yy)}
+   ctx.lineTo(ex,GY+14);ctx.closePath();ctx.fill();
+   // overhang lip: biome surface jutting over the gap (snow cap on ice, grass elsewhere-matched)
+   ctx.fillStyle=lip[1];ctx.beginPath();ctx.moveTo(ex-dir*3,GY-1);ctx.lineTo(ex+dir*8,GY+1);ctx.lineTo(ex+dir*6,GY+6);ctx.lineTo(ex+dir*2,GY+8);ctx.lineTo(ex-dir*3,GY+6);ctx.closePath();ctx.fill();
+   ctx.fillStyle=lip[0];ctx.beginPath();ctx.moveTo(ex-dir*4,GY-4);ctx.lineTo(ex+dir*9,GY-3);ctx.lineTo(ex+dir*7,GY+2);ctx.lineTo(ex+dir*3,GY+4);ctx.lineTo(ex-dir*4,GY+2);ctx.closePath();ctx.fill();
+   // bright highlight on the upper lip edge so the drop-off pops from afar
+   ctx.fillStyle=lip[2];ctx.fillRect(Math.min(ex-dir*6,ex+dir*9),GY-5,15,2);
+   ctx.globalAlpha=.85;ctx.fillRect(side?ex-2:ex-6,GY-5,8,1.2);ctx.globalAlpha=1;
+   // hanging roots / grass (icicles of snow on ice) under the overhang
+   ctx.fillStyle=id==='ice_age'?'rgba(225,242,255,.95)':lip[1];
+   for(let k=0;k<3;k++){const rx=ex+dir*(1.5+k*2.4),len=4+v33h(ex*2.1+k+side*9)*7+(calm?0:Math.sin(t*2+k+ex)*.6);
+    ctx.beginPath();ctx.moveTo(rx-1.1,GY+4);ctx.lineTo(rx+1.1,GY+4);ctx.lineTo(rx,GY+4+len);ctx.closePath();ctx.fill()}
+   ctx.restore()}
+ }
+ ctx.restore();ctx.globalAlpha=1}
+// drawn from VIS.pickupGlow: world space, AFTER game.js paints its lava/glow in pits (L713) and BEFORE the dino/enemies, so a falling dino drops into the chasm in front of it
+try{const v33pgPrev=VIS.pickupGlow;VIS.pickupGlow=function(){try{v33DrawPits()}catch(e){}return v33pgPrev.apply(this,arguments)}}catch(e){}
+
+// ---------- WO-DC-V33-WIRE-NO8BIT-AND-BOSS-FIX: VIS.hero (42-frame player-anim), VIS.lavaPool, Wave-2 stone pillars ----------
+// 1. Live 6-starter x 7-frame player animation hook (game.js:843 checks VIS.hero.length < 4 and calls VIS.hero(pick, animState, animPhase))
+VIS.hero = function(pick, state, phase) {
+  try {
+    if (typeof SPR === "undefined" || typeof SPR.v33PlayerFrame !== "function" || !SPR.v33AnimReady()) return null;
+    if (typeof skinWorn === "function" && skinWorn()) return null;
+    if (typeof w2ActiveSkin === "function" && w2ActiveSkin()) return null;
+    const st = String(state || "walk");
+    let frameKey = "walk_0";
+    if (st === "roll") frameKey = "roll";
+    else if (st === "chomp") frameKey = "chomp";
+    else if (st === "waddle") frameKey = "waddle";
+    else {
+      const moving = (typeof G !== "undefined" && G.d) ? (Math.abs(G.d.vx) > 0.15 || !G.d.on) : (Math.abs(phase || 0) > 0.01);
+      if (moving) {
+        const idx = ((Math.floor(Math.abs(phase || 0) * 1.4) % 4) + 4) % 4;
+        frameKey = "walk_" + idx;
+      } else {
+        frameKey = "walk_0";
+      }
+    }
+    const f = SPR.v33PlayerFrame(pick | 0, frameKey);
+    return (f && f.width > 0 && f.height > 0) ? f : null;
+  } catch (e) {
+    return null;
+  }
+};
+
+// 2. Expose VIS.lavaPool(c, x, y, w, h, t) using Aphrodite's hazard_lava_pool sprite (game.js:811 pits & game.js:817 ground lava flows)
+VIS.lavaPool = function(c, x, y, w, h, t) {
+  const g = c || (typeof ctx !== "undefined" ? ctx : null);
+  if (!g || !(w > 0) || !(h > 0)) return false;
+  const sprLava = (typeof SPR !== "undefined" && typeof SPR.v33 === "function") ? SPR.v33("hazard_lava_pool") : null;
+  if (!sprLava || !(sprLava.width > 0) || !(sprLava.height > 0)) return false;
+  const el = Number.isFinite(t) ? t : ((typeof G !== "undefined" && G.el) || 0);
+  g.save();
+  try {
+    g.imageSmoothingEnabled = true;
+    g.imageSmoothingQuality = "high";
+    // Deep magma base fill if pool is taller than the surface crust (e.g., pit bottom)
+    if (h > 22) {
+      const bg = g.createLinearGradient(0, y, 0, y + h);
+      bg.addColorStop(0, "#ff6d00");
+      bg.addColorStop(0.28, "#d84315");
+      bg.addColorStop(1, "#3b0a04");
+      g.fillStyle = bg;
+      g.fillRect(x, y, w, h);
+    }
+    // Tile hazard_lava_pool cleanly across [x, x+w] with gentle animated magma wave
+    const drawH = Math.max(14, Math.min(h + 8, 34));
+    const tileW = Math.max(24, drawH * (sprLava.width / Math.max(1, sprLava.height)));
+    g.beginPath();
+    g.rect(x - 2, y - 8, w + 4, h + 10);
+    g.clip();
+    const bob = Math.sin(el * 4.2 + x * 0.04) * 1.4;
+    for (let tx = x - 4; tx < x + w + 4; tx += tileW * 0.82) {
+      const wave = Math.sin(el * 5.0 + tx * 0.08) * 1.1;
+      g.drawImage(sprLava, tx, y - Math.max(4, drawH - h) + bob + wave, tileW, drawH);
+    }
+    // Subtle warm magma rim shimmer
+    const glow = g.createLinearGradient(0, y - 10, 0, y + 8);
+    glow.addColorStop(0, "rgba(255,210,80,0)");
+    glow.addColorStop(0.55, "rgba(255,150,20," + (0.24 + 0.08 * Math.sin(el * 6)).toFixed(2) + ")");
+    glow.addColorStop(1, "rgba(255,80,0,0)");
+    g.fillStyle = glow;
+    g.fillRect(x, y - 10, w, 18);
+  } finally {
+    g.restore();
+  }
+  return true;
+};
+
+// 3. Style flat grey stone-block pillars (s.k === 'pillar') & elevated stone ledges (s.k === 'g' with s.y < GY - 4) with Wave-2 block_stone tiles
+let v33PillarHooked = false;
+function v33DrawStoneBlock(s) {
+  if (!s) return false;
+  const isPillar = s.k === "pillar";
+  const isElevatedGround = (s.k === "g") && (typeof GY === "number") && (s.y < GY - 4);
+  if (!isPillar && !isElevatedGround) return false;
+  const tile = (typeof SPR !== "undefined" && typeof SPR.pb === "function") ? SPR.pb("block_stone") : null;
+  if (!tile || !(tile.width > 0) || !(tile.height > 0)) return false;
+  const x = Math.round(s.x), y = Math.round(s.y), w = Math.max(16, Math.round(s.w)), h = Math.max(16, Math.round(s.h));
+  const id = (typeof v33BiomeKey === "function" && typeof G !== "undefined") ? v33BiomeKey((typeof curSec === "function" && !G.inBonus) ? (curSec(x + w / 2) && curSec(x + w / 2).biome) : null) : "jungle";
+  ctx.save();
+  try {
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.fillStyle = "rgba(0,0,0,0.28)";
+    ctx.fillRect(x - 2, y + h - 4, w + 6, 5);
+    ctx.beginPath();
+    ctx.rect(x - 1, y - 1, w + 2, h + 2);
+    ctx.clip();
+    const courseH = 30;
+    const cols = Math.max(1, Math.round(w / 30));
+    const cellW = w / cols;
+    for (let yy = 0, row = 0; yy < h; yy += courseH, row++) {
+      const ch = Math.min(courseH, h - yy);
+      const stag = (row % 2) ? cellW * 0.35 : 0;
+      for (let cx0 = -stag; cx0 < w; cx0 += cellW) {
+        ctx.drawImage(tile, x + cx0 - 1, y + yy - 1, cellW + 2, ch + 2);
+      }
+      ctx.fillStyle = "rgba(18,12,8,0.26)";
+      ctx.fillRect(x, y + yy + ch - 2, w, 2);
+    }
+    ctx.strokeStyle = "rgba(22,16,12,0.75)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x, y, w, h);
+    ctx.fillStyle = "rgba(255,248,230,0.16)";
+    ctx.fillRect(x + 1, y + 1, 3, h - 2);
+    // Subtle carved top bevel (snow frost on ice_age, warm weathered rock bevel elsewhere — never a flat neon bar)
+    const rimTop = id === "ice_age" ? "rgba(235,247,255,0.92)" : "rgba(218,198,162,0.45)";
+    const rimSub = id === "ice_age" ? "rgba(175,210,238,0.75)" : "rgba(48,34,22,0.45)";
+    ctx.fillStyle = rimSub;
+    ctx.fillRect(x, y + 3, w, 3);
+    ctx.fillStyle = rimTop;
+    ctx.fillRect(x, y, w, 3);
+  } finally {
+    ctx.restore();
+  }
+  return true;
+}
+function v33HookPillars() {
+  if (v33PillarHooked) return;
+  if (typeof window !== "undefined" && typeof window.pbBlock === "function") {
+    const prevPbBlock = window.pbBlock;
+    window.pbBlock = function(s) {
+      if (s && (s.k === "pillar" || (s.k === "g" && typeof GY === "number" && s.y < GY - 4))) {
+        try { if (v33DrawStoneBlock(s)) return true; } catch (e) {}
+      }
+      return prevPbBlock.apply(this, arguments);
+    };
+    v33PillarHooked = true;
+  }
+}
+try {
+  const v33StepPrev = VIS.step;
+  VIS.step = function() {
+    if (!v33PillarHooked) v33HookPillars();
+    return v33StepPrev.apply(this, arguments);
+  };
+  const v33BgPrev = VIS.bgFar;
+  VIS.bgFar = function() {
+    if (!v33PillarHooked) v33HookPillars();
+    return v33BgPrev.apply(this, arguments);
+  };
+} catch (e) {}

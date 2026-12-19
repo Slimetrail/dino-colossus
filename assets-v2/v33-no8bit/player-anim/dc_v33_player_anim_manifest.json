@@ -1,0 +1,843 @@
+{
+  "sheet": "dc_v33_player_anim_sheet.png",
+  "version": "v33-wave2",
+  "width": 1920,
+  "height": 1648,
+  "cell_w": 256,
+  "cell_h": 256,
+  "padding": 16,
+  "rows": 6,
+  "cols": 7,
+  "total_frames": 42,
+  "dinos": [
+    "rexy",
+    "blue",
+    "rosie",
+    "bronto",
+    "sunny",
+    "purps"
+  ],
+  "animations": {
+    "walk": {
+      "frames": 4,
+      "loop": true,
+      "fps": 10
+    },
+    "chomp": {
+      "frames": 1,
+      "loop": false,
+      "fps": 8
+    },
+    "waddle": {
+      "frames": 1,
+      "loop": true,
+      "fps": 6
+    },
+    "roll": {
+      "frames": 1,
+      "loop": true,
+      "fps": 12
+    }
+  },
+  "notes": "Uniform 256x256 cells with 16px transparent gutter. All 6 starter dinos face right with feet grounded flush at anchor_y=1.0 (bottom-center of cell).",
+  "frames": [
+    {
+      "id": "rexy_walk_0",
+      "dino_id": "rexy",
+      "anim": "walk",
+      "frame_index": 0,
+      "facing": "right",
+      "x": 16,
+      "y": 16,
+      "w": 256,
+      "h": 256,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "content_box": {
+        "x": 28,
+        "y": 109,
+        "w": 232,
+        "h": 162
+      }
+    },
+    {
+      "id": "rexy_walk_1",
+      "dino_id": "rexy",
+      "anim": "walk",
+      "frame_index": 1,
+      "facing": "right",
+      "x": 288,
+      "y": 16,
+      "w": 256,
+      "h": 256,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "content_box": {
+        "x": 300,
+        "y": 149,
+        "w": 232,
+        "h": 122
+      }
+    },
+    {
+      "id": "rexy_walk_2",
+      "dino_id": "rexy",
+      "anim": "walk",
+      "frame_index": 2,
+      "facing": "right",
+      "x": 560,
+      "y": 16,
+      "w": 256,
+      "h": 256,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "content_box": {
+        "x": 572,
+        "y": 124,
+        "w": 232,
+        "h": 147
+      }
+    },
+    {
+      "id": "rexy_walk_3",
+      "dino_id": "rexy",
+      "anim": "walk",
+      "frame_index": 3,
+      "facing": "right",
+      "x": 832,
+      "y": 16,
+      "w": 256,
+      "h": 256,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "content_box": {
+        "x": 844,
+        "y": 90,
+        "w": 232,
+        "h": 181
+      }
+    },
+    {
+      "id": "rexy_chomp",
+      "dino_id": "rexy",
+      "anim": "chomp",
+      "frame_index": 0,
+      "facing": "right",
+      "x": 1104,
+      "y": 16,
+      "w": 256,
+      "h": 256,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "content_box": {
+        "x": 1116,
+        "y": 121,
+        "w": 232,
+        "h": 150
+      }
+    },
+    {
+      "id": "rexy_waddle",
+      "dino_id": "rexy",
+      "anim": "waddle",
+      "frame_index": 0,
+      "facing": "right",
+      "x": 1376,
+      "y": 16,
+      "w": 256,
+      "h": 256,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "content_box": {
+        "x": 1388,
+        "y": 92,
+        "w": 232,
+        "h": 179
+      }
+    },
+    {
+      "id": "rexy_roll",
+      "dino_id": "rexy",
+      "anim": "roll",
+      "frame_index": 0,
+      "facing": "right",
+      "x": 1648,
+      "y": 16,
+      "w": 256,
+      "h": 256,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "content_box": {
+        "x": 1700,
+        "y": 123,
+        "w": 153,
+        "h": 148
+      }
+    },
+    {
+      "id": "blue_walk_0",
+      "dino_id": "blue",
+      "anim": "walk",
+      "frame_index": 0,
+      "facing": "right",
+      "x": 16,
+      "y": 288,
+      "w": 256,
+      "h": 256,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "content_box": {
+        "x": 28,
+        "y": 384,
+        "w": 232,
+        "h": 159
+      }
+    },
+    {
+      "id": "blue_walk_1",
+      "dino_id": "blue",
+      "anim": "walk",
+      "frame_index": 1,
+      "facing": "right",
+      "x": 288,
+      "y": 288,
+      "w": 256,
+      "h": 256,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "content_box": {
+        "x": 300,
+        "y": 415,
+        "w": 232,
+        "h": 128
+      }
+    },
+    {
+      "id": "blue_walk_2",
+      "dino_id": "blue",
+      "anim": "walk",
+      "frame_index": 2,
+      "facing": "right",
+      "x": 560,
+      "y": 288,
+      "w": 256,
+      "h": 256,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "content_box": {
+        "x": 572,
+        "y": 411,
+        "w": 232,
+        "h": 132
+      }
+    },
+    {
+      "id": "blue_walk_3",
+      "dino_id": "blue",
+      "anim": "walk",
+      "frame_index": 3,
+      "facing": "right",
+      "x": 832,
+      "y": 288,
+      "w": 256,
+      "h": 256,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "content_box": {
+        "x": 844,
+        "y": 390,
+        "w": 232,
+        "h": 153
+      }
+    },
+    {
+      "id": "blue_chomp",
+      "dino_id": "blue",
+      "anim": "chomp",
+      "frame_index": 0,
+      "facing": "right",
+      "x": 1104,
+      "y": 288,
+      "w": 256,
+      "h": 256,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "content_box": {
+        "x": 1116,
+        "y": 394,
+        "w": 232,
+        "h": 149
+      }
+    },
+    {
+      "id": "blue_waddle",
+      "dino_id": "blue",
+      "anim": "waddle",
+      "frame_index": 0,
+      "facing": "right",
+      "x": 1376,
+      "y": 288,
+      "w": 256,
+      "h": 256,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "content_box": {
+        "x": 1388,
+        "y": 379,
+        "w": 232,
+        "h": 164
+      }
+    },
+    {
+      "id": "blue_roll",
+      "dino_id": "blue",
+      "anim": "roll",
+      "frame_index": 0,
+      "facing": "right",
+      "x": 1648,
+      "y": 288,
+      "w": 256,
+      "h": 256,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "content_box": {
+        "x": 1702,
+        "y": 395,
+        "w": 148,
+        "h": 148
+      }
+    },
+    {
+      "id": "rosie_walk_0",
+      "dino_id": "rosie",
+      "anim": "walk",
+      "frame_index": 0,
+      "facing": "right",
+      "x": 16,
+      "y": 560,
+      "w": 256,
+      "h": 256,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "content_box": {
+        "x": 28,
+        "y": 670,
+        "w": 232,
+        "h": 145
+      }
+    },
+    {
+      "id": "rosie_walk_1",
+      "dino_id": "rosie",
+      "anim": "walk",
+      "frame_index": 1,
+      "facing": "right",
+      "x": 288,
+      "y": 560,
+      "w": 256,
+      "h": 256,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "content_box": {
+        "x": 300,
+        "y": 680,
+        "w": 232,
+        "h": 135
+      }
+    },
+    {
+      "id": "rosie_walk_2",
+      "dino_id": "rosie",
+      "anim": "walk",
+      "frame_index": 2,
+      "facing": "right",
+      "x": 560,
+      "y": 560,
+      "w": 256,
+      "h": 256,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "content_box": {
+        "x": 572,
+        "y": 663,
+        "w": 232,
+        "h": 152
+      }
+    },
+    {
+      "id": "rosie_walk_3",
+      "dino_id": "rosie",
+      "anim": "walk",
+      "frame_index": 3,
+      "facing": "right",
+      "x": 832,
+      "y": 560,
+      "w": 256,
+      "h": 256,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "content_box": {
+        "x": 844,
+        "y": 671,
+        "w": 232,
+        "h": 144
+      }
+    },
+    {
+      "id": "rosie_chomp",
+      "dino_id": "rosie",
+      "anim": "chomp",
+      "frame_index": 0,
+      "facing": "right",
+      "x": 1104,
+      "y": 560,
+      "w": 256,
+      "h": 256,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "content_box": {
+        "x": 1116,
+        "y": 667,
+        "w": 232,
+        "h": 148
+      }
+    },
+    {
+      "id": "rosie_waddle",
+      "dino_id": "rosie",
+      "anim": "waddle",
+      "frame_index": 0,
+      "facing": "right",
+      "x": 1376,
+      "y": 560,
+      "w": 256,
+      "h": 256,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "content_box": {
+        "x": 1388,
+        "y": 659,
+        "w": 232,
+        "h": 156
+      }
+    },
+    {
+      "id": "rosie_roll",
+      "dino_id": "rosie",
+      "anim": "roll",
+      "frame_index": 0,
+      "facing": "right",
+      "x": 1648,
+      "y": 560,
+      "w": 256,
+      "h": 256,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "content_box": {
+        "x": 1702,
+        "y": 667,
+        "w": 148,
+        "h": 148
+      }
+    },
+    {
+      "id": "bronto_walk_0",
+      "dino_id": "bronto",
+      "anim": "walk",
+      "frame_index": 0,
+      "facing": "right",
+      "x": 16,
+      "y": 832,
+      "w": 256,
+      "h": 256,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "content_box": {
+        "x": 28,
+        "y": 890,
+        "w": 232,
+        "h": 197
+      }
+    },
+    {
+      "id": "bronto_walk_1",
+      "dino_id": "bronto",
+      "anim": "walk",
+      "frame_index": 1,
+      "facing": "right",
+      "x": 288,
+      "y": 832,
+      "w": 256,
+      "h": 256,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "content_box": {
+        "x": 300,
+        "y": 921,
+        "w": 232,
+        "h": 166
+      }
+    },
+    {
+      "id": "bronto_walk_2",
+      "dino_id": "bronto",
+      "anim": "walk",
+      "frame_index": 2,
+      "facing": "right",
+      "x": 560,
+      "y": 832,
+      "w": 256,
+      "h": 256,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "content_box": {
+        "x": 572,
+        "y": 919,
+        "w": 232,
+        "h": 168
+      }
+    },
+    {
+      "id": "bronto_walk_3",
+      "dino_id": "bronto",
+      "anim": "walk",
+      "frame_index": 3,
+      "facing": "right",
+      "x": 832,
+      "y": 832,
+      "w": 256,
+      "h": 256,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "content_box": {
+        "x": 844,
+        "y": 895,
+        "w": 232,
+        "h": 192
+      }
+    },
+    {
+      "id": "bronto_chomp",
+      "dino_id": "bronto",
+      "anim": "chomp",
+      "frame_index": 0,
+      "facing": "right",
+      "x": 1104,
+      "y": 832,
+      "w": 256,
+      "h": 256,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "content_box": {
+        "x": 1116,
+        "y": 966,
+        "w": 232,
+        "h": 121
+      }
+    },
+    {
+      "id": "bronto_waddle",
+      "dino_id": "bronto",
+      "anim": "waddle",
+      "frame_index": 0,
+      "facing": "right",
+      "x": 1376,
+      "y": 832,
+      "w": 256,
+      "h": 256,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "content_box": {
+        "x": 1395,
+        "y": 871,
+        "w": 219,
+        "h": 216
+      }
+    },
+    {
+      "id": "bronto_roll",
+      "dino_id": "bronto",
+      "anim": "roll",
+      "frame_index": 0,
+      "facing": "right",
+      "x": 1648,
+      "y": 832,
+      "w": 256,
+      "h": 256,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "content_box": {
+        "x": 1704,
+        "y": 939,
+        "w": 145,
+        "h": 148
+      }
+    },
+    {
+      "id": "sunny_walk_0",
+      "dino_id": "sunny",
+      "anim": "walk",
+      "frame_index": 0,
+      "facing": "right",
+      "x": 16,
+      "y": 1104,
+      "w": 256,
+      "h": 256,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "content_box": {
+        "x": 28,
+        "y": 1219,
+        "w": 232,
+        "h": 140
+      }
+    },
+    {
+      "id": "sunny_walk_1",
+      "dino_id": "sunny",
+      "anim": "walk",
+      "frame_index": 1,
+      "facing": "right",
+      "x": 288,
+      "y": 1104,
+      "w": 256,
+      "h": 256,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "content_box": {
+        "x": 300,
+        "y": 1227,
+        "w": 232,
+        "h": 132
+      }
+    },
+    {
+      "id": "sunny_walk_2",
+      "dino_id": "sunny",
+      "anim": "walk",
+      "frame_index": 2,
+      "facing": "right",
+      "x": 560,
+      "y": 1104,
+      "w": 256,
+      "h": 256,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "content_box": {
+        "x": 572,
+        "y": 1214,
+        "w": 232,
+        "h": 145
+      }
+    },
+    {
+      "id": "sunny_walk_3",
+      "dino_id": "sunny",
+      "anim": "walk",
+      "frame_index": 3,
+      "facing": "right",
+      "x": 832,
+      "y": 1104,
+      "w": 256,
+      "h": 256,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "content_box": {
+        "x": 844,
+        "y": 1206,
+        "w": 232,
+        "h": 153
+      }
+    },
+    {
+      "id": "sunny_chomp",
+      "dino_id": "sunny",
+      "anim": "chomp",
+      "frame_index": 0,
+      "facing": "right",
+      "x": 1104,
+      "y": 1104,
+      "w": 256,
+      "h": 256,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "content_box": {
+        "x": 1116,
+        "y": 1209,
+        "w": 232,
+        "h": 150
+      }
+    },
+    {
+      "id": "sunny_waddle",
+      "dino_id": "sunny",
+      "anim": "waddle",
+      "frame_index": 0,
+      "facing": "right",
+      "x": 1376,
+      "y": 1104,
+      "w": 256,
+      "h": 256,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "content_box": {
+        "x": 1388,
+        "y": 1164,
+        "w": 232,
+        "h": 195
+      }
+    },
+    {
+      "id": "sunny_roll",
+      "dino_id": "sunny",
+      "anim": "roll",
+      "frame_index": 0,
+      "facing": "right",
+      "x": 1648,
+      "y": 1104,
+      "w": 256,
+      "h": 256,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "content_box": {
+        "x": 1705,
+        "y": 1211,
+        "w": 143,
+        "h": 148
+      }
+    },
+    {
+      "id": "purps_walk_0",
+      "dino_id": "purps",
+      "anim": "walk",
+      "frame_index": 0,
+      "facing": "right",
+      "x": 16,
+      "y": 1376,
+      "w": 256,
+      "h": 256,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "content_box": {
+        "x": 28,
+        "y": 1490,
+        "w": 232,
+        "h": 141
+      }
+    },
+    {
+      "id": "purps_walk_1",
+      "dino_id": "purps",
+      "anim": "walk",
+      "frame_index": 1,
+      "facing": "right",
+      "x": 288,
+      "y": 1376,
+      "w": 256,
+      "h": 256,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "content_box": {
+        "x": 300,
+        "y": 1501,
+        "w": 232,
+        "h": 130
+      }
+    },
+    {
+      "id": "purps_walk_2",
+      "dino_id": "purps",
+      "anim": "walk",
+      "frame_index": 2,
+      "facing": "right",
+      "x": 560,
+      "y": 1376,
+      "w": 256,
+      "h": 256,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "content_box": {
+        "x": 572,
+        "y": 1493,
+        "w": 232,
+        "h": 138
+      }
+    },
+    {
+      "id": "purps_walk_3",
+      "dino_id": "purps",
+      "anim": "walk",
+      "frame_index": 3,
+      "facing": "right",
+      "x": 832,
+      "y": 1376,
+      "w": 256,
+      "h": 256,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "content_box": {
+        "x": 844,
+        "y": 1490,
+        "w": 232,
+        "h": 141
+      }
+    },
+    {
+      "id": "purps_chomp",
+      "dino_id": "purps",
+      "anim": "chomp",
+      "frame_index": 0,
+      "facing": "right",
+      "x": 1104,
+      "y": 1376,
+      "w": 256,
+      "h": 256,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "content_box": {
+        "x": 1116,
+        "y": 1487,
+        "w": 232,
+        "h": 144
+      }
+    },
+    {
+      "id": "purps_waddle",
+      "dino_id": "purps",
+      "anim": "waddle",
+      "frame_index": 0,
+      "facing": "right",
+      "x": 1376,
+      "y": 1376,
+      "w": 256,
+      "h": 256,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "content_box": {
+        "x": 1388,
+        "y": 1459,
+        "w": 232,
+        "h": 172
+      }
+    },
+    {
+      "id": "purps_roll",
+      "dino_id": "purps",
+      "anim": "roll",
+      "frame_index": 0,
+      "facing": "right",
+      "x": 1648,
+      "y": 1376,
+      "w": 256,
+      "h": 256,
+      "anchor_x": 0.5,
+      "anchor_y": 1.0,
+      "content_box": {
+        "x": 1707,
+        "y": 1483,
+        "w": 139,
+        "h": 148
+      }
+    }
+  ]
+}

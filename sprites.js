@@ -127,9 +127,8 @@ function w2Fit(src,w,h,bob){const c=w2Canvas(w,h),x=c.getContext('2d');x.imageSm
  const s=Math.min(w/src.width,h/src.height),dw=src.width*s,dh=src.height*s;x.drawImage(src,(w-dw)/2,h-dh-(bob?Math.min(1,h*.05):0),dw,dh);return c}
 w2Load('skins',W2_SKIN_SHEET.file,im=>{for(const s of W2_SKINS)W2.skinC[s.id]=w2Rim(w2KeySkin(im,s.rect),'#fff6dc',3)});
 w2Load('humans',W2_HUMAN_SHEET.file,im=>{W2.humanC.regular=W2_HUMANS.regular.map(r=>w2Cut(im,r));W2.humanC.silly=W2_HUMANS.silly.map(r=>w2Cut(im,r));
- // regular prehistoric people replace the v30 pixel people in place (same arrays, so every game.js reference picks them up)
- if(SPR.person)SPR.person.forEach((pair,v)=>{const base=W2.humanC.regular[v%4],w=pair[0].width,h=pair[0].height;const mk=(bob)=>{const H=Math.round(h*4),Wd=Math.round(H*base.width/base.height)+2,c=w2Fit(base,Wd,H,bob);c.__w2lw=w;c.__w2lh=h;return c};pair[0]=mk(0);pair[1]=mk(1)})});
-w2Load('boss',W2_BOSS_SHEET.file,im=>{for(const k in W2_BOSS)W2.bossC[k]=W2_BOSS[k].map(r=>w2Cut(im,r))});
+ if(SPR.person)SPR.person.forEach((pair,v)=>{if(!pair||!pair[0]||pair[0].__v33Bound)return;const base=W2.humanC.regular[v%4];if(base){w2AttachArt(pair[0],base,0.5,1,1.15,0);w2AttachArt(pair[1],base,0.5,1,1.15,1)}})});
+w2Load('boss',W2_BOSS_SHEET.file,im=>{for(const k in W2_BOSS)W2.bossC[k]=W2_BOSS[k].map(r=>w2Cut(im,r));w2BindBossSprites()});
 w2Load('icons',W2_ICON_SHEET.file,im=>{for(const k in W2_ICONS)W2.iconC[k]=w2Cut(im,W2_ICONS[k])});
 SPR.w2=W2;
 SPR.w2Skin=id=>W2.skinC[id]||null;
@@ -142,10 +141,49 @@ SPR.w2BossFrame=b=>{const F=W2.bossC;if(!F.boss||!b)return null;
  if(b.mode==='charge'||b.mode==='dive')return F.boss[2];
  return F.boss[0]};
 SPR.w2SillyFrame=()=>{const F=W2.humanC.silly;if(!F||!F.length)return null;const t=(typeof G!=='undefined'&&G.el)||0;return F[(t*2.2|0)%F.length]};
-// Wave 2: high-res replacements keep their logical v30 size, so spr() draws them in the same footprint but with full detail
+// Wave 2 / v33-no8bit: attach high-res art WITHOUT mutating c.width / c.height so game.js positioning math stays 100% exact
+function w2AttachArt(stub,art,ax,ay,scale,bob,v33Tag){if(!stub||!art)return;stub.__w2Art=art;stub.__w2Ax=ax==null?0.5:ax;stub.__w2Ay=ay==null?1:ay;stub.__w2Scale=scale||1;stub.__w2Bob=bob||0;if(v33Tag)stub.__v33Bound=true}
+if(Array.isArray(SPR.boss))SPR.boss.forEach((pair,idx)=>{if(pair&&pair[0])pair[0].__w2BossIdx=idx;if(pair&&pair[1])pair[1].__w2BossIdx=idx});
+if(Array.isArray(SPR.dino))SPR.dino.forEach((pair,idx)=>{if(pair&&pair[0])pair[0].__w2DinoIdx=idx;if(pair&&pair[1])pair[1].__w2DinoIdx=idx});
+function w2BindBossSprites(){if(!Array.isArray(SPR.boss))return;
+ SPR.boss.forEach((pair,idx)=>{if(!pair||!pair[0])return;pair[0].__w2BossIdx=idx;if(pair[1])pair[1].__w2BossIdx=idx;
+  const fam=W2_BOSS_FAMILY_BY_NUM[idx+1]||'F1';
+  const frames=SPR.w2BossFamilyFrames?SPR.w2BossFamilyFrames(fam):(W2.bossFamC&&W2.bossFamC[fam])||(W2.bossC&&W2.bossC.boss);
+  if(!frames||!frames.length)return;
+  w2AttachArt(pair[0],frames[0],0.5,1,1.22,0,true);
+  if(pair[1])w2AttachArt(pair[1],frames[2]||frames[1]||frames[0],0.5,1,1.22,1,true)})}
 const w2sprV30=spr;
-spr=function(c,x,y,s,flip){if(!c||!c.__w2lw)return w2sprV30(c,x,y,s,flip);const w=c.__w2lw*s,h=c.__w2lh*s;ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
- if(flip){ctx.translate(x+w,y);ctx.scale(-1,1);ctx.drawImage(c,0,0,w,h)}else ctx.drawImage(c,x,y,w,h);ctx.restore()};
+spr=function(c,x,y,s,flip){
+ if(!c)return;
+ // HUD LIVES mini dino icon (game.js:912 calls spr(SPR.dino[pick][0], lx+46+i*20-12, hy+31, 1.5, false) inside 18x18 clip)
+ if(c.__w2DinoIdx!=null&&s===1.5&&typeof V33E!=='undefined'&&V33E.ready&&V33E.spr.hud_life_dino){
+  const hi=V33E.spr.hud_life_dino,box=18,sc=Math.min(box/hi.width,box/hi.height),dw=hi.width*sc,dh=hi.height*sc;
+  ctx.save();try{ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+   ctx.drawImage(hi,x+12+(box-dw)/2,y-1+(box-dh)/2,dw,dh)}finally{ctx.restore()}return}
+ // Boss live frame (t3012u fix: c.width/c.height stay at 1x logical size so game.js:832 x/y are grounded on the arena floor)
+ if(c.__w2BossIdx!=null){
+  const liveB=(typeof G!=='undefined'&&G.boss&&G.boss.T&&G.boss.T.i===c.__w2BossIdx)?G.boss:null;
+  const f=(liveB&&SPR.w2BossFrame?SPR.w2BossFrame(liveB):null)||c.__w2Art;
+  if(f&&f.width>0&&f.height>0){
+   const lw=c.width*s,lh=c.height*s,cx=x+lw/2,by=y+lh;
+   const th=Math.max(lh*1.24,liveB?Math.max(liveB.h*1.18,108):lh*1.2);
+   const tw=th*(f.width/Math.max(1,f.height));
+   ctx.save();try{ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+    ctx.translate(cx,by+2);if(flip)ctx.scale(-1,1);
+    ctx.drawImage(f,-tw/2,-th,tw,th)}finally{ctx.restore()}return}}
+ // High-res Wave-2 / v33-no8bit entity art anchored to the exact v30 logical footprint
+ if(c.__w2Art&&c.__w2Art.width>0&&c.__w2Art.height>0){
+  const art=c.__w2Art,lw=(c.__w2lw||c.width)*s,lh=(c.__w2lh||c.height)*s;
+  const ax=c.__w2Ax==null?0.5:c.__w2Ax,ay=c.__w2Ay==null?1:c.__w2Ay,scMul=c.__w2Scale||1;
+  const fit=Math.min(lw/art.width,lh/art.height)*scMul;
+  const dw=art.width*fit,dh=art.height*fit,bobOff=c.__w2Bob?-Math.min(2,dh*0.04):0;
+  const anchorX=x+lw*ax,anchorY=y+lh*ay+bobOff;
+  ctx.save();try{ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+   ctx.translate(anchorX,anchorY);if(flip)ctx.scale(-1,1);
+   ctx.drawImage(art,-dw*ax,-dh*ay,dw,dh)}finally{ctx.restore()}return}
+ if(c.__w2lw){const w=c.__w2lw*s,h=c.__w2lh*s;ctx.save();try{ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  if(flip){ctx.translate(x+w,y);ctx.scale(-1,1);ctx.drawImage(c,0,0,w,h)}else ctx.drawImage(c,x,y,w,h)}finally{ctx.restore()}return}
+ return w2sprV30(c,x,y,s,flip)};
 
 // ---------- WO-DC-WAVE2-PARACHUTE-AND-BOSS-VIS (t2888u/t2889u): 8 Distinct Boss Families Atlas ----------
 const W2_BOSS_FAM_SHEET = { file: "assets-v2/chars/dino_boss_families_sheet.png", w: 1400, h: 1800, cols: 4, rows: 6 };
@@ -171,30 +209,11 @@ w2Load("bossFam", W2_BOSS_FAM_SHEET.file, (im) => {
     }
     W2.bossFamC[fam] = frames;
   }
-  // Upgrade SPR.boss[i] entries in place with high-res family frames while preserving logical v30 footprint
-  if (Array.isArray(SPR.boss)) {
-    SPR.boss.forEach((pair, idx) => {
-      if (!pair || !pair[0]) return;
-      const fam = W2_BOSS_FAMILY_BY_NUM[idx + 1] || "F1";
-      const frames = W2.bossFamC[fam] || (W2.bossC && W2.bossC.boss);
-      if (!frames || !frames.length) return;
-      const lw = pair[0].__w2lw || pair[0].width;
-      const lh = pair[0].__w2lh || pair[0].height;
-      const mkBoss = (srcCanvas, bob) => {
-        const H = Math.round(lh * 4);
-        const Wd = Math.round(H * srcCanvas.width / Math.max(1, srcCanvas.height)) + 2;
-        const out = w2Fit(srcCanvas, Wd, H, bob);
-        out.__w2lw = lw;
-        out.__w2lh = lh;
-        return out;
-      };
-      pair[0] = mkBoss(frames[0], 0);
-      pair[1] = mkBoss(frames[2] || frames[1] || frames[0], 1);
-    });
-  }
+  w2BindBossSprites();
 });
 
 SPR.w2BossFamily = (b) => {
+  if (typeof b === "number" && Number.isFinite(b)) return W2_BOSS_FAMILY_BY_NUM[b + 1] || "F1";
   if (!b) return "F1";
   if (typeof b === "string" && /^F[1-8]$/.test(b)) return b;
   const direct = b.family || (b.T && b.T.family);
@@ -204,9 +223,10 @@ SPR.w2BossFamily = (b) => {
 };
 
 SPR.w2BossFamilyFrames = (fam) => {
-  if (W2.bossFamC && W2.bossFamC[fam]) return W2.bossFamC[fam];
-  if (fam === "F2" && W2.bossC && W2.bossC.run) return W2.bossC.run;
-  if (W2.bossC && W2.bossC.boss) return W2.bossC.boss;
+  if (W2.bossFamC && W2.bossFamC[fam] && W2.bossFamC[fam].length) return W2.bossFamC[fam];
+  if (fam === "F2" && W2.bossC && W2.bossC.run && W2.bossC.run.length) return W2.bossC.run;
+  if (W2.bossC && W2.bossC.boss && W2.bossC.boss.length) return W2.bossC.boss;
+  if (W2.bossFamC) { for (const k of W2_BOSS_FAM_ROWS) if (W2.bossFamC[k] && W2.bossFamC[k].length) return W2.bossFamC[k]; }
   return null;
 };
 
@@ -246,6 +266,8 @@ function pbFromManifest(m){try{const out={};let n=0;for(const k in PB_FALLBACK){
  return n===14?out:null}catch(e){return null}}
 function pbCut(im,d){const c=w2Canvas(d.cb[2],d.cb[3]),x=c.getContext('2d');x.drawImage(im,d.cb[0],d.cb[1],d.cb[2],d.cb[3],0,0,d.cb[2],d.cb[3]);c.__pbAx=d.ax;c.__pbAy=d.ay;return c}
 function pbBuild(im){const spr={};for(const k in PB.defs)spr[k]=pbCut(im,PB.defs[k]);PB.spr=spr;PB.ready=true;
+ if(Array.isArray(SPR.little))SPR.little.forEach((pair,idx)=>{const art=spr[(idx%2)?'little_dino_2':'little_dino_1'];if(pair&&art){w2AttachArt(pair[0],art,0.5,1,1.3,0,true);if(pair[1])w2AttachArt(pair[1],art,0.5,1,1.3,1,true)}});
+ if(Array.isArray(SPR.dino))SPR.dino.forEach((pair,idx)=>{const art=spr[PB_STARTERS[idx%6]];if(pair&&art){w2AttachArt(pair[0],art,0.5,1,1.25,0,true);if(pair[1])w2AttachArt(pair[1],art,0.5,1,1.25,1,true)}});
  try{if(typeof renderPick==='function'&&document.getElementById('dinos'))renderPick()}catch(e){}}
 function pbStart(){let mf=null;try{mf=fetch(PB_MANIFEST).then(r=>{if(!r.ok)throw new Error('manifest '+r.status);return r.json()}).then(m=>{const d=pbFromManifest(m);if(d){PB.defs=d;PB.manifest=true;PB.manifestSource='json'}}).catch(()=>{})}catch(e){mf=null}
  w2Load('startersProps',PB_SHEET,im=>{PB.img=im;if(mf)mf.then(()=>pbBuild(im));else pbBuild(im)})}
@@ -309,3 +331,75 @@ SPR.xpPlatform=function(cx,top,w,h){const c=SPR.xp('wood_platform');if(!c||!(w>0
  }
  ctx.restore();return true};
 xpStart();
+
+// ---------- WO-DC-V33-WIRE-NO8BIT-AND-BOSS-FIX: 28-entity v33-no8bit atlas + 42-frame player-anim atlas ----------
+const V33E_SHEET='assets-v2/v33-no8bit/entities/dc_v33_entities_sheet.png',V33E_MANIFEST='assets-v2/v33-no8bit/entities/dc_v33_entities_manifest.json';
+const V33E_FALLBACK={"rival_trex_0":{"cb":[16,51,280,179],"ax":0.5,"ay":1},"rival_trex_1":{"cb":[328,59,280,171],"ax":0.5,"ay":1},"big_dino":{"cb":[640,16,280,214],"ax":0.5,"ay":1},"critter_dodo":{"cb":[952,49,200,181],"ax":0.5,"ay":1},"critter_lizard":{"cb":[1184,109,200,121],"ax":0.5,"ay":1},"critter_mammoth":{"cb":[1416,80,220,150],"ax":0.5,"ay":1},"critter_bug":{"cb":[1668,113,190,117],"ax":0.5,"ay":1},"pet_babydino":{"cb":[16,267,157,170],"ax":0.5,"ay":1},"pet_chick":{"cb":[205,267,137,170],"ax":0.5,"ay":1},"pet_bug":{"cb":[374,274,170,163],"ax":0.5,"ay":1},"pet_bunny":{"cb":[576,262,148,175],"ax":0.5,"ay":1},"pickup_bone":{"cb":[756,282,129,155],"ax":0.5,"ay":0.5},"pickup_gem":{"cb":[917,282,106,155],"ax":0.5,"ay":0.5},"pickup_heart":{"cb":[1055,290,155,147],"ax":0.5,"ay":0.5},"pickup_star_sparkle":{"cb":[1242,285,155,152],"ax":0.5,"ay":0.5},"pickup_pellet":{"cb":[1429,287,139,150],"ax":0.5,"ay":0.5},"hud_life_dino":{"cb":[1600,294,155,143],"ax":0.5,"ay":0.5},"belly_power_badge":{"cb":[1787,277,143,160],"ax":0.5,"ay":0.5},"hazard_boulder":{"cb":[16,507,210,202],"ax":0.5,"ay":0.5},"hazard_meteor":{"cb":[258,469,229,240],"ax":0.5,"ay":0.5},"hazard_lava_pool":{"cb":[519,570,240,139],"ax":0.5,"ay":1},"prop_flame":{"cb":[791,590,190,119],"ax":0,"ay":0.5},"prop_cave":{"cb":[1013,506,260,203],"ax":0.5,"ay":1},"prop_chute":{"cb":[1305,509,196,200],"ax":0.5,"ay":1},"prop_campfire":{"cb":[1533,520,200,189],"ax":0.5,"ay":1},"prop_volcano_goal":{"cb":[16,741,360,299],"ax":0.5,"ay":1},"npc_person":{"cb":[408,830,174,210],"ax":0.5,"ay":1},"npc_ranger":{"cb":[614,831,220,209],"ax":0.5,"ay":1}};
+const V33E={ready:false,manifest:false,manifestSource:'inline',defs:V33E_FALLBACK,spr:{},img:null,sheet:V33E_SHEET};
+function v33eFromManifest(m){try{const out={};let n=0;for(const k in V33E_FALLBACK){const s=m&&m.sprites&&m.sprites[k];if(!s)return null;
+  const cb=s.content_box||{x:s.x,y:s.y,w:s.w,h:s.h};if(![cb.x,cb.y,cb.w,cb.h].every(Number.isFinite)||cb.w<2||cb.h<2)return null;
+  out[k]={cb:[cb.x,cb.y,cb.w,cb.h],ax:Number.isFinite(s.anchor_x)?s.anchor_x:V33E_FALLBACK[k].ax,ay:Number.isFinite(s.anchor_y)?s.anchor_y:V33E_FALLBACK[k].ay};n++}
+ return n===28?out:null}catch(e){return null}}
+function v33eBuild(im){const map={};for(const k in V33E.defs){const d=V33E.defs[k],c=w2Canvas(d.cb[2],d.cb[3]),x=c.getContext('2d');
+  x.drawImage(im,d.cb[0],d.cb[1],d.cb[2],d.cb[3],0,0,d.cb[2],d.cb[3]);c.__v33Ax=d.ax;c.__v33Ay=d.ay;map[k]=c}
+ V33E.spr=map;V33E.ready=true;
+ // Bind all 28 Wave-2 v33-no8bit sprites onto SPR.* while preserving logical v30 dimensions
+ if(SPR.rival){w2AttachArt(SPR.rival[0],map.rival_trex_0,0.5,1,1.28,0,true);if(SPR.rival[1])w2AttachArt(SPR.rival[1],map.rival_trex_1,0.5,1,1.28,0,true)}
+ if(SPR.bigDino){w2AttachArt(SPR.bigDino[0],map.big_dino,0.5,1,1.22,0,true);if(SPR.bigDino[1])w2AttachArt(SPR.bigDino[1],map.big_dino,0.5,1,1.22,1,true)}
+ w2AttachArt(SPR.dodo,map.critter_dodo,0.5,1,1.28,0,true);
+ w2AttachArt(SPR.liz,map.critter_lizard,0.5,1,1.35,0,true);
+ w2AttachArt(SPR.mammoth,map.critter_mammoth,0.5,1,1.3,0,true);
+ w2AttachArt(SPR.bug,map.critter_bug,0.5,1,1.28,0,true);
+ w2AttachArt(SPR.bone,map.pickup_bone,0.5,0.5,1.45,0,true);
+ w2AttachArt(SPR.gem,map.pickup_gem,0.5,0.5,1.3,0,true);
+ w2AttachArt(SPR.heart,map.pickup_heart,0.5,0.5,1.3,0,true);
+ w2AttachArt(SPR.star,map.pickup_star_sparkle,0.5,0.5,1.35,0,true);
+ w2AttachArt(SPR.pellet,map.pickup_pellet,0.5,0.5,1.45,0,true);
+ w2AttachArt(SPR.boulder,map.hazard_boulder,0.5,0.5,1.18,0,true);
+ w2AttachArt(SPR.meteor,map.hazard_meteor,0.5,0.5,1.22,0,true);
+ w2AttachArt(SPR.flame,map.prop_flame,0,0.5,1.4,0,true);
+ w2AttachArt(SPR.cave,map.prop_cave,0.5,1,1.28,0,true);
+ w2AttachArt(SPR.chute,map.prop_chute,0.5,1,1.3,0,true);
+ w2AttachArt(SPR.fire,map.prop_campfire,0.5,1,1.3,0,true);
+ w2AttachArt(SPR.ranger,map.npc_ranger,0.5,1,1.22,0,true);
+ if(Array.isArray(SPR.person))SPR.person.forEach((pair)=>{if(!pair)return;w2AttachArt(pair[0],map.npc_person,0.5,1,1.22,0,true);if(pair[1])w2AttachArt(pair[1],map.npc_person,0.5,1,1.22,1,true)});
+ SPR.hudLifeDino=map.hud_life_dino;
+ SPR.bellyBadge=map.belly_power_badge}
+function v33eStart(){let mf=null;try{mf=fetch(V33E_MANIFEST).then(r=>{if(!r.ok)throw new Error('manifest '+r.status);return r.json()}).then(m=>{const d=v33eFromManifest(m);if(d){V33E.defs=d;V33E.manifest=true;V33E.manifestSource='json'}}).catch(()=>{})}catch(e){mf=null}
+ w2Load('v33Entities',V33E_SHEET,im=>{V33E.img=im;if(mf)mf.then(()=>v33eBuild(im));else v33eBuild(im)})}
+SPR.v33Ready=()=>V33E.ready;
+SPR.v33=name=>V33E.ready?(V33E.spr[name]||null):null;
+SPR.v33Info=()=>({ready:V33E.ready,manifest:V33E.manifest,manifestSource:V33E.manifestSource,count:Object.keys(V33E.spr).length,keys:Object.keys(V33E.spr)});
+SPR.v33Draw=function(name,ax,ay,h,flip,alpha){const c=typeof name==='string'?SPR.v33(name):name;if(!c||!(h>0))return false;const w=h*c.width/Math.max(1,c.height);
+ ctx.save();try{ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';if(alpha!=null)ctx.globalAlpha*=alpha;ctx.translate(ax,ay);
+  if(flip)ctx.scale(-1,1);ctx.drawImage(c,-w*(c.__v33Ax==null?.5:c.__v33Ax),-h*(c.__v33Ay==null?1:c.__v33Ay),w,h)}finally{ctx.restore()}return true};
+v33eStart();
+
+const V33A_SHEET='assets-v2/v33-no8bit/player-anim/dc_v33_player_anim_sheet.png',V33A_MANIFEST='assets-v2/v33-no8bit/player-anim/dc_v33_player_anim_manifest.json';
+const V33A_FALLBACK={"rexy":{"walk_0":[28,109,232,162],"walk_1":[300,149,232,122],"walk_2":[572,124,232,147],"walk_3":[844,90,232,181],"chomp":[1116,121,232,150],"waddle":[1388,92,232,179],"roll":[1700,123,153,148]},"blue":{"walk_0":[28,384,232,159],"walk_1":[300,415,232,128],"walk_2":[572,411,232,132],"walk_3":[844,390,232,153],"chomp":[1116,394,232,149],"waddle":[1388,379,232,164],"roll":[1702,395,148,148]},"rosie":{"walk_0":[28,670,232,145],"walk_1":[300,680,232,135],"walk_2":[572,663,232,152],"walk_3":[844,671,232,144],"chomp":[1116,667,232,148],"waddle":[1388,659,232,156],"roll":[1702,667,148,148]},"bronto":{"walk_0":[28,890,232,197],"walk_1":[300,921,232,166],"walk_2":[572,919,232,168],"walk_3":[844,895,232,192],"chomp":[1116,966,232,121],"waddle":[1395,871,219,216],"roll":[1704,939,145,148]},"sunny":{"walk_0":[28,1219,232,140],"walk_1":[300,1227,232,132],"walk_2":[572,1214,232,145],"walk_3":[844,1206,232,153],"chomp":[1116,1209,232,150],"waddle":[1388,1164,232,195],"roll":[1705,1211,143,148]},"purps":{"walk_0":[28,1490,232,141],"walk_1":[300,1501,232,130],"walk_2":[572,1493,232,138],"walk_3":[844,1490,232,141],"chomp":[1116,1487,232,144],"waddle":[1388,1459,232,172],"roll":[1707,1483,139,148]}};
+const V33A={ready:false,manifest:false,manifestSource:'inline',defs:V33A_FALLBACK,frames:{},img:null,sheet:V33A_SHEET};
+function v33aFromManifest(m){try{if(!m||!Array.isArray(m.frames)||m.frames.length!==42)return null;const out={};
+  for(const f of m.frames){const cb=f.content_box||{x:f.x,y:f.y,w:f.w,h:f.h};if(![cb.x,cb.y,cb.w,cb.h].every(Number.isFinite)||cb.w<2||cb.h<2)return null;
+   const key=f.anim==='walk'?'walk_'+f.frame_index:f.anim;(out[f.dino_id]||(out[f.dino_id]={}))[key]=[cb.x,cb.y,cb.w,cb.h]}
+  return PB_STARTERS.every(d=>out[d]&&Object.keys(out[d]).length===7)?out:null}catch(e){return null}}
+function v33aBuild(im){const out={};
+ for(const d of PB_STARTERS){const fd=V33A.defs[d];if(!fd)continue;const map={};
+  // Normalize walk_0..3, chomp, waddle to one uniform bottom-aligned box per dino so game.js fixed-height scaling has zero size pop
+  const standKeys=['walk_0','walk_1','walk_2','walk_3','chomp','waddle'];
+  let top=Infinity,bot=0,maxW=0;
+  for(const k of standKeys){const r=fd[k];if(!r)continue;if(r[1]<top)top=r[1];if(r[1]+r[3]>bot)bot=r[1]+r[3];if(r[2]>maxW)maxW=r[2]}
+  const uniH=Math.max(1,bot-top);
+  for(const k of standKeys){const r=fd[k];if(!r)continue;const c=w2Canvas(maxW,uniH),x=c.getContext('2d');
+   const ox=Math.round((maxW-r[2])/2),oy=Math.round((bot-(r[1]+r[3]))+(r[1]-top));
+   x.drawImage(im,r[0],r[1],r[2],r[3],ox,r[1]-top,r[2],r[3]);map[k]=c}
+  if(fd.roll){const r=fd.roll,c=w2Canvas(r[2],r[3]),x=c.getContext('2d');x.drawImage(im,r[0],r[1],r[2],r[3],0,0,r[2],r[3]);map.roll=c}
+  out[d]=map}
+ V33A.frames=out;V33A.ready=true}
+function v33aStart(){let mf=null;try{mf=fetch(V33A_MANIFEST).then(r=>{if(!r.ok)throw new Error('manifest '+r.status);return r.json()}).then(m=>{const d=v33aFromManifest(m);if(d){V33A.defs=d;V33A.manifest=true;V33A.manifestSource='json'}}).catch(()=>{})}catch(e){mf=null}
+ w2Load('v33PlayerAnim',V33A_SHEET,im=>{V33A.img=im;if(mf)mf.then(()=>v33aBuild(im));else v33aBuild(im)})}
+SPR.v33AnimReady=()=>V33A.ready;
+SPR.v33PlayerFrame=function(dinoOrPick,frameKey){if(!V33A.ready)return null;
+ const id=typeof dinoOrPick==='number'?PB_STARTERS[((dinoOrPick|0)%6+6)%6]:String(dinoOrPick||'rexy');
+ const d=V33A.frames[id];return d?(d[frameKey]||d.walk_0||null):null};
+SPR.v33AnimInfo=()=>({ready:V33A.ready,manifest:V33A.manifest,manifestSource:V33A.manifestSource,dinos:Object.keys(V33A.frames),totalFrames:Object.values(V33A.frames).reduce((n,o)=>n+Object.keys(o).length,0)});
+v33aStart();
