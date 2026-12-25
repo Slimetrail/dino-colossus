@@ -93,12 +93,26 @@ function bindClip(v){
  v.onended=function(){if(v===els[act])clipDone("ended");};
  v.onerror=function(){if(v===els[act])clipFail("error");};
 }
+// vc6 layout fix (t3388u): pin a clip element to the full splash frame. Called when a clip becomes active and
+// when the viewport or orientation changes, for both stacked elements, so the story after the logo -> title chain
+// always fills exactly the same frame as the story played on its own.
+function fitClip(v){if(!v)return;
+ try{v.removeAttribute("width");v.removeAttribute("height");
+  var s=v.style;
+  s.position="absolute";s.left="0px";s.top="0px";s.right="0px";s.bottom="0px";
+  s.width="100%";s.height="100%";s.maxWidth="none";s.maxHeight="none";
+  s.margin="0px";s.transform="none";
+  s.objectFit="contain";s.objectPosition="center";}catch(e){}}
+function fitAll(){fitClip(els[0]);fitClip(els[1]);}
+addEventListener("resize",fitAll);
+addEventListener("orientationchange",fitAll);
 function isStory(){return storyIdx>=0&&ci===storyIdx&&mode==="video";}
 function syncSkip(){var on=isStory()&&st==="show";if(on)sp.dataset.skip="1";else delete sp.dataset.skip;if(skipBtn)skipBtn.hidden=!on;}
 function began(v){if(clipPlayed||st!=="show")return;clipPlayed=true;
  if(isStory())storyStarted=true;
  playedClips.push({index:ci,src:CLIPS[ci],at:performance.now(),endedAt:0,story:isStory()});
  syncSkip();
+ fitAll();
  v.style.opacity="1";v.style.zIndex="2";
  var other=els[1-act];
  if(other&&other!==v&&ci>0){
