@@ -89,7 +89,7 @@ function keepPreloadPaused(v){v.addEventListener("play",function(){if(v!==els[ac
 function bindClip(v){
  v.onloadedmetadata=function(){if(v===els[act])armSafety();};
  v.onplaying=function(){if(v===els[act])began(v);};
- v.ontimeupdate=function(){if(v===els[act]&&!clipPlayed&&v.currentTime>0)began(v);};
+ v.ontimeupdate=function(){if(v!==els[act])return;if(!clipPlayed&&v.currentTime>0)began(v);else if(clipPlayed)progress(v);};
  v.onended=function(){if(v===els[act])clipDone("ended");};
  v.onerror=function(){if(v===els[act])clipFail("error");};
 }
@@ -152,7 +152,7 @@ function clipDone(why){if(st!=="show"||mode!=="video")return;
  }
  var cur=els[act],nxt=ci+1;
  if(nxt>=CLIPS.length){if(storyIdx>=0&&ci===storyIdx)storyDone=true;fade();return;}
- ci=nxt;act=1-act;clipPlayed=false;clipStartAt=now;
+ ci=nxt;act=1-act;clipPlayed=false;clipStartAt=now;progT=-1;progAt=performance.now();
  syncSkip();
  var v=els[act];
  cur.onloadedmetadata=null;cur.onplaying=null;cur.ontimeupdate=null;cur.onended=null;cur.onerror=null;
@@ -163,11 +163,39 @@ function clipDone(why){if(st!=="show"||mode!=="video")return;
  playVideo(v);
  armSafety();
 }
-function armSafety(){clearTimeout(safeT);if(st!=="show")return;
+// WO-DC-STORY-CUT-FIX (t3349u): once a clip is playing, the safety timer is progress-based, not wall-clock based.
+// It fires only when currentTime has not advanced for STALL_MS, and every real advance (timeupdate) rearms it.
+// STALL_MS = 6000: longer than a normal buffering pause (a few seconds) and than the ~4 s stall in the repro test,
+// short enough that a truly frozen decoder still releases to the next stage. waiting/stalled/suspend never end a clip.
+var STALL_MS=num(cfg.stallMs,6000),progT=-1,progAt=0,safetyWhy=null;
+function progress(v){if(st!=="show"||v!==els[act]||!clipPlayed)return;if(v.currentTime>progT+0.001){progT=v.currentTime;progAt=performance.now();}}
+function stallCheck(){if(st!=="show")return;if(pageHidden()){clearTimeout(safeT);return;}
+ var v=els[act];
+ if(v&&v.currentTime>progT+0.001){progT=v.currentTime;progAt=performance.now();}
+ var idle=performance.now()-progAt;
+ if(idle<STALL_MS-50){clearTimeout(safeT);safeT=setTimeout(stallCheck,Math.max(100,STALL_MS-idle));return;}
+ safetyWhy={ci:ci,ct:v?+v.currentTime.toFixed(3):null,idleMs:Math.round(idle)};
+ clipDone("safety");}
+// Hidden-page handling (follow-up to WO-DC-STORY-CUT-FIX): while the app is hidden the video is paused (by the browser
+// and by the audio-background script), so no safety timer may run. Suspend every safety timer while document.hidden,
+// and on return re-arm it fresh with the progress baseline reset, so hidden time never counts as a stall.
+var hiddenAt=0,wasHidden=false;
+function pageHidden(){return !!(document.hidden||document.visibilityState==="hidden");}
+function onVisChange(){
+ if(pageHidden()){if(!wasHidden){wasHidden=true;hiddenAt=performance.now();}clearTimeout(safeT);return;}
+ if(!wasHidden)return;
+ wasHidden=false;
+ var hid=performance.now()-hiddenAt;
+ clipStartAt+=hid;startedAt+=hid; // pre-playback cap and image hold do not count hidden time either
+ if(st!=="show")return;
+ var v=els[act];progT=(v&&mode==="video")?v.currentTime:-1;progAt=performance.now();
+ armSafety();}
+document.addEventListener("visibilitychange",onVisChange);
+function armSafety(){clearTimeout(safeT);if(st!=="show")return;if(pageHidden())return;
  var ms,v=els[act];
  if(mode==="video"&&v){
-  if(clipPlayed){var rem=(isFinite(v.duration)&&v.duration>0)?(v.duration-v.currentTime)*1000:MAX_VIDEO_MS;ms=Math.max(0,Math.min(rem,MAX_VIDEO_MS))+SAFETY_MS;
-   safeT=setTimeout(function(){clipDone("safety");},ms);return;}
+  if(clipPlayed){if(v.currentTime>progT)progT=v.currentTime;progAt=performance.now();
+   safeT=setTimeout(stallCheck,STALL_MS);return;}
   ms=Math.max(250,MAX_VIDEO_MS-(performance.now()-clipStartAt));
   safeT=setTimeout(function(){clipFail("preplay-timeout");},ms);return;
  }
@@ -206,7 +234,8 @@ window.SlimeSplash={open:function(){return st!=="done";},state:function(){return
  audio:function(){return snd||els[act];},audioState:function(){return audioState;},mode:function(){return mode;},media:MEDIA,playlist:function(){return CLIPS.slice();},
  clipIndex:function(){return ci;},playedClips:function(){return playedClips.slice();},fallback:function(){return fallbackWhy;},
  sound:SOUND,HOLD_MS:HOLD_MS,FADE_MS:FADE_MS,autoplay:true,
- skip:function(){fade("skip");},storySlot:function(){return storyIdx>=0?STORY:null;},storyStarted:function(){return storyStarted;},storyFailed:function(){return storyFailed;},storyReplacesCutscene:function(){return storyReplacesCutscene();},
+ skip:function(){fade("skip");},storySlot:function(){return storyIdx>=0?STORY:null;},storyStarted:function(){return storyStarted;},storyFailed:function(){return storyFailed;},storyReplacesCutscene:function(){return storyReplacesCutscene();},safetyStall:function(){return safetyWhy;},STALL_MS:STALL_MS,
  whenDone:function(fn){if(st==="fade"||st==="done")fn();else waiters.push(fn);}};
+if(pageHidden()){wasHidden=true;hiddenAt=performance.now();}
 if(document.body)build();else document.addEventListener("DOMContentLoaded",build);
 })();

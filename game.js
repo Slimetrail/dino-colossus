@@ -123,7 +123,7 @@ addEventListener('blur',clearBtnW2);document.addEventListener('visibilitychange'
 $('ba').addEventListener('pointerdown',e=>{e.preventDefault();useAtk()});
 $('bp').addEventListener('pointerdown',e=>{e.preventDefault();usePower()});
 $('bs').onclick=()=>{const ks=Object.keys(POWERS).filter(k=>unl[k]);if(ks.length){G.pwSel=ks[(ks.indexOf(G.pwSel)+1)%ks.length];updPw()}};
-$('snd').onclick=()=>{snd=!snd;LS.dinoColossus_Snd=snd?1:0;$('snd').textContent=snd?'🔊':'🔇'};$('snd').textContent=snd?'🔊':'🔇';
+$('snd').onclick=()=>{snd=!snd;LS.dinoColossus_Snd=snd?1:0;$('snd').textContent=snd?'🔊':'🔇';$('snd').classList.toggle('dc-snd-off',!snd)};$('snd').textContent=snd?'🔊':'🔇';$('snd').classList.toggle('dc-snd-off',!snd);
 // ---- menu ----
 function renderPick(){$('dinos').innerHTML=DINOS.map((d,i)=>'<button type="button" data-i="'+i+'" aria-pressed="'+(i==pick)+'" style="border-color:'+(i==pick?'#fff':'transparent')+'"><img src="'+((SPR.pbThumb&&SPR.pbThumb(i))||SPR.dino[i][0].toDataURL())+'" width="40" height="40" draggable="false" style="image-rendering:pixelated;display:block;pointer-events:none"></button>').join('');$('dname').textContent=DINOS[pick].n+' · '+DINOS[pick].t+''}
 function choose(e){const b=e.target.closest&&e.target.closest('button[data-i]');if(!b)return;e.preventDefault();const i=+b.dataset.i;if(i!==pick){pick=i;try{LS.dinoColossus_Dino=pick}catch(_){}}renderPick()}
@@ -1006,7 +1006,7 @@ function draw(){const dpr=Math.min(window.devicePixelRatio||1,2);ctx.setTransfor
  if(G.ch&&G.ch.k=='rival'){tc('YOU '+G.ch.you+' VS '+G.ch.riv+' RIVAL',ty,15,'#fff');ty+=20}
  if(G.inBonus){tc('BONUS CAVE '+Math.ceil(G.bonusT),ty,15,'#ffea00');ty+=20}
  if(G.secBanner){ctx.globalAlpha=Math.min(1,G.secBanner.l);let sy=(G.banner&&G.finale&&(G.finale.active||G.finale.done))?Math.max(ty,(G.silBot?VH*.52:VH*.36)+34):ty;if(b&&!b.gone&&G.bossHint){sy=Math.max(sy,Math.max(ty+4,(G.banner&&/^BOSS /.test(G.banner.t))?(G.silBot?VH*.52:VH*.36)+34:0)+(G.bossHint.n?66:44))}tc(G.secBanner.t.toUpperCase(),sy,16,'#fff');ctx.globalAlpha=1}
- if(G.banner)tc(G.banner.t.replace(/[^\x20-\x7E]/g,'').trim().toUpperCase(),G.silBot?VH*.52:VH*.36,26,'#ffea00');
+ if(G.banner&&!(G.finale&&(G.finale.active||G.finale.done)&&/^LEVEL .* CLEAR! \+/.test(G.banner.t)))tc(G.banner.t.replace(/[^\x20-\x7E]/g,'').trim().toUpperCase(),G.silBot?VH*.52:VH*.36,26,'#ffea00'); // WO-DC-DANCE-WAIT-LANDING: hide the top 'LEVEL N CLEAR! +pts' banner during the finale; the centre DANCE PARTY message stays
  VIS.hudFront();ctx.restore();lvDrawTitle()}
 let acc=0,last=0;function loop(t){if(btnLow&&!G.running&&!G.paused){btnLow=false;$('menub').style.top=$('snd').style.top='4px';if($('pauseb'))$('pauseb').style.top='4px'}if(typeof pollGamepad==='function'&&!G.running)pollGamepad(); // Wave 2: Start can resume while paused
 const dt=Math.min(100,t-last||16);last=t;acc+=dt;if(away())acc=0;while(acc>=16.67){if(G.running)update();else if(G.parts)G.parts=G.parts.filter(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.3;p.l-=.01;return p.l>0});VIS.step();acc-=16.67}draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
@@ -1381,7 +1381,10 @@ function updFinale(){const F=G.finale;if(!F||!F.active)return;const d=G.d;
  if(F.dancing&&F.danceBeat%10===0){const c=pickA(F.chutes);F.notes.push({x:c.x+R(-6,6),y:c.y-30,l:1,vy:-.8});F.notes.push({x:d.x+d.w/2+R(-10,10),y:d.y-16,l:1,vy:-.9})}
  F.notes=F.notes.filter(q=>{q.y+=q.vy;q.l-=.02;return q.l>0});
  if(F.dancing&&F.danceBeat%30===0)beep(pickA([659,784,880,1046]),.09,'triangle',0,.05);
- if(F.pt>=LV_DANCE&&!G.lvTrans){if(F.champ){F.active=false;F.done=true;champion();return}F.phase='curtain';lvBegin('finale')}}
+ // WO-DC-DANCE-WAIT-LANDING: fade only once every parachuter has landed + exactly 2.0 s (120 frames); 8 s (480 frames) hard cap; no parachuters = old 3 s timing
+ const ch=F.chutes||[],all=!ch.length||ch.every(c=>c.landed);if(all&&F.landAll==null)F.landAll=F.pt;
+ const go=ch.length?((all&&F.pt>=F.landAll+120)||F.pt>=480):F.pt>=LV_DANCE;
+ if(go&&!G.lvTrans){if(F.champ){F.active=false;F.done=true;champion();return}F.phase='curtain';lvBegin('finale')}}
 // EGL-65: after a boss clear or the parachute bonus, replay the same dance party (startFinale) before the existing fade / card / fade-in
 function startPostDance(sec,champ){if(G.finale&&G.finale.active)return;startFinale({x:G.camX+VW+900,w:60,sec:sec||G.cur});const F=G.finale;F.post=true;F.bossNext=false;F.champ=!!champ;F.lo=G.camX+8}
 function endFinale(){const F=G.finale;if(!F||!F.active)return;F.active=false;F.timer=0;F.done=true;

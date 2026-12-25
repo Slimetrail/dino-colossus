@@ -968,7 +968,7 @@ function w2DrawFinaleWorld() {
       const c = chutes[i];
       if (!c || !Number.isFinite(c.x) || !Number.isFinite(c.y)) continue;
       const kind = c.type || c.chute || c.kind || (i % 2 ? "hide" : "fern");
-      const landed = Boolean(c.landed || (fin.dancing && c.y >= baseY - 36));
+      const landed = Boolean(c.landed); // WO-DC-DANCE-WAIT-LANDING: a cave person dances only once it has touched the ground
       if (landed) {
         anyLanded = true;
         w2DrawFoldedChute(c.x, baseY, kind);

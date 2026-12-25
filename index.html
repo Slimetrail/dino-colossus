@@ -1,7 +1,7 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'">
 <meta name="build" content="35">
-<title>Dino Colossus</title><meta name="theme-color" content="#1c1712"><link rel="stylesheet" href="slimesplash/splash.css?v=40"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><style>
+<title>Dino Colossus</title><meta name="theme-color" content="#1c1712"><link rel="stylesheet" href="slimesplash/splash.css?v=41"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><style>
 html,body{margin:0;height:100%;overflow:hidden;background:#1b1b2f;font-family:'Courier New',monospace;font-weight:bold;touch-action:none;user-select:none;-webkit-user-select:none}
 /* t2785u: in portrait, rotate the whole page 90deg so the landscape layout fills the screen. No turn-your-phone notice. */
 @media (orientation:portrait){
@@ -235,6 +235,77 @@ body.desktop-mode #bl,body.desktop-mode #br,body.desktop-mode #bj,body.desktop-m
 #pauseb.hide{display:none!important}
 /* WO-DC-V34-UI-HUD-FIX (Low #10): Top-10 initials OK button meets the 44 px touch floor */
 #iniSave{min-height:44px!important;box-sizing:border-box}
+
+/* ===== WO-DC-PAINTED-MENU part 1: painted frames (border-image, 2x art in ui/frames) + painted icons (ui/icons) ===== */
+:root{--dc-menu-bg:url(ui/menu-bg-landscape.webp)}
+/* Menu background hook: Art · Landscape's background drops in by setting --dc-menu-bg (e.g. url(ui/bg/menu.webp)) on :root or #start.
+   Unset, the first layer is fully transparent and the current carved-stone background shows unchanged. */
+#start{background-image:var(--dc-menu-bg,linear-gradient(transparent,transparent)),var(--stone-tex),radial-gradient(ellipse at 50% 30%,#3a3026 0,#241d17 55%,#14100c 100%);background-size:cover,auto,auto;background-position:center,0 0,center;background-repeat:no-repeat,repeat,no-repeat}
+/* big frame: slice 40 44 40 44 fill, width 20px 22px 20px 22px */
+.big,#howbtns .big,#ppanel .big{border-style:solid!important;border-color:transparent!important;border-width:11px 16px!important;border-radius:0!important;
+ border-image:url(ui/frames/btn_big_normal.png) 40 44 40 44 fill / 20px 22px 20px 22px stretch!important;background:none!important;box-shadow:none!important;
+ padding:0 6px!important;min-height:46px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:6px;color:var(--st-text)!important}
+.big:active,#howbtns .big:active,#ppanel .big:active{border-image:url(ui/frames/btn_big_pressed.png) 40 44 40 44 fill / 20px 22px 20px 22px stretch!important;transform:none!important}
+#go,.big#go{color:#f6d98a!important;text-shadow:0 2px 0 #000a}
+#cont{color:#f6d98a!important}
+#readb,#stopb{color:var(--st-text)!important;text-shadow:0 2px 0 #000a!important}
+#pauseResume{color:#f6d98a!important}
+#cont small{font-size:12px}
+#cont{flex-wrap:wrap}
+/* small frame: slice 30 34 30 34 fill, width 15px 17px 15px 17px */
+.sm,#srow .sm,#diffs .sm,#dtabs button{border-style:solid!important;border-color:transparent!important;border-width:8px 11px!important;border-radius:0!important;
+ border-image:url(ui/frames/btn_small_normal.png) 30 34 30 34 fill / 15px 17px 15px 17px stretch!important;background:none!important;box-shadow:none!important;
+ padding:0 2px!important;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:5px;color:var(--st-text)!important}
+.sm:active,#dtabs button:active{border-image:url(ui/frames/btn_small_pressed.png) 30 34 30 34 fill / 15px 17px 15px 17px stretch!important;transform:none!important}
+/* square frame: slice 28 30 28 30 fill, width 14px 15px 14px 15px */
+#snd,#menub,#pauseb{border-style:solid!important;border-color:transparent!important;border-width:14px 15px!important;border-radius:0!important;
+ border-image:url(ui/frames/btn_square_normal.png) 28 30 28 30 fill / 14px 15px 14px 15px stretch!important;background:none!important;box-shadow:none!important;
+ width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;padding:0!important;box-sizing:border-box;font-size:0!important;color:transparent!important}
+#snd:active,#menub:active,#pauseb:active,#snd.dc-pressed,#menub.dc-pressed,#pauseb.dc-pressed{border-image:url(ui/frames/btn_square_pressed.png) 28 30 28 30 fill / 14px 15px 14px 15px stretch!important}
+#pauseb{right:calc(max(4px,env(safe-area-inset-right)) + 54px)!important}
+/* selected states stay visible on the painted frame (the frame's fill covers the old gold background) */
+#diffs .sm[aria-pressed=true],#dtabs button.on,#calmb[aria-pressed=true]{outline:3px solid var(--st-gold-hi)!important;outline-offset:-6px;color:#f6d98a!important;background:none!important;box-shadow:none!important}
+/* painted icons: drawn by ::before so label text stays real text and JS label rewrites (CONTINUE, PLAY AGAIN, Calm ON/OFF) keep the icon */
+.dc-i::before{content:"";flex:0 0 auto;display:inline-block;width:24px;height:24px;background:var(--dc-ico) center/contain no-repeat;pointer-events:none}
+.sm.dc-i::before,#dtabs button.dc-i::before,.dc-i.dc-i-sm::before{width:20px;height:20px}
+#snd::before,#menub::before,#pauseb::before{content:"";display:block;width:24px;height:24px;background:var(--dc-ico) center/contain no-repeat;pointer-events:none}
+#snd{--dc-ico:url(ui/icons/sound_on.png)}#snd.dc-snd-off{--dc-ico:url(ui/icons/sound_off.png)}
+#menub,#quitYes,#pauseTitle{--dc-ico:url(ui/icons/home.png)}
+#pauseb{--dc-ico:url(ui/icons/pause.png)}
+#cont,#quitNo{--dc-ico:url(ui/icons/play.png)}
+#pauseResume{--dc-ico:url(ui/icons/resume.png)}
+#pauseRestart{--dc-ico:url(ui/icons/restart.png)}
+#instb{--dc-ico:url(ui/icons/install.png)}
+#dressb,#dress h2{--dc-ico:url(ui/icons/dress_up.png)}
+#howb{--dc-ico:url(ui/icons/how_to_play.png)}
+#topb,#sB p:has(> #best){--dc-ico:url(ui/icons/top10_trophy.png)}
+#calmb{--dc-ico:url(ui/icons/calm.png)}
+#optb,#opts h2{--dc-ico:url(ui/icons/settings_gear.png)}
+#contYes{--dc-ico:url(ui/icons/yes.png)}
+#contNo{--dc-ico:url(ui/icons/no.png)}
+#optx,#dressx,#iniSave{--dc-ico:url(ui/icons/done_ok.png)}
+#readb{--dc-ico:url(ui/icons/read_aloud.png)}
+#stopb{--dc-ico:url(ui/icons/stop.png)}
+label[for=volm]{--dc-ico:url(ui/icons/music.png)}
+label[for=vols]{--dc-ico:url(ui/icons/sound_effects.png)}
+#dtabs button[data-t=c]{--dc-ico:url(ui/icons/dress_colors.png)}
+#dtabs button[data-t=h]{--dc-ico:url(ui/icons/dress_hats.png)}
+#dtabs button[data-t=g]{--dc-ico:url(ui/icons/dress_glasses.png)}
+#dtabs button[data-t=k]{--dc-ico:url(ui/icons/dress_capes.png)}
+#dtabs button[data-t=r]{--dc-ico:url(ui/icons/dress_trails.png)}
+#dtabs button[data-t=p]{--dc-ico:url(ui/icons/dress_pets.png)}
+#dtabs button[data-t=s]{--dc-ico:url(ui/icons/dress_skins.png)}
+#opts h2.dc-i,#dress h2.dc-i,label.dc-i,#sB p.dc-i{display:inline-flex;align-items:center;gap:6px}
+label.dc-i::before{width:24px;height:24px}
+/* painted frames: keep the start menu inside short landscape phones (the frame border draws at the mapped border-image-width; layout border is thinner so the dark inner part of the slice sits under the padding) */
+@media (orientation:landscape) and (max-height:460px),(orientation:portrait) and (max-width:460px){
+ #start .big{margin-top:2px!important}#srow{gap:4px}#srow .sm{margin-top:2px!important}#sB{padding-bottom:50px}
+ #start #sL{margin-bottom:-4px}
+}
+/* pressed frames must beat the ID-scoped normal-frame selectors above (#srow .sm, #diffs .sm, #howbtns .big, #ppanel .big) */
+.big:active,#start .big:active,#howbtns .big:active,#ppanel .big:active,#contq .big:active,#quitq .big:active,#opts .big:active,#dress .big:active,#end .big:active,.big.dc-pressed,#start .big.dc-pressed,#howbtns .big.dc-pressed,#ppanel .big.dc-pressed,#contq .big.dc-pressed,#quitq .big.dc-pressed,#opts .big.dc-pressed,#dress .big.dc-pressed,#end .big.dc-pressed{border-image:url(ui/frames/btn_big_pressed.png) 40 44 40 44 fill / 20px 22px 20px 22px stretch!important}
+.sm:active,#srow .sm:active,#diffs .sm:active,#start .sm:active,#dtabs button:active,.sm.dc-pressed,#srow .sm.dc-pressed,#diffs .sm.dc-pressed,#start .sm.dc-pressed,#dtabs button.dc-pressed{border-image:url(ui/frames/btn_small_pressed.png) 30 34 30 34 fill / 15px 17px 15px 17px stretch!important}
+#snd:active,#menub:active,#pauseb:active,#snd.dc-pressed,#menub.dc-pressed,#pauseb.dc-pressed{border-image:url(ui/frames/btn_square_pressed.png) 28 30 28 30 fill / 14px 15px 14px 15px stretch!important}
 </style><script>
 /* t2785u: expose the landscape game size while the page is CSS-rotated in portrait, and remap client coordinates. */
 (function(){
@@ -268,13 +339,153 @@ body.desktop-mode #bl,body.desktop-mode #br,body.desktop-mode #bj,body.desktop-m
  Object.defineProperty(window,'DCVIEW',{value:{get rot(){return rot()},get W(){return wh().w},get H(){return wh().h},map:map,rect:rect}});
 })();
 </script></head><body>
-<script src="slimesplash/splash.js?v=40" data-base="slimesplash/" data-sound="1" data-keep-above="#updb,#updfail"></script>
+<script>/* WO-AUDIO-PAUSE-ON-BACKGROUND begin */
+/* WO-AUDIO-PAUSE-ON-BACKGROUND: pause all game audio/video while the app is in the background, resume on return.
+   Hooks: visibilitychange (hidden/visible) and pagehide/pageshow.
+   Only resumes what this handler paused; never unmutes; never resumes something the game or user had already stopped. */
+(function () {
+  "use strict";
+  if (window.__audioBgPause) return;
+  var ctxs = [];
+  // Record every AudioContext the game creates (including ones created later).
+  ["AudioContext", "webkitAudioContext"].forEach(function (name) {
+    var Orig = window[name];
+    if (typeof Orig !== "function") return;
+    var Wrapped = function () {
+      var c = Reflect.construct(Orig, arguments, new.target || Wrapped);
+      ctxs.push(c);
+      return c;
+    };
+    Wrapped.prototype = Orig.prototype;
+    try { Object.setPrototypeOf(Wrapped, Orig); } catch (e) {}
+    window[name] = Wrapped;
+  });
+
+  var media = [];
+  function note(m) { if (m && media.indexOf(m) < 0) media.push(m); }
+  try {
+    var OrigAudio = window.Audio;
+    if (typeof OrigAudio === "function") {
+      var WA = function () { var m = Reflect.construct(OrigAudio, arguments, new.target || WA); note(m); return m; };
+      WA.prototype = OrigAudio.prototype;
+      try { Object.setPrototypeOf(WA, OrigAudio); } catch (e) {}
+      window.Audio = WA;
+    }
+  } catch (e) {}
+  try {
+    var MP = HTMLMediaElement.prototype, origPlay = MP.play;
+    MP.play = function () {
+      note(this);
+      // A play() while we hold audio paused (game cue change, splash advancing) must not sound in the background.
+      if (away) {
+        var el = this;
+        if (released.indexOf(el) >= 0) released.splice(released.indexOf(el), 1);
+        var pr = origPlay.apply(this, arguments);
+        var hold = function () { if (away) pauseMedia(el); };
+        if (pr && pr.then) pr.then(hold, function () {}); else hold();
+        return pr;
+      }
+      return origPlay.apply(this, arguments);
+    };
+    var origPause = MP.pause;
+    MP.pause = function () {
+      // The game/splash stopped this element itself while we were away: do not restart it on return.
+      if (away && !internal && pausedMedia.indexOf(this) >= 0 && released.indexOf(this) < 0) released.push(this);
+      return origPause.apply(this, arguments);
+    };
+  } catch (e) {}
+
+  var away = false;          // we are holding audio paused
+  var hiddenByVis = false;   // document hidden (visibilitychange)
+  var hiddenByPage = false;  // pagehide without a later pageshow
+  var pausedCtx = [];
+  var pausedMedia = [];
+  var released = [];
+  var internal = false;
+
+  function mediaAll() {
+    var list = media.slice();
+    try {
+      var dom = document.querySelectorAll("audio,video");
+      for (var i = 0; i < dom.length; i++) if (list.indexOf(dom[i]) < 0) list.push(dom[i]);
+    } catch (e) {}
+    return list;
+  }
+  function pauseMedia(m) {
+    if (!m || m.paused || m.ended) return;
+    if (pausedMedia.indexOf(m) < 0) pausedMedia.push(m);
+    internal = true;
+    try { m.pause(); } catch (e) {}
+    internal = false;
+  }
+  function suspendCtx(c) {
+    if (!c || c.state !== "running") return;
+    if (pausedCtx.indexOf(c) >= 0) return;
+    pausedCtx.push(c);
+    try { var p = c.suspend(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+  }
+  function sweep() {
+    for (var i = 0; i < ctxs.length; i++) suspendCtx(ctxs[i]);
+    var ms = mediaAll();
+    for (var j = 0; j < ms.length; j++) pauseMedia(ms[j]);
+  }
+  // While away, anything that starts playing (a cue change, a splash clip advancing) is paused too.
+  function onPlay(e) {
+    if (!away) return;
+    var t = e.target;
+    if (t && (t instanceof HTMLMediaElement)) pauseMedia(t);
+  }
+  document.addEventListener("play", onPlay, true);
+
+  function goAway() {
+    if (away) { sweep(); return; }   // double hide: just re-sweep, keep the original record
+    away = true;
+    pausedCtx = [];
+    pausedMedia = [];
+    sweep();
+    // catch async starts (play() promises resolving just after the hide)
+    setTimeout(function () { if (away) sweep(); }, 0);
+    setTimeout(function () { if (away) sweep(); }, 300);
+  }
+  function comeBack() {
+    if (!away) return;
+    if (hiddenByVis || hiddenByPage || document.hidden) return; // still away by the other signal
+    away = false;
+    var cs = pausedCtx; pausedCtx = [];
+    var ms = pausedMedia; pausedMedia = [];
+    var rel = released; released = [];
+    cs.forEach(function (c) {
+      if (c.state === "suspended" || c.state === "interrupted") {
+        try { var p = c.resume(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+      }
+    });
+    ms.forEach(function (m) {
+      if (!m.paused || m.ended) return;
+      if (rel.indexOf(m) >= 0) return;
+      // If the game moved this element on (e.g. splash finished it) leave it alone.
+      try { var p = m.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+    });
+  }
+
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden" || document.hidden) { hiddenByVis = true; goAway(); }
+    else { hiddenByVis = false; comeBack(); }
+  });
+  window.addEventListener("pagehide", function () { hiddenByPage = true; goAway(); });
+  window.addEventListener("pageshow", function () { hiddenByPage = false; comeBack(); });
+
+  window.__audioBgPause = {
+    isAway: function () { return away; },
+    held: function () { return { ctx: pausedCtx.length, media: pausedMedia.length }; }
+  };
+})();
+/* WO-AUDIO-PAUSE-ON-BACKGROUND end */</script><script src="slimesplash/splash.js?v=41" data-base="slimesplash/" data-sound="1" data-keep-above="#updb,#updfail"></script>
 <div id="sap"></div><canvas id="c"></canvas>
 <button id="snd" style="position:fixed;top:4px;right:4px;z-index:6;font-size:18px;background:#0008;border:0;border-radius:6px;padding:3px 6px;color:#fff">🔊</button><button id="menub" type="button" aria-label="menu" style="position:fixed;top:4px;right:52px;z-index:3;font-size:18px;background:#0008;border:0;border-radius:6px;padding:3px 6px;color:#fff">🏠</button><button id="pauseb" class="hide" type="button" aria-label="Pause" title="Pause (P / Esc)">⏸</button><div id="hud"><span>⭐<b id="score">0</b></span><span id="hearts"></span><span id="belly"></span><span id="goal"></span><span>💎<b id="gems">0</b></span><span>🗺️<b id="sec">1</b></span></div>
 <button class="cb" id="bl">◀</button><button class="cb" id="br">▶</button><button class="cb" id="bj">JUMP</button><button class="cb hide" id="bp"></button><button class="cb hide" id="ba" type="button"></button><button id="bs" class="hide">swap power</button>
 <div id="start" class="ov"><div id="sL"><div id="slogo" style="font-size:54px">🦖🌋</div><h1>Dino Colossus</h1></div><div id="sR">
 <p id="lastrun" class="hide" style="background:#0004;border-radius:10px;padding:4px 10px"></p><p id="starth">Pick your dino:</p><div id="dinos"></div><div id="dname" style="font-size:14px;margin-top:4px"></div>
-<div id="diffs" style="margin-top:6px"><button type="button" class="sm" data-d="easy" style="border:3px solid transparent;margin:2px">Easy</button><button type="button" class="sm" data-d="medium" style="border:3px solid transparent;margin:2px">Medium</button><button type="button" class="sm" data-d="hard" style="border:3px solid transparent;margin:2px">Hard</button></div></div><div id="sB"><p>🏆 Best (<span id="bestd">MEDIUM</span>): <b id="best">0</b></p><button class="big hide" id="cont" type="button" style="background:#1e88e5;box-shadow:0 6px #0d47a1;line-height:1.15">▶ CONTINUE</button><button class="big" id="go">PLAY</button><button class="big" id="instb" style="background:#ff9800;box-shadow:0 6px #b35c00;font-size:20px;padding:10px 26px">📲 Install app</button><div id="insth" class="hide" style="font-size:13px;max-width:320px;margin-top:6px;background:#0004;border-radius:10px;padding:6px 10px"></div><div id="srow"><button class="sm" id="dressb" type="button">👕 Dress up</button><button class="sm" id="howb">❓ How to play</button><button class="sm" id="topb">🏆 Top 10</button><button class="sm" id="calmb" type="button">✨ Calm: OFF</button><button class="sm" id="optb" type="button" style="background:#00897b;min-height:48px">⚙️ Sound</button></div><p id="ver" style="font-size:11px;opacity:.7;margin:4px 0 0">Build 31 · Version 8 (v35) · Designed and created by SlimeTrail Productions</p></div></div>
+<div id="diffs" style="margin-top:6px"><button type="button" class="sm" data-d="easy" style="border:3px solid transparent;margin:2px">Easy</button><button type="button" class="sm" data-d="medium" style="border:3px solid transparent;margin:2px">Medium</button><button type="button" class="sm" data-d="hard" style="border:3px solid transparent;margin:2px">Hard</button></div></div><div id="sB"><p>🏆 Best (<span id="bestd">MEDIUM</span>): <b id="best">0</b></p><button class="big hide" id="cont" type="button" style="background:#1e88e5;box-shadow:0 6px #0d47a1;line-height:1.15">▶ CONTINUE</button><button class="big" id="go">PLAY</button><button class="big" id="instb" style="background:#ff9800;box-shadow:0 6px #b35c00;font-size:20px;padding:10px 26px">📲 Install app</button><div id="insth" class="hide" style="font-size:13px;max-width:320px;margin-top:6px;background:#0004;border-radius:10px;padding:6px 10px"></div><div id="srow"><button class="sm" id="dressb" type="button">👕 Dress up</button><button class="sm" id="howb">❓ How to play</button><button class="sm" id="topb">🏆 Top 10</button><button class="sm" id="calmb" type="button">✨ Calm: OFF</button><button class="sm" id="optb" type="button" style="background:#00897b;min-height:48px">⚙️ Sound</button></div><p id="ver" style="font-size:11px;opacity:.7;margin:4px 0 0">Build 31 · Version 9 (v35) · Designed and created by SlimeTrail Productions</p></div></div>
 <div id="how" class="ov hide"><h2>How to play</h2><div id="howtxt">
 <p data-say="Hi! You are a big, hungry dino!">🦖 Hi! You are a big, hungry dino!</p>
 <p data-say="Tap the arrows to run. Tap jump to jump.">◀ ▶ Tap the arrows to run. Tap <b>JUMP</b> to jump.</p>
@@ -318,7 +529,7 @@ async function back(){if(!('caches'in window))return false;var ks=(await caches.
   for(var s of src){var r=await c.match(s);if(!r||!r.ok){good=false;break}t=t.split('src="'+s+'"').join('src="'+URL.createObjectURL(new Blob([await r.text()],{type:'text/javascript'}))+'"')}
   if(!good)continue;history.replaceState(null,'',clean());document.open();document.write(t);document.close();window.__dcFellBack=k;return true}return false}
 document.write('<plaintext style="display:none">');back().then(function(d){if(!d)retry()},retry)})();</script>
-<script src="sprites.js?v=40"></script><script src="vis.js?v=40"></script><script src="game.js?v=40"></script><script src="intro.js?v=40"></script>
+<script src="sprites.js?v=41"></script><script src="vis.js?v=41"></script><script src="game.js?v=41"></script><script src="intro.js?v=41"></script>
 <script>if(!window.__dcFB&&(window.__dcBad||typeof G==='undefined'||typeof VIS==='undefined'||typeof SPR==='undefined'||typeof INTRO==='undefined'))location.replace(location.pathname+(location.search?location.search+'&':'?')+'fb=1');</script>
 <button type="button" id="updb" class="hide" style="position:fixed;left:8px;bottom:8px;z-index:40;min-height:48px;padding:8px 14px;font:700 14px system-ui,sans-serif;color:#fff;background:#2e7d32;border:2px solid #fff;border-radius:12px;box-shadow:0 3px 0 #1b4d1f">Update ready — tap to reload</button>
 <script>/* v22 update button (like Starstruck): re-check for a new version on open/focus and every 5 min. The new worker caches every file, then takes over; only then this button appears. Never on the first install, never during a run, never reloads by itself. */
@@ -379,4 +590,32 @@ b.onclick=async()=>{if(dp){dp.prompt();const r=await dp.userChoice;dp=null;if(r.
 (function(){var pb=document.getElementById('pauseb'),mb=document.getElementById('menub');if(!pb||!mb)return;
 function sync(){var t=mb.style.top||'4px';if(pb.style.top!==t)pb.style.top=t}
 sync();if(window.MutationObserver)new MutationObserver(sync).observe(mb,{attributes:true,attributeFilter:['style']});
-setInterval(sync,250);addEventListener('resize',sync)})();</script></body></html>
+setInterval(sync,250);addEventListener('resize',sync)})();</script><script>/* WO-DC-PAINTED-MENU part 1: swap mapped button/heading emoji for painted icons (CSS ::before). Labels stay real text.
+   Decorative emoji (title logo, How to play paragraphs, star counts, HUD) are not touched. Re-runs when JS rewrites a label (CONTINUE, Calm ON/OFF). */
+(function(){
+ var MAP=[['#snd',''],['#menub',''],['#pauseb',''],['#cont','\u25B6'],['#instb','\uD83D\uDCF2'],['#dressb','\uD83D\uDC55'],['#howb','\u2753'],['#topb','\uD83C\uDFC6'],
+  ['#calmb','\u2728\uD83C\uDF19'],['#optb','\u2699'],['#contYes','\u2705'],['#contNo','\u274C'],['#quitYes','\uD83C\uDFE0'],['#quitNo','\u25B6'],
+  ['#readb','\uD83D\uDD0A'],['#stopb','\u23F9'],['#optx','\u2714'],['#dressx','\u2714'],['#iniSave','\u2714'],['#pauseResume','\u25B6'],['#pauseRestart','\u21BB'],['#pauseTitle','\uD83C\uDFE0'],
+  ['#opts h2','\u2699'],['#dress h2','\uD83D\uDC55'],['label[for=volm]','\uD83C\uDFB5'],['label[for=vols]','\uD83D\uDCA5'],['#sB p:has(> #best)','\uD83C\uDFC6'],
+  ['#dtabs button[data-t=c]','\uD83C\uDFA8'],['#dtabs button[data-t=h]','\uD83C\uDFA9'],['#dtabs button[data-t=g]','\uD83D\uDD76'],['#dtabs button[data-t=k]','\uD83E\uDDB8'],
+  ['#dtabs button[data-t=r]','\u2728'],['#dtabs button[data-t=p]','\uD83D\uDC23'],['#dtabs button[data-t=s]','\uD83E\uDD96']];
+ var busy=false;
+ function strip(el,em){
+  var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),n,first=null;
+  while((n=w.nextNode())){if(n.nodeValue.trim()){first=n;break}}
+  if(!first)return;
+  var v=first.nodeValue,t=v.replace(/^\s+/,'');
+  if(em){var ch=Array.from(t)[0];if(ch&&em.indexOf(ch)>=0){t=t.slice(ch.length).replace(/^\uFE0F/,'').replace(/^\s+/,'');first.nodeValue=t}}
+ }
+ function run(){busy=true;try{MAP.forEach(function(m){document.querySelectorAll(m[0]).forEach(function(el){strip(el,m[1]);el.classList.add('dc-i')})});
+  var s=document.getElementById('snd');if(s){var off=s.classList.contains('dc-snd-off');s.setAttribute('aria-label',off?'Sound off':'Sound on')}}finally{busy=false}}
+ run();
+ new MutationObserver(function(){if(!busy)run()}).observe(document.body,{subtree:true,childList:true,characterData:true});
+})();
+</script>
+<script>/* WO-DC-PAINTED-MENU part 1: touch presses do not always set :active, so mirror the press with .dc-pressed (same pressed frame). Visual only; no handler or behaviour change. */
+(function(){var cur=null;function clear(){if(cur){cur.classList.remove('dc-pressed');cur=null}}
+document.addEventListener('pointerdown',function(e){var b=e.target.closest&&e.target.closest('button');clear();if(b){cur=b;b.classList.add('dc-pressed')}},true);
+addEventListener('pointerup',clear,true);addEventListener('pointercancel',clear,true);addEventListener('blur',clear);})();
+</script>
+</body></html>

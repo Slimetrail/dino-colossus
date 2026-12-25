@@ -1,8 +1,8 @@
 // Dino Colossus — offline service worker (Wave 2, Build 31, WO-DC-WAVE2-D).
 // Network-first for navigations (./, index.html), version.json, and game *.js so phones never serve stale HTML/JS;
 // cache-first for static art/audio (assets-v2/, icons/, sounds/, slimesplash/) with 100% offline fallback.
-const VER = "40";
-const CACHE = "dinocol-v40";
+const VER = "41";
+const CACHE = "dinocol-v41";
 const OWN_CACHE = /^dinocol-/;
 
 // Every runtime file of the v35 build. Query strings (?v=35, ?v=1) are ignored on lookup, so entries carry no query.
@@ -99,6 +99,40 @@ const PRECACHE = [
   "./assets-v2/v33-no8bit/entities/dc_v33_entities_manifest.json",
   "./assets-v2/v33-no8bit/player-anim/dc_v33_player_anim_sheet.webp",
   "./assets-v2/v33-no8bit/player-anim/dc_v33_player_anim_manifest.json",
+  "./ui/frames/btn_big_normal.png",
+  "./ui/frames/btn_big_pressed.png",
+  "./ui/frames/btn_small_normal.png",
+  "./ui/frames/btn_small_pressed.png",
+  "./ui/frames/btn_square_normal.png",
+  "./ui/frames/btn_square_pressed.png",
+  "./ui/icons/calm.png",
+  "./ui/icons/done_ok.png",
+  "./ui/icons/dress_capes.png",
+  "./ui/icons/dress_colors.png",
+  "./ui/icons/dress_glasses.png",
+  "./ui/icons/dress_hats.png",
+  "./ui/icons/dress_pets.png",
+  "./ui/icons/dress_skins.png",
+  "./ui/icons/dress_trails.png",
+  "./ui/icons/dress_up.png",
+  "./ui/icons/home.png",
+  "./ui/icons/how_to_play.png",
+  "./ui/icons/install.png",
+  "./ui/icons/music.png",
+  "./ui/icons/no.png",
+  "./ui/icons/pause.png",
+  "./ui/icons/play.png",
+  "./ui/icons/read_aloud.png",
+  "./ui/icons/restart.png",
+  "./ui/icons/resume.png",
+  "./ui/icons/settings_gear.png",
+  "./ui/icons/sound_effects.png",
+  "./ui/icons/sound_off.png",
+  "./ui/icons/sound_on.png",
+  "./ui/icons/stop.png",
+  "./ui/icons/top10_trophy.png",
+  "./ui/icons/yes.png",
+  "./ui/menu-bg-landscape.webp",
 ];
 
 // All-or-nothing precache on install, then activate immediately via skipWaiting().
