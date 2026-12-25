@@ -65,7 +65,7 @@ function spr(c,x,y,s,flip){ctx.save();ctx.imageSmoothingEnabled=false;if(flip){c
 // Static inline descriptors (pixel rects measured from the delivered PNGs). No manifest JSON is fetched at runtime,
 // so dist/ bundles that omit review manifests never 404. Images load async; until decoded (or if one fails) every
 // lookup returns null and callers keep the v30 procedural drawing, so frame 1 never throws.
-const W2_SKIN_SHEET={file:'assets-v2/skins/dc_skins_20_sheet.png',w:2100,h:2224};
+const W2_SKIN_SHEET={file:'assets-v2/skins/dc_skins_20_sheet.webp',w:2100,h:2224};
 // 20 earned cosmetic-only full-body skins, tiers 1-5 (skins_v2_manifest.json order). rect = [x,y,w,h] of the dino art.
 const W2_SKINS=[
  {i:1,id:'skin.moss',n:'Jungle Moss Camo',tier:1,rect:[76,217,317,183]},
@@ -91,12 +91,12 @@ const W2_SKINS=[
 ];
 // 6 starters = the 6 v30 playable dinos (their own default full-body look, drawn procedurally as in v30)
 const W2_STARTERS=[{i:0,id:'starter.rexy',n:'Rexy'},{i:1,id:'starter.blue',n:'Blue'},{i:2,id:'starter.rosie',n:'Rosie'},{i:3,id:'starter.bronto',n:'Bronto'},{i:4,id:'starter.sunny',n:'Sunny'},{i:5,id:'starter.purps',n:'Purps'}];
-const W2_HUMAN_SHEET={file:'assets-v2/chars/silly_human_prehistoric_sheet.png',w:1400,h:800};
+const W2_HUMAN_SHEET={file:'assets-v2/chars/silly_human_prehistoric_sheet.webp',w:1400,h:800};
 // strictly prehistoric cave people: row 1 regular cast (A-D), row 2 hidden Silly Cave-Person subtle tells T1-T4
 const W2_HUMANS={regular:[[119,103,113,273],[469,105,113,271],[820,98,110,278],[1170,118,110,258]],silly:[[103,465,144,279],[449,473,151,271],[800,505,149,214],[1176,465,98,279]]};
-const W2_BOSS_SHEET={file:'assets-v2/chars/dino_boss_multiframe_sheet.png',w:1400,h:900};
+const W2_BOSS_SHEET={file:'assets-v2/chars/dino_boss_multiframe_sheet.webp',w:1400,h:900};
 const W2_BOSS={run:[[43,70,274,168],[396,73,269,165],[744,74,272,164],[1106,63,249,175]],react:[[104,290,274,253],[568,376,263,166],[1047,328,225,214]],boss:[[97,646,164,209],[429,686,202,169],[769,698,221,157],[1108,631,243,224]]};
-const W2_ICON_SHEET={file:'assets-v2/ui/dc_ui_icons_atlas.png',w:1152,h:640};
+const W2_ICON_SHEET={file:'assets-v2/ui/dc_ui_icons_atlas.webp',w:1152,h:640};
 const W2_ICONS={heart:[41,48,111,104],egg:[247,37,82,110],star:[423,31,114,110],pause:[635,39,74,102],herbivore:[806,33,116,114],carnivore:[994,29,124,123],
  lock:[48,232,96,117],speed:[243,234,90,116],belly:[435,234,90,116],flame:[627,234,90,116],meteor:[819,234,90,116],tar:[1011,234,90,116],
  magnet:[147,434,90,116],tornado:[339,434,90,116],glide:[531,434,90,116],stink:[723,434,90,116],miniherd:[915,434,90,116]};
@@ -148,8 +148,9 @@ if(Array.isArray(SPR.dino))SPR.dino.forEach((pair,idx)=>{if(pair&&pair[0])pair[0
 function w2BindBossSprites(){if(!Array.isArray(SPR.boss))return;
  SPR.boss.forEach((pair,idx)=>{if(!pair||!pair[0])return;pair[0].__w2BossIdx=idx;if(pair[1])pair[1].__w2BossIdx=idx;
   const fam=W2_BOSS_FAMILY_BY_NUM[idx+1]||'F1';
-  const frames=SPR.w2BossFamilyFrames?SPR.w2BossFamilyFrames(fam):(W2.bossFamC&&W2.bossFamC[fam])||(W2.bossC&&W2.bossC.boss);
-  if(!frames||!frames.length)return;
+  const spec=SPR.w2BossSpeciesFramesFor?SPR.w2BossSpeciesFramesFor(idx+1):null;
+  const frames=spec||(SPR.w2BossFamilyFrames?SPR.w2BossFamilyFrames(fam):(W2.bossFamC&&W2.bossFamC[fam])||null);
+  if(!frames||!frames.length){delete pair[0].__w2Art;if(pair[1])delete pair[1].__w2Art;return}
   w2AttachArt(pair[0],frames[0],0.5,1,1.22,0,true);
   if(pair[1])w2AttachArt(pair[1],frames[2]||frames[1]||frames[0],0.5,1,1.22,1,true)})}
 const w2sprV30=spr;
@@ -186,7 +187,7 @@ spr=function(c,x,y,s,flip){
  return w2sprV30(c,x,y,s,flip)};
 
 // ---------- WO-DC-WAVE2-PARACHUTE-AND-BOSS-VIS (t2888u/t2889u): 8 Distinct Boss Families Atlas ----------
-const W2_BOSS_FAM_SHEET = { file: "assets-v2/chars/dino_boss_families_sheet.png", w: 1400, h: 1800, cols: 4, rows: 6 };
+const W2_BOSS_FAM_SHEET = { file: "assets-v2/chars/dino_boss_families_sheet.webp", w: 1400, h: 1800, cols: 4, rows: 6 };
 const W2_BOSS_FAM_ROWS = ["F3", "F4", "F5", "F6", "F7", "F8"];
 // Canonical 20-boss family map (specs/dc-boss-variety.md Part 1, reconciled by Aphrodite)
 const W2_BOSS_FAMILY_BY_NUM = {
@@ -224,9 +225,9 @@ SPR.w2BossFamily = (b) => {
 
 SPR.w2BossFamilyFrames = (fam) => {
   if (W2.bossFamC && W2.bossFamC[fam] && W2.bossFamC[fam].length) return W2.bossFamC[fam];
-  if (fam === "F2" && W2.bossC && W2.bossC.run && W2.bossC.run.length) return W2.bossC.run;
-  if (W2.bossC && W2.bossC.boss && W2.bossC.boss.length) return W2.bossC.boss;
-  if (W2.bossFamC) { for (const k of W2_BOSS_FAM_ROWS) if (W2.bossFamC[k] && W2.bossFamC[k].length) return W2.bossFamC[k]; }
+  if (fam === "F1" && W2.bossC && W2.bossC.run && W2.bossC.run.length) return W2.bossC.run;
+  if (fam === "F2" && W2.bossC && W2.bossC.boss && W2.bossC.boss.length) return W2.bossC.boss;
+  /* F3-F8 resolve only to their own family row; if it is missing, return null so the boss keeps its own legacy sprite instead of the Triceratops frames */
   return null;
 };
 
@@ -234,7 +235,8 @@ const w2BossFramePrev = SPR.w2BossFrame;
 SPR.w2BossFrame = (b) => {
   if (!b) return null;
   const fam = SPR.w2BossFamily(b);
-  const frames = SPR.w2BossFamilyFrames(fam);
+  const spec = SPR.w2BossSpeciesFrames ? SPR.w2BossSpeciesFrames(b) : null;
+  const frames = spec || SPR.w2BossFamilyFrames(fam);
   if (frames && frames.length) {
     const enraged = Boolean(b.enraged || (b.phase >= 2) || (b.stage >= 3) || (b.hp > 0 && b.max > 0 && b.hp / b.max <= 0.5));
     if (b.vuln || b.gone || enraged) return frames[3] || frames[0];
@@ -242,14 +244,54 @@ SPR.w2BossFrame = (b) => {
     if (b.mode === "charge" || b.mode === "dive" || b.mode === "lunge" || b.mode === "spit" || b.mode === "slam") return frames[2] || frames[0];
     return frames[0];
   }
+  if (fam !== "F2") return null;
   return typeof w2BossFramePrev === "function" ? w2BossFramePrev(b) : null;
 };
 
+// ---------- WO-DC-BOSS-SPECIES-WIRE: species sheet for 11 bosses, looked up by boss number BEFORE the family lookup ----------
+// 11 rows x 4 cells of 350x300 (col 0 idle, 1 telegraph, 2 strike, 3 enrage/stagger), baseline y=279, facing left like the family atlas.
+// Families still drive all behaviour; this only picks the picture. If the sheet fails or a cell is empty, that boss keeps its family art.
+const W2_BOSS_SPECIES_SHEET = { file: "assets-v2/chars/dino_boss_species_sheet.webp", w: 1400, h: 3300, cellW: 350, cellH: 300, cols: 4 };
+const W2_BOSS_SPECIES_ROW = { 6: 0, 8: 1, 9: 2, 10: 3, 11: 4, 13: 5, 14: 6, 16: 7, 17: 8, 18: 9, 19: 10 };
+W2.ready.bossSpecies = false;
+W2.bossSpeciesC = {};
+function w2BossSpeciesCell(im, r, c) {
+  const cw = W2_BOSS_SPECIES_SHEET.cellW, ch = W2_BOSS_SPECIES_SHEET.cellH;
+  const raw = w2Canvas(cw, ch), rx = raw.getContext("2d", { willReadFrequently: true });
+  rx.drawImage(im, c * cw, r * ch, cw, ch, 0, 0, cw, ch);
+  const d = rx.getImageData(0, 0, cw, ch).data;
+  let x0 = cw, y0 = ch, x1 = -1, y1 = -1;
+  for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) if (d[(j * cw + i) * 4 + 3] > 24) { if (i < x0) x0 = i; if (i > x1) x1 = i; if (j < y0) y0 = j; if (j > y1) y1 = j; }
+  if (x1 < 0) return null;
+  const t = w2Canvas(x1 - x0 + 1, y1 - y0 + 1);
+  t.getContext("2d").drawImage(raw, x0, y0, t.width, t.height, 0, 0, t.width, t.height);
+  return w2Rim(t, "#fff6dc", 2);
+}
+w2Load("bossSpecies", W2_BOSS_SPECIES_SHEET.file, (im) => {
+  if (im.naturalWidth !== W2_BOSS_SPECIES_SHEET.w || im.naturalHeight !== W2_BOSS_SPECIES_SHEET.h) { W2.failed.bossSpecies = 1; return; }
+  for (const k in W2_BOSS_SPECIES_ROW) {
+    const r = W2_BOSS_SPECIES_ROW[k], frames = [];
+    for (let c = 0; c < W2_BOSS_SPECIES_SHEET.cols; c++) { const f = w2BossSpeciesCell(im, r, c); if (!f) { frames.length = 0; break; } frames.push(f); }
+    if (frames.length === 4) W2.bossSpeciesC[k] = frames;
+  }
+  w2BindBossSprites();
+});
+function w2BossNumOf(b) {
+  if (typeof b === "number" && Number.isFinite(b)) return (b | 0) + 1;
+  if (!b || typeof b !== "object") return 0;
+  return Number(b.n || (b.T && b.T.n) || ((b.T && Number.isFinite(b.T.i)) ? b.T.i + 1 : 0)) || 0;
+}
+SPR.w2BossSpeciesFramesFor = (num) => {
+  const f = W2.bossSpeciesC && W2.bossSpeciesC[num];
+  return f && f.length === 4 ? f : null;
+};
+SPR.w2BossSpeciesFrames = (b) => SPR.w2BossSpeciesFramesFor(w2BossNumOf(b));
+
 // ---------- WO-DC-WAVE2-POLISH-B: painted starter dinos, little enemy dinos, world props & gold-star coin ----------
-// Loads assets-v2/chars/dino_starters_and_props_sheet.png and reads assets-v2/chars/starters_props_manifest.json
+// Loads assets-v2/chars/dino_starters_and_props_sheet.webp and reads assets-v2/chars/starters_props_manifest.json
 // (content_box + anchors). The inline table below is the same manifest data, used only if the JSON cannot be read,
 // so the painted art still appears offline. Until decoded (or if the sheet fails) the older sprites stay as fallback.
-const PB_SHEET='assets-v2/chars/dino_starters_and_props_sheet.png',PB_MANIFEST='assets-v2/chars/starters_props_manifest.json';
+const PB_SHEET='assets-v2/chars/dino_starters_and_props_sheet.webp',PB_MANIFEST='assets-v2/chars/starters_props_manifest.json';
 const PB_FALLBACK={
  rexy:{cb:[92,96,443,312],ax:.5,ay:1,cat:'starter_dino'},blue:{cb:[683,97,469,311],ax:.5,ay:1,cat:'starter_dino'},
  rosie:{cb:[1278,96,488,312],ax:.5,ay:1,cat:'starter_dino'},bronto:{cb:[1938,76,376,332],ax:.5,ay:1,cat:'starter_dino'},
@@ -286,11 +328,11 @@ SPR.pbThumb=function(i){const c=SPR.pbStarter(i);if(!c)return null;const o=w2Can
 pbStart();
 
 // ---------- WO-DC-3PROPS-WIRE: painted spear hunter, lashed-log wood platform & thatched hut ----------
-// Loads assets-v2/chars/dino_extra_props_sheet.png and reads assets-v2/chars/extra_props_manifest.json
+// Loads assets-v2/chars/dino_extra_props_sheet.webp and reads assets-v2/chars/extra_props_manifest.json
 // (content_box + anchors), same pattern as the POLISH-B starters & props loader above. The inline table is the same
 // manifest data, used only if the JSON cannot be read, so the painted art still appears offline.
 // Until decoded (or if the sheet fails) the older 8-bit sprites stay as the fallback.
-const XP_SHEET='assets-v2/chars/dino_extra_props_sheet.png',XP_MANIFEST='assets-v2/chars/extra_props_manifest.json';
+const XP_SHEET='assets-v2/chars/dino_extra_props_sheet.webp',XP_MANIFEST='assets-v2/chars/extra_props_manifest.json';
 const XP_FALLBACK={
  spear_hunter:{cb:[40,48,300,332],ax:.5,ay:1,face:'right'},
  wood_platform:{cb:[404,44,652,98],ax:.5,ay:0,face:'none'},
@@ -333,7 +375,7 @@ SPR.xpPlatform=function(cx,top,w,h){const c=SPR.xp('wood_platform');if(!c||!(w>0
 xpStart();
 
 // ---------- WO-DC-V33-WIRE-NO8BIT-AND-BOSS-FIX: 28-entity v33-no8bit atlas + 42-frame player-anim atlas ----------
-const V33E_SHEET='assets-v2/v33-no8bit/entities/dc_v33_entities_sheet.png',V33E_MANIFEST='assets-v2/v33-no8bit/entities/dc_v33_entities_manifest.json';
+const V33E_SHEET='assets-v2/v33-no8bit/entities/dc_v33_entities_sheet.webp',V33E_MANIFEST='assets-v2/v33-no8bit/entities/dc_v33_entities_manifest.json';
 const V33E_FALLBACK={"rival_trex_0":{"cb":[16,51,280,179],"ax":0.5,"ay":1},"rival_trex_1":{"cb":[328,59,280,171],"ax":0.5,"ay":1},"big_dino":{"cb":[640,16,280,214],"ax":0.5,"ay":1},"critter_dodo":{"cb":[952,49,200,181],"ax":0.5,"ay":1},"critter_lizard":{"cb":[1184,109,200,121],"ax":0.5,"ay":1},"critter_mammoth":{"cb":[1416,80,220,150],"ax":0.5,"ay":1},"critter_bug":{"cb":[1668,113,190,117],"ax":0.5,"ay":1},"pet_babydino":{"cb":[16,267,157,170],"ax":0.5,"ay":1},"pet_chick":{"cb":[205,267,137,170],"ax":0.5,"ay":1},"pet_bug":{"cb":[374,274,170,163],"ax":0.5,"ay":1},"pet_bunny":{"cb":[576,262,148,175],"ax":0.5,"ay":1},"pickup_bone":{"cb":[756,282,129,155],"ax":0.5,"ay":0.5},"pickup_gem":{"cb":[917,282,106,155],"ax":0.5,"ay":0.5},"pickup_heart":{"cb":[1055,290,155,147],"ax":0.5,"ay":0.5},"pickup_star_sparkle":{"cb":[1242,285,155,152],"ax":0.5,"ay":0.5},"pickup_pellet":{"cb":[1429,287,139,150],"ax":0.5,"ay":0.5},"hud_life_dino":{"cb":[1600,294,155,143],"ax":0.5,"ay":0.5},"belly_power_badge":{"cb":[1787,277,143,160],"ax":0.5,"ay":0.5},"hazard_boulder":{"cb":[16,507,210,202],"ax":0.5,"ay":0.5},"hazard_meteor":{"cb":[258,469,229,240],"ax":0.5,"ay":0.5},"hazard_lava_pool":{"cb":[519,570,240,139],"ax":0.5,"ay":1},"prop_flame":{"cb":[791,590,190,119],"ax":0,"ay":0.5},"prop_cave":{"cb":[1013,506,260,203],"ax":0.5,"ay":1},"prop_chute":{"cb":[1305,509,196,200],"ax":0.5,"ay":1},"prop_campfire":{"cb":[1533,520,200,189],"ax":0.5,"ay":1},"prop_volcano_goal":{"cb":[16,741,360,299],"ax":0.5,"ay":1},"npc_person":{"cb":[408,830,174,210],"ax":0.5,"ay":1},"npc_ranger":{"cb":[614,831,220,209],"ax":0.5,"ay":1}};
 const V33E={ready:false,manifest:false,manifestSource:'inline',defs:V33E_FALLBACK,spr:{},img:null,sheet:V33E_SHEET};
 function v33eFromManifest(m){try{const out={};let n=0;for(const k in V33E_FALLBACK){const s=m&&m.sprites&&m.sprites[k];if(!s)return null;
@@ -375,7 +417,7 @@ SPR.v33Draw=function(name,ax,ay,h,flip,alpha){const c=typeof name==='string'?SPR
   if(flip)ctx.scale(-1,1);ctx.drawImage(c,-w*(c.__v33Ax==null?.5:c.__v33Ax),-h*(c.__v33Ay==null?1:c.__v33Ay),w,h)}finally{ctx.restore()}return true};
 v33eStart();
 
-const V33A_SHEET='assets-v2/v33-no8bit/player-anim/dc_v33_player_anim_sheet.png',V33A_MANIFEST='assets-v2/v33-no8bit/player-anim/dc_v33_player_anim_manifest.json';
+const V33A_SHEET='assets-v2/v33-no8bit/player-anim/dc_v33_player_anim_sheet.webp',V33A_MANIFEST='assets-v2/v33-no8bit/player-anim/dc_v33_player_anim_manifest.json';
 const V33A_FALLBACK={"rexy":{"walk_0":[28,109,232,162],"walk_1":[300,149,232,122],"walk_2":[572,124,232,147],"walk_3":[844,90,232,181],"chomp":[1116,121,232,150],"waddle":[1388,92,232,179],"roll":[1700,123,153,148]},"blue":{"walk_0":[28,384,232,159],"walk_1":[300,415,232,128],"walk_2":[572,411,232,132],"walk_3":[844,390,232,153],"chomp":[1116,394,232,149],"waddle":[1388,379,232,164],"roll":[1702,395,148,148]},"rosie":{"walk_0":[28,670,232,145],"walk_1":[300,680,232,135],"walk_2":[572,663,232,152],"walk_3":[844,671,232,144],"chomp":[1116,667,232,148],"waddle":[1388,659,232,156],"roll":[1702,667,148,148]},"bronto":{"walk_0":[28,890,232,197],"walk_1":[300,921,232,166],"walk_2":[572,919,232,168],"walk_3":[844,895,232,192],"chomp":[1116,966,232,121],"waddle":[1395,871,219,216],"roll":[1704,939,145,148]},"sunny":{"walk_0":[28,1219,232,140],"walk_1":[300,1227,232,132],"walk_2":[572,1214,232,145],"walk_3":[844,1206,232,153],"chomp":[1116,1209,232,150],"waddle":[1388,1164,232,195],"roll":[1705,1211,143,148]},"purps":{"walk_0":[28,1490,232,141],"walk_1":[300,1501,232,130],"walk_2":[572,1493,232,138],"walk_3":[844,1490,232,141],"chomp":[1116,1487,232,144],"waddle":[1388,1459,232,172],"roll":[1707,1483,139,148]}};
 const V33A={ready:false,manifest:false,manifestSource:'inline',defs:V33A_FALLBACK,frames:{},img:null,sheet:V33A_SHEET};
 function v33aFromManifest(m){try{if(!m||!Array.isArray(m.frames)||m.frames.length!==42)return null;const out={};

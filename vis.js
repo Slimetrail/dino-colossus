@@ -259,7 +259,7 @@ function trailStep(d){if(on.r==='none'||calm||G.inBonus)return;if(!d.vx&&d.on)re
 function fxWorld(){ // inside world transform
  petDraw();
  for(const r of st.rings){ctx.globalAlpha=Math.max(0,r.l)*.8;ctx.strokeStyle=r.c;ctx.lineWidth=r.w||3;if(r.r<=0)continue;ctx.beginPath();ctx.arc(r.x,r.y,r.r,0,TAU);ctx.stroke()}ctx.globalAlpha=1;
- for(const s of st.sparks){if(s.hud)continue;ctx.globalAlpha=Math.min(1,s.l/s.L*1.5);ctx.fillStyle=s.c;if(s.star)drawStar(s.x,s.y,s.r*1.6);else ctx.fillRect(s.x-s.r/2,s.y-s.r/2,s.r,s.r)}ctx.globalAlpha=1;
+ for(const s of st.sparks){if(s.hud)continue;ctx.globalAlpha=Math.min(1,s.l/s.L*1.5);ctx.fillStyle=s.c;if(s.star)drawStar(s.x,s.y,s.r*1.6);else{ctx.beginPath();ctx.arc(s.x,s.y,Math.max(1,s.r*.62),0,TAU);ctx.fill()}}ctx.globalAlpha=1;
  // dizzy stars over the player after a bump
  const d=G.d;if(G.hit>20&&!G.dying&&!G.roll){ctx.fillStyle='#ffea00';for(let i=0;i<3;i++){const a=G.el*5+i*TAU/3;drawStar(d.x+d.w/2+Math.cos(a)*14,d.y-8+Math.sin(a)*4,4)}}}
 function glowAt(x,y,r,col,a){ctx.globalAlpha=a;ctx.drawImage(glowTint(col),x-r,y-r,r*2,r*2);ctx.globalAlpha=1}
@@ -314,7 +314,7 @@ function step(){if(typeof G==='undefined'||!G.d)return;const d=G.d;trailStep(d);
  // boss arrival roar + beaten cheer
  const b=G.boss;if(b&&b!==st.bossRef){st.bossRef=b;st.bossGone=false;st.ghost=b.hp;const cx=b.x+b.w/2,cy=b.y+b.h/2;for(let i=0;i<3;i++)st.rings.push({x:cx,y:cy,r:10+i*-26,R:260,l:1,c:'#ffffff',w:4,sp:5});G.shake=Math.max(G.shake||0,14);play('bigroar');buzz(60);st.roarTxt=80}
  if(b&&b.gone&&!st.bossGone){st.bossGone=true;fanPend=true;cheer('BOSS BEATEN!','#ffd54f');starBurst(b.x+b.w/2,b.y+b.h/2,'#ffd54f')}
- if(st.roarTxt>0)st.roarTxt--;
+ if(st.roarTxt>0&&!(G.bossHint&&G.boss&&!G.boss.gone))st.roarTxt--;
  // leaves
  const want=calm||G.inBonus?0:10;if(st.leaves.length<want&&Math.random()<.04)st.leaves.push({x:rnd(0,VW),y:-8,vx:rnd(-.6,-.1),vy:rnd(.35,.7),a:rnd(0,TAU),va:rnd(-.05,.05),ph:rnd(0,TAU),k:Math.random()<.5});
  st.leaves=st.leaves.filter(l=>{l.x+=l.vx+Math.sin(G.el*1.5+l.ph)*.5;l.y+=l.vy;l.a+=l.va;return l.y<VH*.75&&l.x>-10});if(calm)st.leaves.length=0;
@@ -323,7 +323,7 @@ function step(){if(typeof G==='undefined'||!G.d)return;const d=G.d;trailStep(d);
 function tickFx(){st.sparks=st.sparks.filter(s=>{s.x+=s.vx;s.y+=s.vy;if(!s.hud)s.vy+=.08;s.vx*=.97;return --s.l>0});st.rings=st.rings.filter(r=>{r.r+=r.sp||((r.R-r.r)*.12+1);r.l-=r.sp?.016:.05;return r.l>0&&r.r<r.R+40})}
 function shakeOff(){const s=G.shake||0;if(!s||calm)return [0,0];const a=Math.min(3,s*.18);return [Math.sin(G.el*53)*a,Math.cos(G.el*41)*a*.7]}
 function flashA(f){return Math.min(calm?.08:.3,f)}
-function roarText(){if(st.roarTxt>0&&G.boss&&!G.boss.gone){const k=st.roarTxt/80;ctx.globalAlpha=Math.min(1,k*2);pxText('ROAR!',G.boss.x+G.boss.w/2,G.boss.y-70-(1-k)*20,22,'#ffea00','center');ctx.globalAlpha=1}}
+function roarText(){if(G.bossHint&&G.boss&&!G.boss.gone)return;if(st.roarTxt>0&&G.boss&&!G.boss.gone){const k=st.roarTxt/80;ctx.globalAlpha=Math.min(1,k*2);let ry=G.boss.y-70-(1-k)*20;try{w2HudGeom();const sh=shakeOff()[1],barBot=OY+sh+S*(W2HUD.shift+W2HUD.k*132),minTop=barBot+4;let top=OY+sh+S*(ry-WY);if(top<minTop)ry+=(minTop-top)/S;const lim=H-4,bot=OY+sh+S*(ry+24-WY);if(bot>lim)ry-=(bot-lim)/S}catch(_){}pxText('ROAR!',G.boss.x+G.boss.w/2,ry,22,'#ffea00','center');ctx.globalAlpha=1}}
 
 // ---------- end-of-run stars ----------
 function award(g){const n=starsFor(g.score,Math.max(0,(g.bossN||0)-(g.boss&&!g.boss.gone?1:0)));stars+=n;saveDress();const el=document.getElementById('dstars');if(el){el.textContent='+'+n+' ⭐ for Dress up! (you have '+stars+')';el.classList.remove('hide')}return n}
@@ -436,8 +436,8 @@ function w2BiomeId(B){if(B==null)return 'jungle';if(typeof B==='number')return W
  if(typeof BIOMES!=='undefined'){const i=BIOMES.indexOf(B);if(i>=0)return W2_INDEX[i]}return 'jungle'}
 const W2A={img:{},ok:{},fail:{},prev:null,prevId:null,fade:1,lastId:null};
 function w2Img(key,file){if(W2A.img[key])return W2A.img[key];try{const im=new Image();im.decoding='async';im.onload=()=>{W2A.ok[key]=true};im.onerror=()=>{W2A.fail[key]=true};im.src=file;W2A.img[key]=im}catch(e){W2A.fail[key]=true}return W2A.img[key]}
-function w2BiomeImgs(id){return {far:w2Img(id+'_far','assets-v2/env/biome_'+id+'_far.png'),mid:w2Img(id+'_mid','assets-v2/env/biome_'+id+'_mid.png'),ground:w2Img(id+'_ground','assets-v2/env/biome_'+id+'_ground.png')}}
-function w2Fg(){return w2Img('fg','assets-v2/env/fg_silhouettes_v2.png')}
+function w2BiomeImgs(id){return {far:w2Img(id+'_far','assets-v2/env/biome_'+id+'_far.webp'),mid:w2Img(id+'_mid','assets-v2/env/biome_'+id+'_mid.webp'),ground:w2Img(id+'_ground','assets-v2/env/biome_'+id+'_ground.webp')}}
+function w2Fg(){return w2Img('fg','assets-v2/env/fg_silhouettes_v2.webp')}
 const w2Ready=(im)=>!!im&&im.complete&&im.naturalWidth>0;
 // preload all 6 biomes + fg
 W2_INDEX.forEach(w2BiomeImgs);w2Fg();
