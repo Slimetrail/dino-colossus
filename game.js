@@ -160,7 +160,7 @@ function moveBody(b){b.hitWall=0;b.bonk=null;const ss=near(b.x);b.x+=b.vx;for(co
 function groundTop(x){let t=null;for(const s of G.solids)if(s.k=='g'||s.k=='arena'){if(x>=s.x&&x<=s.x+s.w&&(t==null||s.y<t))t=s.y}return t}
 function solidBelow(x,y){return G.solids.some(s=>x>=s.x&&x<=s.x+s.w&&y>=s.y-2&&y<=s.y+8)}
 function addGround(x,w,top){G.solids.push({x,y:top,w,h:800,k:'g'})}
-function genSection(n,x0){let b;do{b=pickA(BIOMES)}while(G.lastBiome&&b.n==G.lastBiome);G.lastBiome=b.n;
+function genSection(n,x0){let b=BIOMES[(Math.max(1,n|0)-1)%BIOMES.length];G.lastBiome=b.n; // EGL-65: one fixed place per level, same every play
  const DX=Dx(n),RT=DK.rate(DX),SP=DK.spd(DX),SL=secLen(n),sec={n,x0,L:SL,biome:b,goal:3+Math.min(5,n>>1),ate:0,pits:[],steps:[]};let x=x0,lastTop=GY;const end=x0+SL,diff=Math.min(1,n/8);
  const flat=w=>{addGround(x,w,GY);const g={x,w,top:GY};x+=w;lastTop=GY;return g},grounds=[],vols=[]; // v33: no mid-level volcano slot at all; the one volcano is the level-end goal below
  let cracked=n>1&&Math.random()<.55;
@@ -485,7 +485,7 @@ function startBoss(){if(!G.running||G.boss||G.inBonus)return;const T0=BOSSES[G.b
  const c=SPR.boss[T0.i][0],n=T0.n,b={T:T0,n,w:Math.round(c.width*T0.sc*.8),h:Math.round(c.height*T0.sc*.8),hp:bossHP(n),s:bossSpd(n),vuln:0,bonked:0,say:''};b.max=b.hp;b.inv=0;ARCH[T0.a].init(b);G.boss=b;bvSetup(b);familyInit(b);
  G.banner=null;G.bossHint={t:'GRAB THE FALLING WEAPONS! DODGE THE BOSS!',n:'BOSS '+n+'/'+NBOSS+' · '+T0.short,l:5.5};G.drops=[];G.bitems=[];G.pshots=[];G.bshots=[];G.held=null;G.dropT=2;b.thT=thrCfg().every+1;trexTextClear(b);updAtk();say('Grab the falling weapons! Dodge the boss!');beep(300,.2);pT(()=>beep(200,.4),200)}
 function updBoss(){const b=G.boss,d=G.d;if(b.transition>0){b.vx=0;b.tele=0;b.inv=Math.max(b.inv||0,2);return} // QA: no bossArms (throws/drops) and boss invulnerable during the enrage/stage roar transition
- if(b.gone){b.x+=7;b.y-=2;if(b.x>G.camX+AW()+200){G.boss=null;G.drops=[];G.bitems=[];G.pshots=[];G.bshots=[];G.held=null;updAtk();G.solids=G.solids.filter(s=>!G.arena.includes(s));const ax=G.camX+AW()+40;G.arenaW=0;if(G.bossStash)for(const k in G.bossStash)G[k]=G[k].concat(G.bossStash[k].filter(o=>o.x>ax));G.bossStash=null;G.arena=null;if(G.bossN>=NBOSS)pT(champion,400);else saveRun()}return}
+ if(b.gone){b.x+=7;b.y-=2;if(b.x>G.camX+AW()+200){G.boss=null;G.drops=[];G.bitems=[];G.pshots=[];G.bshots=[];G.held=null;updAtk();G.solids=G.solids.filter(s=>!G.arena.includes(s));const ax=G.camX+AW()+40;G.arenaW=0;if(G.bossStash)for(const k in G.bossStash)G[k]=G[k].concat(G.bossStash[k].filter(o=>o.x>ax));G.bossStash=null;G.arena=null;if(G.bossN>=NBOSS)startPostDance(G.lvlN||G.cur,true);else{saveRun();startPostDance(G.lvlN||G.cur)}}return}
  familyAct(b);bossArms(b); // QA: 8 spec families F1..F8 (was legacy ARCH[b.T.a].act)
  if(b.inv)b.inv--;if(b.vuln){b.vuln-=1/60;if(b.vuln<=0){b.vuln=0;b.bonked=0;b.say='';if(b.T.a=='mega')b.ph++}}
  if(ov(d,b)){const top=d.vy>0&&d.y+d.h-b.y<Math.max(26,b.h*.45);if(top){d.vy=-10;d.y=b.y-d.h;if(!b.inv)hitBoss(b,'BONK!')}
@@ -572,7 +572,7 @@ function lvTitleFor(){if(G.boss&&!G.boss.gone)return{a:'BOSS '+G.boss.n+'/'+NBOS
  if(G.parachuteGame&&G.parachuteGame.active)return{a:'BONUS ROUND',b:'PARACHUTE PEOPLE CATCH',c:''};
  const s=(G.secs||[]).find(q=>q.n===G.cur)||curSec(G.d.x);return{a:'LEVEL '+fmtLvl(G.cur),b:String(s&&s.biome&&s.biome.n||'').toUpperCase(),c:''}}
 function lvBegin(kind){if(G.lvTrans)return;G.lvTrans={ph:'out',t:0,a:0,kind,title:null}}
-function lvLoad(T){if(T.kind==='finale'){const F=G.finale;if(F&&F.active)endFinale()}
+function lvLoad(T){if(T.kind==='finale'){const F=G.finale;if(F&&F.active){if(F.post){F.active=false;F.timer=0;F.done=true;F.nextGoalPending=true;if(G.pgAfterBoss&&!G.boss&&G.running){const s=G.pgAfterBoss;G.pgAfterBoss=0;startParachuteGame(s)}}else endFinale()}}
  if(G.lvlNext&&G.running&&!G.dying&&!G.boss&&!G.inBonus&&!G.arena&&!(G.parachuteGame&&G.parachuteGame.active)&&!G.pgAfterBoss&&(G.bossN||0)<NBOSS){const n=G.lvlNext;G.lvlNext=0;lvlStart(n)}
  G.msgs=[];G.banner=null;G.secBanner=null;G.hit=0;T.title=lvTitleFor()}
 function updLvTrans(){const T=G.lvTrans;if(!T)return;T.t++;
@@ -1381,7 +1381,9 @@ function updFinale(){const F=G.finale;if(!F||!F.active)return;const d=G.d;
  if(F.dancing&&F.danceBeat%10===0){const c=pickA(F.chutes);F.notes.push({x:c.x+R(-6,6),y:c.y-30,l:1,vy:-.8});F.notes.push({x:d.x+d.w/2+R(-10,10),y:d.y-16,l:1,vy:-.9})}
  F.notes=F.notes.filter(q=>{q.y+=q.vy;q.l-=.02;return q.l>0});
  if(F.dancing&&F.danceBeat%30===0)beep(pickA([659,784,880,1046]),.09,'triangle',0,.05);
- if(F.pt>=LV_DANCE&&!G.lvTrans){F.phase='curtain';lvBegin('finale')}}
+ if(F.pt>=LV_DANCE&&!G.lvTrans){if(F.champ){F.active=false;F.done=true;champion();return}F.phase='curtain';lvBegin('finale')}}
+// EGL-65: after a boss clear or the parachute bonus, replay the same dance party (startFinale) before the existing fade / card / fade-in
+function startPostDance(sec,champ){if(G.finale&&G.finale.active)return;startFinale({x:G.camX+VW+900,w:60,sec:sec||G.cur});const F=G.finale;F.post=true;F.bossNext=false;F.champ=!!champ;F.lo=G.camX+8}
 function endFinale(){const F=G.finale;if(!F||!F.active)return;F.active=false;F.timer=0;F.done=true;
  const bossNext=F.bossNext;F.chutes.forEach(c=>{c.landed=true;c.eaten=false});
  G.lvlNext=F.sec+1; // v33: this finite level is over; the next numbered level starts once boss/bonus are done
@@ -1416,7 +1418,7 @@ function updParachuteGame(){const P=G.parachuteGame;if(!P||!P.active)return;cons
   if(P.t>=P.dur){P.phase='tally';P.tallyT=0;P.dancing=true;P.chutes=[];G.banner={t:'CAUGHT '+P.caught+'! BONUS +'+P.bonusScore,l:2.2};[659,784,1046].forEach((f,i)=>pT(()=>beep(f,.16,'triangle'),i*140))}
  }else if(P.phase==='tally'){P.tallyT+=1/60;P.dancing=true;G.jig=1;if(P.tallyT>=PG_TALLY)endParachuteGame()}
  P.pops=P.pops.filter(q=>{q.y-=.6;q.l-=.02;return q.l>0})}
-function endParachuteGame(){const P=G.parachuteGame;if(!P)return;P.active=false;P.phase='done';P.dancing=false;G.chT=Math.max(G.chT||0,5);msg('On to the next mini-level!',G.d.x,G.d.y-60,'#b2ff59')}
+function endParachuteGame(){const P=G.parachuteGame;if(!P)return;P.active=false;P.phase='done';P.dancing=false;G.chT=Math.max(G.chT||0,5);msg('On to the next mini-level!',G.d.x,G.d.y-60,'#b2ff59');startPostDance(P.sec)}
 
 // 2) 8 boss attack families + 50% HP Phase 2 enrage + Boss 20 3-stage finale + 6 projectile physics types (specs/dc-boss-variety.md)
 const BOSS_FAMILY={1:'F3',2:'F4',3:'F1',4:'F2',5:'F5',6:'F5',7:'F6',8:'F7',9:'F1',10:'F2',11:'F1',12:'F7',13:'F2',14:'F6',15:'F4',16:'F5',17:'F3',18:'F1',19:'F6',20:'F8'};
@@ -1467,7 +1469,7 @@ function bvUpdProj(){const d=G.d,b=G.boss,L=G.camX,Rr=G.camX+AW();if(!G.bossProj
  if(add.length)G.bossProj.push(...add)}
 function bvUpdate(){const b=G.boss;
  // parachute bonus after a boss when the finished mini-level was a multiple of 3 and of 5
- if(G.pgAfterBoss&&!G.boss&&G.running){const s=G.pgAfterBoss;G.pgAfterBoss=0;startParachuteGame(s)}
+ if(G.pgAfterBoss&&!G.boss&&G.running&&!(G.finale&&G.finale.active)&&!G.lvTrans){const s=G.pgAfterBoss;G.pgAfterBoss=0;startParachuteGame(s)}
  if(!b){if(G.bossProj&&G.bossProj.length)G.bossProj=[];return}
  if(b.fam==null)bvSetup(b);
  if(b.transition>0){b.transition--;b.tele=0;if(b.transition===0){b.transitionKind=b.transitionKind;b.famProjT=1.2;
