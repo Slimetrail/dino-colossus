@@ -253,9 +253,82 @@ function spark(x,y,c,n,spd,life,big){for(let i=0;i<n;i++){if(st.sparks.length>=M
 function starBurst(x,y,c){spark(x,y,c||'#fff59d',calm?6:16,4.5,40,1);st.rings.push({x,y,r:6,R:46,l:1,c:c||'#fff59d'});play('sparkle',.08)}
 function dust(x,y,n,s){for(let i=0;i<(calm?Math.ceil(n/2):n);i++){if(G.smoke.length>40)break;G.smoke.push({x:x+rnd(-6,6),y:y-2,vx:rnd(-1,1)*s,vy:rnd(-.8,-.2),r:rnd(3,6),l:.4})}}
 function drawStar(x,y,r){ctx.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,rr=i%2?r*.45:r;ctx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}ctx.fill()}
-function petDraw(){if(on.p==='none'||!G.d)return;const d=G.d,p=st.pet||(st.pet={x:d.x,y:d.y});const tx=d.x-d.f*30,ty=d.y+d.h-20;p.x+=(tx-p.x)*.12;p.y+=(ty-p.y)*.15;const hop=Math.abs(Math.sin(G.el*8))*4;ctx.drawImage(petSpr(on.p,(G.el*6|0)%2),Math.round(p.x),Math.round(p.y-hop),20,20)}
-function trailStep(d){if(on.r==='none'||calm||G.inBonus)return;if(!d.vx&&d.on)return;if((G.el*60|0)%3)return;if(st.sparks.length>=MAXP)return;const id=on.r,c=id==='rainbow'?RB[(G.el*10|0)%6]:id==='bubbles'?'#b3e5fc':id==='stars'?pickA(['#fff','#ffee58']):'#fff59d';
- st.sparks.push({x:d.x+d.w/2-d.f*d.w*.5+rnd(-3,3),y:d.y+d.h*.6+rnd(-6,6),vx:-d.f*.4,vy:id==='bubbles'?-.7:-.2,l:30,L:30,c})}
+function petDraw(){if(on.p==='none'||!G.d)return;const d=G.d,p=st.pet||(st.pet={x:d.x,y:d.y});const tx=d.x-d.f*30,ty=d.y+d.h-20;p.x+=(tx-p.x)*.12;p.y+=(ty-p.y)*.15;const art=typeof SPR!=='undefined'&&SPR.v33?SPR.v33('pet_'+on.p):null;
+ if(art&&SPR.dc9){const moving=Math.abs(tx-p.x)>.35||Math.abs(d.vx||0)>.08;
+  const sc=Math.min(58/art.width,58/art.height)*20/64,dw=art.width*sc,dh=art.height*sc;
+  ctx.save();try{ctx.imageSmoothingEnabled=true;ctx.translate(Math.round(p.x)+10,Math.round(p.y)+62*20/64);if(d.f<0)ctx.scale(-1,1);
+   SPR.dc9.paint(ctx,art,'pet_'+on.p,-dw/2,-dh,dw,dh,p,moving);
+  }finally{ctx.restore()}return}
+ ctx.drawImage(petSpr(on.p,(G.el*6|0)%2),Math.round(p.x),Math.round(p.y),20,20)}
+function trailStep(d){
+ const A=st.cosmetic||(st.cosmetic={list:[],game:null,id:'none',x:d.x,y:d.y,n:0,cur:null,bonus:null});
+ const id=on.r||'none';
+ const jump=Math.abs(d.x-A.x)>120||Math.abs(d.y-A.y)>160;
+ if(A.game!==G||A.id!==id||A.cur!==G.cur||A.bonus!==!!G.inBonus||jump){
+  A.list.length=0;A.game=G;A.id=id;A.cur=G.cur;A.bonus=!!G.inBonus;A.x=d.x;A.y=d.y;A.n=0;
+ }
+ if(!G.running)return;
+ for(const p of A.list){p.l--;p.x+=p.vx;p.y+=p.vy}
+ A.list=A.list.filter(p=>p.l>0);
+ const dx=d.x-A.x,dy=d.y-A.y;A.x=d.x;A.y=d.y;
+ if(id==='none'||!TRAILS.some(t=>t.id===id)){A.list.length=0;return}
+ if(G.dying)return;
+ const moving=Math.abs(dx)>.08||Math.abs(d.vx||0)>.08||(!d.on&&Math.abs(dy)>.15);
+ if(!moving)return;
+ A.n++;
+ if(A.n%(calm?3:2)!==0)return;
+ const f=d.f<0?-1:1;
+ let pw=d.w*1.45,ph=d.h*1.28;
+ try{const a=SPR.dc8&&SPR.dc8.player(pick,'walk_0');if(a&&a.height){ph=d.h*(1.28+.1*Math.min(1.3,G.bv||0));pw=ph*a.width/a.height*(1+.62*Math.min(1.3,G.bv||0))}}catch(e){}
+ const size=clampTrail(d.h/36,.85,1.8);
+ const n=A.n/2;
+ const c=id==='rainbow'?RB[Math.floor(n/2)%RB.length]:id==='bubbles'?'#b3efff':id==='stars'?(Math.floor(n)%2?'#fff4a3':'#ffd740'):(Math.floor(n)%2?'#fff8c4':'#ffd54f');
+ const spread=id==='rainbow'?1.2:5;
+ A.list.push({id,x:d.x+d.w/2-f*pw*.40+(id==='rainbow'?0:rnd(-1.5,1.5)),y:d.y+d.h-ph*.43+(id==='rainbow'?Math.sin(G.el*9)*1.5:rnd(-spread,spread))*size,
+  vx:-f*(id==='rainbow'?.65:.85),vy:id==='rainbow'?0:id==='bubbles'?-.48:rnd(-.22,.12),
+  l:44,L:44,c,r:(id==='rainbow'?5.2:id==='bubbles'?rnd(3.5,5.8):id==='stars'?rnd(5,7):rnd(4.5,6.5))*size,rot:rnd(-.3,.3)});
+ if(A.list.length>48)A.list.shift();
+}
+function clampTrail(v,a,b){return Math.max(a,Math.min(b,v))}
+function trailDraw(){
+ const A=st.cosmetic;if(!A||A.game!==G||A.id!==on.r||on.r==='none'||!A.list.length)return;
+ ctx.save();
+ try{
+  ctx.globalCompositeOperation='source-over';ctx.lineJoin='round';ctx.lineCap='round';
+  if(on.r==='rainbow'&&A.list.length>1){
+   const L=A.list;
+   for(let k=-1;k<6;k++)for(let i=1;i<L.length;i++){
+    const a=L[i-1],b=L[i];if(Math.hypot(b.x-a.x,b.y-a.y)>65)continue;
+    const alpha=Math.min(1,b.l/b.L*1.6),width=Math.max(1.5,b.r*.43);
+    ctx.globalAlpha=alpha*(k<0?.8:.95);
+    if(k<0){ctx.strokeStyle='rgba(35,20,45,.55)';ctx.lineWidth=width*6+2;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}
+    else{const off=(k-2.5)*width;ctx.strokeStyle=RB[k];ctx.lineWidth=width+.35;
+     ctx.beginPath();ctx.moveTo(a.x,a.y+off);ctx.lineTo(b.x,b.y+off);ctx.stroke()}
+   }
+  }
+  for(const p of A.list){
+   if(p.id==='rainbow'&&(Math.round(p.x)%3!==0))continue;
+   const age=1-p.l/p.L,alpha=Math.min(1,p.l/p.L*1.8);
+   const r=p.r*(p.id==='bubbles'?(.75+age*.45):(1-age*.35));
+   ctx.globalAlpha=Math.max(0,alpha);
+   ctx.fillStyle=p.c;ctx.strokeStyle='rgba(45,25,55,.78)';ctx.lineWidth=1.25;
+   ctx.beginPath();
+   if(p.id==='bubbles'){
+    ctx.arc(p.x,p.y,r,0,TAU);ctx.fillStyle='rgba(120,210,255,.38)';ctx.fill();
+    ctx.strokeStyle='rgba(20,65,100,.8)';ctx.lineWidth=2.6;ctx.stroke();
+    ctx.strokeStyle='#d9f8ff';ctx.lineWidth=1.5;ctx.stroke();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(p.x-r*.32,p.y-r*.34,Math.max(1,r*.25),0,TAU);ctx.fill();
+   }else if(p.id==='sparkle'){
+    for(let k=0;k<8;k++){const a=k*Math.PI/4-Math.PI/2+p.rot,rr=k%2?r*.30:r*1.2;ctx.lineTo(p.x+Math.cos(a)*rr,p.y+Math.sin(a)*rr)}
+    ctx.closePath();ctx.stroke();ctx.fill();
+   }else{
+    const rr=p.id==='rainbow'?r*.65:r;
+    for(let k=0;k<10;k++){const a=k*Math.PI/5-Math.PI/2+p.rot,q=k%2?rr*.45:rr;ctx.lineTo(p.x+Math.cos(a)*q,p.y+Math.sin(a)*q)}
+    ctx.closePath();ctx.stroke();ctx.fill();
+   }
+  }
+ }finally{ctx.restore()}
+}
 function fxWorld(){ // inside world transform
  petDraw();
  for(const r of st.rings){ctx.globalAlpha=Math.max(0,r.l)*.8;ctx.strokeStyle=r.c;ctx.lineWidth=r.w||3;if(r.r<=0)continue;ctx.beginPath();ctx.arc(r.x,r.y,r.r,0,TAU);ctx.stroke()}ctx.globalAlpha=1;
@@ -439,7 +512,7 @@ function initUI(){const $=id=>document.getElementById(id);if(!$('dress'))return;
   vm.oninput=()=>{setVol(vm.value/100,null);sync()};vs.oninput=()=>{setVol(null,vs.value/100);sync()};vs.onchange=()=>{if(tapped)play('boing')};sync()}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initUI);else setTimeout(initUI,0);
 
-return {step,bgFar,fgNear,leavesDraw,fxWorld,pickupGlow,bossAura,bossBar,hudBack,hudFront,roarText,shakeOff,flashA,dinoSpr,dinoDecor,pal,sqs,wobble,starBurst,dust,play,buzz,award,cheer,setCalm,
+return {trailDraw,step,bgFar,fgNear,leavesDraw,fxWorld,pickupGlow,bossAura,bossBar,hudBack,hudFront,roarText,shakeOff,flashA,dinoSpr,dinoDecor,pal,sqs,wobble,starBurst,dust,play,buzz,award,cheer,setCalm,
  get calm(){return calm},get stars(){return stars},set stars(v){stars=v;saveDress()},get on(){return on},owned:()=>[...owned],SOUNDS,COLORS,HATS,GLASSES,BACKS,TRAILS,PETS,TABS,sfxOut:()=>{const o=out();return o?sfxG:null},vol:()=>({music:volM,sfx:volS,musicBus:musicG?musicG.gain.value:null,sfxBus:sfxG?sfxG.gain.value:null}),setVol,starsFor,st,BUF,SRC,get tapped(){return tapped},LOOP,get mKey(){return mSrc?mSrc.k:null},get oKey(){return oSrc?oSrc.k:null},get oLoop(){return oSrc?oSrc.loop:null},bpm,openDress,introMusic,get introDone(){return introDone}}})();
 
 // Wave 2 local copies of v30 closure helpers (they are private to the VIS closure, not visible out here)
@@ -564,8 +637,9 @@ VIS.dinoSpr=function(i,fr){const base=w2dinoSprV30(i,fr);try{const sk=w2ActiveSk
    if(bi!=null&&bi>=0){const b=G.boss,f=SPR.w2BossFrame(b);if(f&&f.width>0&&f.height>0){const a=arguments;
     const prevSmooth=this.imageSmoothingEnabled;this.imageSmoothingEnabled=true;this.imageSmoothingQuality='high';
     try{
-     if(a.length===9){const dw=a[7],dh=a[8],th=Math.max(dh*1.2,108),tw=th*(f.width/Math.max(1,f.height));return orig.call(this,f,a[5]+(dw-tw)/2,a[6]+dh-th+2,tw,th)}
-     if(a.length===5){const dw=a[3],dh=a[4],th=Math.max(dh*1.2,108),tw=th*(f.width/Math.max(1,f.height));return orig.call(this,f,a[1]+(dw-tw)/2,a[2]+dh-th+2,tw,th)}
+     if(a.length===9||a.length===5){const nine=a.length===9,dx=nine?a[5]:a[1],dy=nine?a[6]:a[2],dw=nine?a[7]:a[3],dh=nine?a[8]:a[4],th=Math.max(dh*1.2,108),tw=th*(f.width/Math.max(1,f.height));
+      if(SPR.dc9&&SPR.dc9.active&&b.T&&b.T.i===bi)return SPR.dc9.paint(this,f,'boss'+(bi+1),dx+(dw-tw)/2,dy+dh-th+2,tw,th,b);
+      return orig.call(this,f,dx+(dw-tw)/2,dy+dh-th+2,tw,th)}
     }finally{this.imageSmoothingEnabled=prevSmooth}}}}}catch(e){}
   return orig.apply(this,arguments)}}catch(e){}})();
 
@@ -615,9 +689,9 @@ function w2InstallSilly(){try{if(typeof sillyDraw!=='function'||sillyDraw.__w2)r
  const nd=function(){const s=G.sil;G.silBot=0;if(!s||!(s.warn>0||s.fx))return;const d=G.d,cx=d.x+d.w/2,cy=d.y+d.h/2;
   if(!(s.warn>0))return sillyFx(s,d,cx,cy);
   const hm=sillyHum();if(!hm)return;const f=SPR.w2SillyFrame?SPR.w2SillyFrame(s):null;
-  if(f){const hgt=48,sc=hgt/f.height,w=f.width*sc,bob=Math.sin(G.el*9)*1.2;ctx.save();w2Smooth();const fx=hm.x+11;
+  if(f){const stable=SPR.w2&&SPR.w2.humanC.silly&&SPR.w2.humanC.silly[0]||f;const hgt=48,sc=hgt/stable.height,w=stable.width*sc;ctx.save();w2Smooth();const fx=hm.x+11;
    if(s.side<0){ctx.translate(fx,0);ctx.scale(-1,1);ctx.translate(-fx,0)}
-   ctx.drawImage(f,fx-w/2,hm.y+hm.h-hgt+bob,w,hgt);ctx.restore();ctx.imageSmoothingEnabled=false}
+   SPR.dc9.paint(ctx,stable,'silly',fx-w/2,hm.y+hm.h-hgt,w,hgt,null,true);ctx.restore();ctx.imageSmoothingEnabled=false}
   else{ // fallback while decoding: plain prehistoric-toned figure, still no banner/arrow/ring
    const mx=hm.x,my=hm.y;ctx.fillStyle='#a8743c';ctx.fillRect(mx+5,my+20,12,18);ctx.fillStyle='#e0ac7a';ctx.beginPath();ctx.arc(mx+11,my+12,8,0,W2_TAU);ctx.fill();ctx.fillStyle='#5a3a1a';ctx.fillRect(mx+6,my+38,4,8);ctx.fillRect(mx+12,my+38,4,8)}
  };
@@ -765,7 +839,15 @@ function w2DrawPrehistoricCaveman(x, y, sway, idx, dancing, el) {
   if (f) {
     const hgt = 30, sc = hgt / f.height, w = f.width * sc;
     w2Smooth();
-    ctx.drawImage(f, -w / 2, -2, w, hgt);
+    const person = SPR.v33 && SPR.v33("npc_person");
+    if (person && SPR.dc8Human && SPR.dc8Human.ready()) {
+      const pw = hgt * person.width / person.height;
+      SPR.dc8Human.draw(ctx, person, "person", -pw / 2, -2, pw, hgt, el * 11 + idx * 1.15, true, dancing ? "dance" : "air");
+    } else {
+      const stable = SPR.w2 && SPR.w2.humanC.silly && SPR.w2.humanC.silly[0] || f;
+      const sw = hgt * stable.width / stable.height;
+      SPR.dc9.paint(ctx, stable, "silly", -sw / 2, -2, sw, hgt, null, true);
+    }
   } else {
     // Strictly prehistoric fur-pelt caveman fallback (zero modern clothes)
     ctx.fillStyle = "#e0ac7a";
