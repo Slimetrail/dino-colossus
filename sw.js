@@ -1,8 +1,8 @@
 // Dino Colossus — offline service worker (Wave 2, Build 31, WO-DC-WAVE2-D).
 // Network-first for navigations (./, index.html), version.json, and game *.js so phones never serve stale HTML/JS;
 // cache-first for static art/audio (assets-v2/, icons/, sounds/, slimesplash/) with 100% offline fallback.
-const VER = "43";
-const CACHE = "dinocol-v43";
+const VER = "44";
+const CACHE = "dinocol-v44";
 const OWN_CACHE = /^dinocol-/;
 
 // Every runtime file of the v35 build. Query strings (?v=35, ?v=1) are ignored on lookup, so entries carry no query.
@@ -76,6 +76,7 @@ const PRECACHE = [
   "./assets-v2/env/biome_ice_age_mid.webp",
   "./assets-v2/env/biome_ice_age_ground.webp",
   "./assets-v2/env/biome_jungle_far.webp",
+  "./assets-v2/chars/dc_cavemen_anim_v8.webp",
   "./assets-v2/env/biome_jungle_mid.webp",
   "./assets-v2/env/biome_jungle_ground.webp",
   "./assets-v2/env/biome_swamp_far.webp",

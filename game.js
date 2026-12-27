@@ -155,8 +155,54 @@ const herb=()=>!carn();
 const CRIT=[{k:'liz',w:28,h:10,s:2},{k:'dodo',w:16,h:16,s:2},{k:'mammoth',w:30,h:20,s:2.5},{k:'bug',w:16,h:14,s:2}];
 const ov=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 function near(x){return G.solids.filter(s=>s.x<x+300&&s.x+s.w>x-300)}
-function moveBody(b){b.hitWall=0;b.bonk=null;const ss=near(b.x);b.x+=b.vx;for(const s of ss)if(ov(b,s)){if(s.k=='wall')b.x=(b.x+b.w/2<s.x+s.w/2)?s.x-b.w:s.x+s.w;else if(b.vx>0)b.x=s.x-b.w;else if(b.vx<0)b.x=s.x+s.w;b.hitWall=1}
- b.vy=Math.min(b.vy+GRAV,12);b.y+=b.vy;b.on=null;for(const s of ss)if(s.k!='wall'&&ov(b,s)){if(b.vy>0){b.y=s.y-b.h;b.vy=0;b.on=s}else{b.y=s.y+s.h;b.vy=0;b.bonk=s}}}
+function moveBody(b){b.hitWall=0;b.bonk=null;const x0=b.x;let ss=near(x0);
+ if(Math.abs(b.vx)>100||b.w>250){const lo=Math.min(x0,x0+b.vx)-300,hi=Math.max(x0,x0+b.vx)+Math.max(300,b.w);ss=G.solids.filter(s=>s.x<hi&&s.x+s.w>lo)}
+ const hx=s=>b.x<s.x+s.w&&b.x+b.w>s.x,E=.001;
+ // Restore slight floor penetration before treating any overlap as a side wall.
+ let sunk=null;
+ for(const s of ss){if(s.k==='wall'||!ov(b,s))continue;const depth=b.y+b.h-s.y;
+  if(depth>0&&(depth<=Math.min(8,b.h/2)||b.on===s)&&(!sunk||s.y<sunk.y))sunk=s}
+ if(sunk)b.y=sunk.y-b.h;
+ b.x+=b.vx;
+ for(let pass=0;pass<3;pass++){let changed=false;
+  for(const s of ss){
+   let hit=ov(b,s);
+   if(!hit&&pass===0&&b.vx&&b.y<s.y+s.h&&b.y+b.h>s.y){
+    hit=(b.vx>0&&x0+b.w<=s.x&&b.x>=s.x+s.w)||(b.vx<0&&x0>=s.x+s.w&&b.x+b.w<=s.x)}
+   if(!hit)continue;
+   if(s.k==='wall'){b.x=(b.x+b.w/2<s.x+s.w/2)?s.x-b.w:s.x+s.w;b.hitWall=1;changed=true;continue}
+   const wasAcross=x0<s.x+s.w&&x0+b.w>s.x;
+   // Growing upward into an overhead block is a ceiling collision, not a side wall.
+   if(wasAcross&&b.y>=s.y&&b.y<s.y+s.h&&b.y+b.h>s.y+s.h)continue;
+   if(x0+b.w<=s.x)b.x=s.x-b.w;
+   else if(x0>=s.x+s.w)b.x=s.x+s.w;
+   else {const left=b.x+b.w-s.x,right=s.x+s.w-b.x;b.x=left<=right?s.x-b.w:s.x+s.w}
+   b.hitWall=1;changed=true;
+  }
+  if(!changed)break;
+ }
+ const top0=b.y,feet0=b.y+b.h;
+ b.vy=Math.min(b.vy+GRAV,12);b.y+=b.vy;b.on=null;
+ // Resolve all vertical contacts together so landing cannot turn into a ceiling hit.
+ if(b.vy>=0){
+  let floor=null;
+  for(const s of ss){if(s.k==='wall'||!hx(s))continue;
+   if(feet0<=s.y+E&&b.y+b.h>s.y){if(!floor||s.y<floor.y)floor=s}}
+  if(!floor)for(const s of ss){if(s.k==='wall'||!ov(b,s))continue;
+   if(b.y<s.y){if(!floor||s.y<floor.y)floor=s}
+   else if(b.y+b.h>s.y+s.h){b.y=s.y+s.h}}
+  if(floor){b.y=floor.y-b.h;b.vy=0;b.on=floor}
+ }else{
+  let ceil=null;
+  for(const s of ss){if(s.k==='wall'||!hx(s))continue;
+   if((top0>=s.y+s.h-E&&b.y<s.y+s.h)||ov(b,s)){
+    if(!ceil||s.y+s.h>ceil.y+ceil.h)ceil=s}}
+  if(ceil){b.y=ceil.y+ceil.h;b.vy=0;b.bonk=ceil;
+   // A ceiling correction must never push the body through the floor below it.
+   let floor=null;for(const s of ss)if(s.k!=='wall'&&s!==ceil&&ov(b,s)&&feet0<=s.y+E){if(!floor||s.y<floor.y)floor=s}
+   if(floor){b.y=floor.y-b.h;b.on=floor}}
+ }
+}
 function groundTop(x){let t=null;for(const s of G.solids)if(s.k=='g'||s.k=='arena'){if(x>=s.x&&x<=s.x+s.w&&(t==null||s.y<t))t=s.y}return t}
 function solidBelow(x,y){return G.solids.some(s=>x>=s.x&&x<=s.x+s.w&&y>=s.y-2&&y<=s.y+8)}
 function addGround(x,w,top){G.solids.push({x,y:top,w,h:800,k:'g'})}
@@ -328,9 +374,31 @@ function famP2(b){return (b.phase||1)>=2}
 function famTele(b,base){const f=famFloor();return Math.max(f,famP2(b)?base*.8:base)} // never below the 900/700/500 ms floor
 function famPace(b){return (famP2(b)?.82:1)/Math.max(.6,b.s||1)}
 function famWin(b,sec){return (G.diff||diff)==='hard'?Math.max(1.2,sec-.3):Math.max(1.5,sec)}
-function famL(){return G.camX+4}
-function famR(b){return G.camX+AW()-b.w-4}
-function famClampX(b){b.x=Math.max(famL(),Math.min(famR(b),b.x))}
+function boss13Bounds(b){
+ const c=SPR.boss&&SPR.boss[b.T.i]&&SPR.boss[b.T.i][0];
+ let half=b.w/2;
+ if(c){
+  const lh=c.height*b.T.sc,th=Math.max(lh*1.24,Math.max(b.h*1.18,108));
+  const spec=SPR.w2BossSpeciesFramesFor?SPR.w2BossSpeciesFramesFor(13):null;
+  const frames=spec||(SPR.w2BossFamilyFrames?SPR.w2BossFamilyFrames('F2'):null);
+  let asp=0;if(frames)for(const f of frames)if(f&&f.width>0&&f.height>0)asp=Math.max(asp,f.width/f.height);
+  if(asp)half=Math.max(half,th*asp/2);
+ }
+ const scale=Math.max(.01,S||1),margin=(4+3*scale+3)/scale+1;
+ const left=Math.round(G.camX),right=left+Math.min(VW,AW());
+ let L=left+margin+half-b.w/2,Rr=right-margin-half-b.w/2;
+ if(L>Rr){L=Rr=(L+Rr)/2}
+ return[L,Rr];
+}
+function isBoss13Fight(b){return !!(b&&(b.n||b.T&&b.T.i+1)===13&&!b.gone&&!G.bossHint)}
+function famL(b){return isBoss13Fight(b)?boss13Bounds(b)[0]:G.camX+4}
+function famR(b){return isBoss13Fight(b)?boss13Bounds(b)[1]:G.camX+AW()-b.w-4}
+function famClampX(b){const L=famL(b),Rr=famR(b);b.x=Math.max(L,Math.min(Rr,b.x))}
+function boss13KeepOnScreen(b){
+ if(!isBoss13Fight(b)||b.transition>0||b.mode==='under')return;
+ if(!Number.isFinite(b.x))b.x=G.camX+(VW-b.w)/2;
+ famClampX(b);
+}
 function famDirTo(b){return Math.sign(G.d.x+G.d.w/2-(b.x+b.w/2))||1}
 function famWave(x,dir,h,tail){G.waves.push({x,vx:dir*4.5*(G.boss&&G.boss.s||1),h,tail:tail?1:0})}
 function famOpen(b,sec,part,say){b.vuln=famWin(b,sec);b.open=part;b.say=say;b.tele=0}
@@ -394,13 +462,25 @@ function famF1(b){const d=G.d;famMark(b,'biteLunge');
 function famF2(b){famMark(b,b.n===13?'chargeTrip':'hornCharge');const P=b.n===13?null:famPillars(b);
  if(P)for(const p of P)if(p.down>0&&--p.down===0)p.hp=3;
  if(b.st==='idle'){const side=b.x+b.w/2<G.camX+AW()/2?1:-1;b.x+=side*0;if(famTick(b)){famGo(b,'tele',famTele(b,1.0));b.lungeDir=famDirTo(b);if(b.T.o.horn)msg('HORN CHARGE!',b.x+b.w/2,b.y-20,'#ffab40')}}
- else if(b.st==='tele'){b.tele=1;if(famTick(b)){famGo(b,'charge',3);b.vx=b.lungeDir*Math.min(10.5,7.5*b.s);b.chargeX0=b.x}}
+ else if(b.st==='tele'){b.tele=1;if(famTick(b)){
+   if(isBoss13Fight(b)){
+    // Always charge into the arena when starting against a wall, even if the player is behind the boss.
+    const [L,Rr]=boss13Bounds(b);famClampX(b);
+    if(b.x<=L+2)b.lungeDir=1;else if(b.x>=Rr-2)b.lungeDir=-1;
+    else b.lungeDir=famDirTo(b);
+    b.passed13=0;
+   }
+   famGo(b,'charge',3);b.vx=b.lungeDir*Math.min(10.5,7.5*b.s);b.chargeX0=b.x}}
  else if(b.st==='charge'){const ox=b.x;b.x+=b.vx;if(b.n===10)b.hopY=Math.abs(Math.sin((b.x-b.chargeX0)/60))*40;let ram=null;
   if(P)for(const p of P){if(p.down>0)continue;const cx=p.x+p.w/2;if((ox+b.w/2-cx)*(b.x+b.w/2-cx)<=0)ram=p}
   if(ram){b.x=b.vx>0?ram.x-b.w:ram.x+ram.w;b.vx=0;b.hopY=0;G.shake=15;beep(70,.3,'square',40);ram.hp--;if(b.n===10&&ram.hp<=0)ram.down=360;
    famGo(b,'stuck',0);famOpen(b,2.4,'flank','Stuck in the pillar! Hit its side!');if(famP2(b)&&b.n===4)bvSpawnProj(b,'P6');return}
-  const px=G.d.x+G.d.w/2;if(b.n===13&&((b.vx>0&&b.x>px+40)||(b.vx<0&&b.x+b.w<px-40)))b.passed13=1;
-  if(b.x<=famL()||b.x>=famR(b)||b.passed13){famClampX(b);b.vx=0;b.hopY=0;b.famPasses=(b.famPasses||0)+1;b.passed13=0;
+  const px=G.d.x+G.d.w/2;
+  const min13=isBoss13Fight(b)?Math.min(120,(famR(b)-famL(b))*.4):0;
+  if(b.n===13&&Math.abs(b.x-(b.chargeX0??ox))>=min13&&((b.vx>0&&b.x>px+40)||(b.vx<0&&b.x+b.w<px-40)))b.passed13=1;
+  const edge13=isBoss13Fight(b);
+  const hitEdge=edge13?((b.vx<0&&b.x<=famL(b))||(b.vx>0&&b.x>=famR(b))||famTick(b)):(b.x<=famL()||b.x>=famR(b));
+  if(hitEdge||b.passed13){famClampX(b);b.vx=0;b.hopY=0;b.famPasses=(b.famPasses||0)+1;b.passed13=0;
    if(b.n===13&&b.famPasses>=2){b.famPasses=0;famGo(b,'trip',0);famOpen(b,1.8,'back','Tripped! Jump on its back!')}
    else if(b.n===13){famGo(b,'tele',famTele(b,.8));b.lungeDir=famDirTo(b)}
    else famGo(b,'idle',1.5*famPace(b))}} // missed the pillar: stops at the edge with NO dizzy
@@ -476,8 +556,8 @@ const FAMILY={F1:{act:famF1},F2:{act:famF2},F3:{act:famF3},F4:{act:famF4},F5:{ac
 function familyAct(b){if(b.fam==null)bvSetup(b);if(!b.st)familyInit(b);
  if(b.hintApplied){b.y-=b.hintApplied;b.hintApplied=0} // WO-DC-PTERO-HINT-HITBOX: undo last frame's hint drop so the AI works on the un-dropped y
  // stagger (set by a counter hit in hitBoss) ticks down and pauses the boss: no movement, no attack, stays open
- if(b.stagger>0){b.stagger--;b.staggered=true;b.vx=0;b.tele=0;if(b.vuln<b.stagger/60+.1)b.vuln=b.stagger/60+.1;if(b.stagger<=0){b.stagger=0;b.staggered=false}pteroTextClear(b);trexTextClear(b);return}
- b.staggered=false;(FAMILY[b.fam]||FAMILY.F1).act(b);b.famActed=b.fam;flyKeepOnScreen(b);groundKeepOnScreen(b);pteroTextClear(b);trexTextClear(b)}
+ if(b.stagger>0){b.stagger--;b.staggered=true;b.vx=0;b.tele=0;if(b.vuln<b.stagger/60+.1)b.vuln=b.stagger/60+.1;if(b.stagger<=0){b.stagger=0;b.staggered=false}pteroTextClear(b);trexTextClear(b);boss13KeepOnScreen(b);return}
+ b.staggered=false;(FAMILY[b.fam]||FAMILY.F1).act(b);b.famActed=b.fam;flyKeepOnScreen(b);groundKeepOnScreen(b);pteroTextClear(b);trexTextClear(b);boss13KeepOnScreen(b)}
 function startBoss(){if(!G.running||G.boss||G.inBonus)return;const T0=BOSSES[G.bossN%NBOSS];G.bossN++;G.ch=null;G.rival=null;G.lava=[];G.meteors=[];G.waves=[];
  const KS=['people','critters','littles','rangers','bigs','boulders'];G.bossStash={};KS.forEach(k=>{G.bossStash[k]=G[k];G[k]=[]});G.fly=[];G.safe=[];G.toss=[];G.noms=[];
  G.arenaW=bossVW();const ae=edgeIn();G.arena=[{x:G.camX-40,y:GY,w:AW()+80,h:800,k:'arena'},{x:G.camX-30,y:GY-900,w:30+ae.l,h:900,k:'wall'},{x:G.camX+AW()-ae.r,y:GY-900,w:30+ae.r,h:900,k:'wall'}];G.solids.push(...G.arena);
@@ -820,7 +900,7 @@ function champDraw(){const cv=$('champc');if($('champ').classList.contains('hide
  for(let i=0;i<8;i++){x.save();x.translate(w/2,h*.62);x.rotate(t*.4+i*Math.PI/4);x.fillStyle='rgba(255,235,59,.12)';x.beginPath();x.moveTo(0,0);x.lineTo(w,-60);x.lineTo(w,60);x.fill();x.restore()}
  const gy=Math.round(h*.8);x.fillStyle='#5d4037';x.fillRect(0,gy,w,h-gy);x.fillStyle='#7cb342';x.fillRect(0,gy,w,8);
  const S=Math.max(4,Math.min(8,h/70)),dn=SPR.dino[pick][(t*6|0)%2],hop=Math.abs(Math.sin(t*5))*S*6,fl=(t*1.6|0)%2==1;
- const dw=dn.width*S,dx=w/2-dw/2,dy=gy-dn.height*S-hop;x.save();x.translate(dx+dw/2,dy+dn.height*S);x.rotate(Math.sin(t*5)*.15);if(fl)x.scale(-1,1);{const pc=SPR.pbStarter&&!(typeof skinWorn==='function'&&skinWorn())?SPR.pbStarter(pick):null;if(pc){const ph=dn.height*S*1.35,pw=ph*pc.width/pc.height;x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(pc,-pw/2,-ph,pw,ph);x.imageSmoothingEnabled=false}else x.drawImage(dn,-dw/2,-dn.height*S,dw,dn.height*S);}x.restore();
+ const dw=dn.width*S,dx=w/2-dw/2,dy=gy-dn.height*S-hop;x.save();x.translate(dx+dw/2,dy+dn.height*S);x.rotate(Math.sin(t*5)*.15);if(fl)x.scale(-1,1);{const pc=SPR.dc8?SPR.dc8.player(pick,'walk_0'):(SPR.pbStarter?SPR.pbStarter(pick):null);if(pc){const ph=dn.height*S*1.35,pw=ph*pc.width/pc.height;x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';if(SPR.dc8&&pc.__dc8)SPR.dc8.draw(x,pc,-pw/2,-ph,pw,ph);else x.drawImage(pc,-pw/2,-ph,pw,ph);x.imageSmoothingEnabled=false}else x.drawImage(dn,-dw/2,-dn.height*S,dw,dn.height*S);}x.restore();
  x.fillStyle='#ffd600';const cx=w/2+(fl?-1:1)*S*2,cy=dy-S*2;x.beginPath();x.moveTo(cx-S*4,cy);x.lineTo(cx-S*4,cy-S*4);x.lineTo(cx-S*2,cy-S*2);x.lineTo(cx,cy-S*5);x.lineTo(cx+S*2,cy-S*2);x.lineTo(cx+S*4,cy-S*4);x.lineTo(cx+S*4,cy);x.fill();
  const ps=S*.7,np=8;for(let i=0;i<np;i++){const side=i<np/2?-1:1,k=i%(np/2),px=w/2+side*(dw*.75+k*ps*14),pp=SPR.person[i%SPR.person.length][((t*8|0)+i)%2],jy=Math.abs(Math.sin(t*6+i*1.3))*ps*10;
   x.save();x.translate(px,gy-jy);if(((t*2+i)|0)%2)x.scale(-1,1);x.rotate(Math.sin(t*8+i)*.2);x.drawImage(pp,-pp.width*ps/2,-pp.height*ps,pp.width*ps,pp.height*ps);x.restore();
@@ -865,7 +945,7 @@ function drawSolid(s,B){if(pbBlock(s))return;if(xpPlatform(s))return;const x=Mat
 // v33 roll helpers: offscreen buffer + radial tuck so the rolling dino reads as a curled ball that spins with G.rollA
 let DC_ROLL_C=null;function dcRollBuf(sz){if(!DC_ROLL_C)DC_ROLL_C=document.createElement('canvas');if(DC_ROLL_C.width!==sz||DC_ROLL_C.height!==sz){DC_ROLL_C.width=sz;DC_ROLL_C.height=sz}return DC_ROLL_C}
 function dcPaint(g,pbP,c,sc,bvf,ox,oy){
- if(pbP){const ph=G.d.h*(1.28+.1*bvf),pw=ph*pbP.width/pbP.height;g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(pbP,-pw/2+ox,-ph+oy,pw,ph);g.restore()}
+ if(pbP){const ph=G.d.h*(1.28+.1*bvf),pw=ph*pbP.width/pbP.height;g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';if(SPR.dc8&&pbP.__dc8)SPR.dc8.draw(g,pbP,-pw/2+ox,-ph+oy,pw,ph);else g.drawImage(pbP,-pw/2+ox,-ph+oy,pw,ph);g.restore()}
  else{const fat=1+.3*bvf,wpx=16*sc*fat;g.save();g.imageSmoothingEnabled=false;g.drawImage(c,Math.round(-wpx/2-sc*fat+ox),Math.round(-17*sc+oy),Math.round(wpx+2*sc*fat),Math.round(18*sc));if(!((c&&c.__w2skinArt)||(typeof skinWorn==='function'&&skinWorn()))){g.save();g.scale(fat,1);VIS.dinoDecor(g,pick,sc,G.d);g.restore()}g.restore()}}
 function dcTuck(o,SZ,half,R0){try{const img=o.getImageData(0,0,SZ,SZ),src=new Uint8ClampedArray(img.data),D=img.data,N=SZ;
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const dx=x+.5-half,dy=y+.5-half,rr=Math.hypot(dx,dy),i=(y*N+x)*4;
@@ -900,7 +980,7 @@ function draw(){const dpr=Math.min(window.devicePixelRatio||1,2);ctx.setTransfor
  VIS.pickupGlow();for(const q of G.pel)spr(SPR.pellet,Math.round(q.x-7),Math.round(q.y-7+Math.sin(G.el*6)*2),3);
  drawStarCoins();for(const gm of G.gemsW)spr(SPR.gem,Math.round(gm.x-10),Math.round(gm.y-10+Math.sin(G.el*5)*3),3);
  const fr=(G.el*8|0)%2;
- for(const q of G.people){if(q.x<G.camX-40||q.x>G.camX+VW+40)continue;spr(SPR.person[q.v||0][q.vx?fr:0],Math.round(q.x-1),Math.round(q.y-0.5),2.2,q.vx<0);if(q.dance>0&&(q.dance>>4)%2)pxText('♪',q.x+9,q.y-14,14,'#ff80ab','center');if(q.smoky){ctx.fillStyle='#777';ctx.fillRect(q.x+4,q.y-8,6,6);ctx.fillRect(q.x+10,q.y-14,5,5)}}
+ for(const q of G.people){if(q.x<G.camX-40||q.x>G.camX+VW+40)continue;{if(q.vx)q.__dc8Face=q.vx<0;SPR.dc8HumanState=q;try{spr(SPR.person[q.v||0][q.vx?fr:0],Math.round(q.x-1),Math.round(q.y-0.5),2.2,q.vx?q.vx<0:!!q.__dc8Face)}finally{SPR.dc8HumanState=null}}if(q.dance>0&&(q.dance>>4)%2)pxText('♪',q.x+9,q.y-14,14,'#ff80ab','center');if(q.smoky){ctx.fillStyle='#777';ctx.fillRect(q.x+4,q.y-8,6,6);ctx.fillRect(q.x+10,q.y-14,5,5)}}
  for(const c of G.critters){if(c.x<G.camX-40||c.x>G.camX+VW+40)continue;const sp=SPR[c.k];spr(sp,Math.round(c.x+c.w/2-sp.width*c.sc/2),Math.round(c.y+c.h-sp.height*c.sc),c.sc,c.vx<0)}
  for(const l of G.littles){if(l.x<G.camX-40||l.x>G.camX+VW+40)continue;if(!pbLittle(l,fr))spr(SPR.little[l.c||0][fr],Math.round(l.x-1.5),Math.round(l.y-2),2.4,l.vx>0)}
  for(const r of G.rangers){if(!xpHunter(r)){spr(SPR.ranger,Math.round(r.x),Math.round(r.y-0.5),2.8,r.vx<0);if(!r.stun){const f=r.vx<0?-1:1,sx=r.x+(f<0?-4:24);ctx.fillStyle='#6d4c2e';ctx.fillRect(f<0?sx-24:sx,r.y+12,28,3);ctx.fillStyle='#9e9e9e';const tx=f<0?sx-30:sx+28;ctx.fillRect(tx,r.y+10,6,7);ctx.fillStyle='#e0e0e0';ctx.fillRect(f<0?tx:tx+3,r.y+12,3,3)}}if(r.stun)spr(SPR.star,r.x+4,r.y-14,2)}
@@ -926,7 +1006,7 @@ function draw(){const dpr=Math.min(window.devicePixelRatio||1,2);ctx.setTransfor
   // smooth belly inflation 0 -> FAT_AT -> ROLL_AT: wider torso, slightly fuller height, elastic jiggle after eating
   const bellyX=1+.62*bvf+jig*.09,bellyY=1+.16*bvf-jig*.06;
   const paint=(ox,oy,ax,ay)=>{ // draws the dino with its feet-centre at (ox,oy) in local space (ax,ay = anchor shift for centred roll)
-   if(pbP){const ph=d.h*(1.28+.1*bvf),pw=ph*pbP.width/pbP.height;ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(pbP,-pw/2+ox,-ph+oy-(ax?ph/2:0)*0,pw,ph);ctx.restore()}
+   if(pbP){const ph=d.h*(1.28+.1*bvf),pw=ph*pbP.width/pbP.height;ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';if(SPR.dc8&&pbP.__dc8)SPR.dc8.draw(ctx,pbP,-pw/2+ox,-ph+oy,pw,ph);else ctx.drawImage(pbP,-pw/2+ox,-ph+oy,pw,ph);ctx.restore()}
    else{const fat=1+.3*bvf,wpx=16*sc*fat;ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(c,Math.round(-wpx/2-sc*fat+ox),Math.round(-17*sc+oy),Math.round(wpx+2*sc*fat),Math.round(18*sc));if(!((c&&c.__w2skinArt)||(typeof skinWorn==='function'&&skinWorn()))){ctx.save();ctx.scale(fat,1);VIS.dinoDecor(ctx,pick,sc,d);ctx.restore()}ctx.restore()}};
   if(G.roll){const r=d.h/2,cx=d.x+d.w/2,cy=d.y+d.h/2,sq=G.squish?G.squish/8:0,dir=Math.sign(d.vx)||d.f||1,spd=Math.min(1.6,Math.abs(d.vx)/6),A=G.rollA||0;
    // motion speed streaks behind the rolling dino
@@ -1261,7 +1341,11 @@ const SK={load(){let o;try{o=JSON.parse(LS.dinoColossus_SkinStats||'{}')}catch(e
 function skinUnlocked(s,st){st=st||SK.load();if(s.tier==='Starter')return true;if(!s.req||!s.req(st))return false;return (st.lifeStars||0)>=s.floor}
 function skinCheck(){const st=SK.load(),own=SK.owned();let ch=false;for(const s of SKINS)if(s.tier!=='Starter'&&!own.includes(s.id)&&skinUnlocked(s,st)){own.push(s.id);ch=true;if(G.d&&G.running){msg('NEW SKIN! '+s.name.toUpperCase(),G.d.x,G.d.y-70,'#ffd54f')}}
  if(ch)try{LS.dinoColossus_SkinsOwned=JSON.stringify(own)}catch(e){}return own}
-function skinWorn(){const id=LS.dinoColossus_SkinWorn;const s=SKINS.find(q=>q.id===id);if(!s||s.tier==='Starter')return null;return (skinUnlocked(s)||SK.owned().includes(s.id))?s:null} // QA: an earned (recorded-owned) skin stays wearable
+function skinSavedId(){let id=LS.dinoColossus_SkinWorn;if(!id)return null;id=String(id);
+ if(id[0]==='"'){try{const v=JSON.parse(id);if(typeof v==='string')id=v}catch(e){}}
+ if(!id.startsWith('skin.')&&SKINS.some(q=>q.id==='skin.'+id))id='skin.'+id;
+ return id}
+function skinWorn(){const id=skinSavedId();const s=SKINS.find(q=>q.id===id);if(!s||s.tier==='Starter')return null;return (skinUnlocked(s)||SK.owned().includes(s.id))?s:null} // QA: an earned (recorded-owned) skin stays wearable
 const skinTintCache={};
 function tintSkin(c,s){const key=s.id+'|'+c.width+'x'+c.height+'|'+(c.__k||'');if(skinTintCache[key])return skinTintCache[key];const o=document.createElement('canvas');o.width=c.width;o.height=c.height;const x=o.getContext('2d');x.drawImage(c,0,0);
  x.globalCompositeOperation='source-atop';x.globalAlpha=.62;x.fillStyle=s.col;x.fillRect(0,0,o.width,o.height);x.globalAlpha=1;x.globalCompositeOperation='source-over';return skinTintCache[key]=o}
@@ -1301,11 +1385,21 @@ function pollGamepad(){let pads=null;try{pads=navigator.getGamepads?navigator.ge
  if(edge('start',b(9)))togglePause();
  if((manualPaused||(window.DC_PAUSE&&window.DC_PAUSE.open))&&edge('resume',b(0))){if(window.DC_PAUSE&&window.DC_PAUSE.open)window.DC_PAUSE.resume();else setPaused(false)}}
 addEventListener('gamepaddisconnected',()=>{gp.l=gp.r=gp.j=0});
-function syncDesktopClass(){let fine=false;try{fine=matchMedia('(pointer: fine)').matches}catch(e){}const desktop=fine&&(navigator.maxTouchPoints||0)===0;
+let dcLastInput=null;
+function syncDesktopClass(){let fine=false;try{fine=matchMedia('(pointer: fine)').matches||(matchMedia('(hover: hover)').matches&&matchMedia('(any-pointer: fine)').matches)}catch(e){}
+ const android=/Android/i.test(navigator.userAgent||'');
+ let desktop=!android&&fine&&(navigator.maxTouchPoints||0)===0;
+ if(!android&&dcLastInput==='mouse')desktop=true;
+ if(dcLastInput==='touch')desktop=false;
  for(const el of [document.documentElement,document.body])if(el&&el.classList){el.classList.toggle('dc-desktop',desktop);el.classList.toggle('dc-touch',!desktop)}
- if(!$('dcW2Style')){const st=document.createElement('style');st.id='dcW2Style';st.textContent='/* WO-DC-V31-1-CONTROLS (Jeremy t2940u): on-screen controls stay visible during a run on every device, even with pointer:fine / .desktop-mode; .hide (locked #bp/#bs/#ba, overlays) still hides */html body #bl:not(.hide),html body #br:not(.hide),html body #bj:not(.hide),html body #bs:not(.hide){display:revert!important}html body #bp:not(.hide),html body #ba:not(.hide){display:flex!important}';document.head.appendChild(st)}}
+ if(!$('dcW2Style')){const st=document.createElement('style');st.id='dcW2Style';
+ const ids=['bl','br','bj','bp','ba','bs'];
+ st.textContent='html.dc-touch body #bl:not(.hide),html.dc-touch body #br:not(.hide),html.dc-touch body #bj:not(.hide),html.dc-touch body #bs:not(.hide){display:revert!important}html.dc-touch body #bp:not(.hide),html.dc-touch body #ba:not(.hide){display:flex!important}'+
+ ids.map(id=>'html.dc-desktop body #'+id).concat(ids.map(id=>'html.desktop-mode body #'+id)).join(',')+'{display:none!important}';
+ document.head.appendChild(st)}}
 syncDesktopClass();try{matchMedia('(pointer: fine)').addEventListener('change',syncDesktopClass)}catch(e){}
-addEventListener('touchstart',()=>{for(const el of [document.documentElement,document.body]){el.classList.remove('dc-desktop');el.classList.add('dc-touch')}},{passive:true,capture:true});
+addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.pointerType==='pen'){dcLastInput='touch';syncDesktopClass()}else if(e.pointerType==='mouse'){dcLastInput='mouse';syncDesktopClass()}},{passive:true,capture:true});
+addEventListener('touchstart',()=>{dcLastInput='touch';syncDesktopClass()},{passive:true,capture:true});
 ensurePauseDom();
 
 // ---- wiring: wrap existing game functions (no other repo file touched) ----
@@ -1536,9 +1630,11 @@ const _bossArms=bossArms;bossArms=function(b){const before=b.thTele||0;const r=_
 
 // ---------- WO-DC-WAVE2-POLISH-B: painted starters, little enemy dinos, world props, blocks (SPR.pb* from sprites.js) ----------
 function pbWalkSq(ph){const w=Math.sin(G.el*14+ph);return [1+w*.025,1-w*.03]}
-function pbPlayerArt(){try{if(!(SPR.pbStarter))return null;if(typeof skinWorn==='function'&&skinWorn())return null;return SPR.pbStarter(pick)}catch(e){return null}}
+function pbPlayerArt(){try{if(SPR.dc8){const a=SPR.dc8.player(pick,'walk_0');if(a)return a}if(!(SPR.pbStarter))return null;if(typeof skinWorn==='function'&&skinWorn())return null;return SPR.pbStarter(pick)}catch(e){return null}}
 function pbAccessories(){try{return !!(on&&((on.g&&on.g!=='none')||(on.h&&on.h!=='none')||(on.k&&on.k!=='none')))}catch(e){return false}}
-function pbStarterAt(i,fx,fy,h,flip,sq){try{if(!SPR.pbStarter)return false;if(typeof skinWorn==='function'&&skinWorn()&&i===pick)return false;const c=SPR.pbStarter(i);if(!c)return false;return SPR.pbDraw(c,fx,fy,h,flip,sq||null)}catch(e){return false}}
+function pbStarterAt(i,fx,fy,h,flip,sq){try{if(!SPR.pbStarter)return false;const c=SPR.pbStarter(i);if(!c)return false;
+ if(SPR.dc8&&i===pick){const a=SPR.dc8.player(i,'walk_0');if(a){const w=h*a.width/a.height;ctx.save();try{ctx.translate(fx,fy);if(flip)ctx.scale(-1,1);if(sq)ctx.scale(sq[0],sq[1]);SPR.dc8.draw(ctx,a,-w/2,-h,w,h)}finally{ctx.restore()}return true}}
+ return SPR.pbDraw(c,fx,fy,h,flip,sq||null)}catch(e){return false}}
 function pbLittle(l,fr){try{if(!SPR.pb)return false;const name=((l.c||0)%2)?'little_dino_2':'little_dino_1';if(!SPR.pb(name))return false;
  const h=(l.h||22)*1.25,bob=l.vx?Math.abs(Math.sin(G.el*12+(l.x||0)*.05))*1.5:0,sq=l.vx?pbWalkSq((l.x||0)*.03):null;
  return SPR.pbDraw(name,l.x+(l.w||26)/2,l.y+(l.h||22)+1-bob,h,l.vx<0,sq)}catch(e){return false}}
@@ -1562,7 +1658,10 @@ function xpHunter(r){try{if(!SPR.xp||!SPR.xp('spear_hunter'))return false;const 
  const h=(r.h||34)*1.32,w=h*c.width/c.height,flip=r.vx<0,fx=r.x+(r.w||24)/2,fy=r.y+(r.h||34)+1;
  ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';if(r.stun)ctx.globalAlpha=.85;
  ctx.translate(fx,fy);if(flip)ctx.scale(-1,1);if(r.stun)ctx.rotate(-.18);
- ctx.drawImage(c,-w*XP_HUNTER_FEET_X,-h,w,h);ctx.restore();return true}catch(e){return false}}
+ if(SPR.dc8Human){if(r.__dc8Seed==null)r.__dc8Seed=Math.abs((r.x||0)*.013)%6.28;
+  const moving=Math.abs(r.vx||0)>.05&&!r.stun;
+  SPR.dc8Human.draw(ctx,c,'spear',-w*XP_HUNTER_FEET_X,-h,w,h,(G.el||0)*(moving?10:5)+r.__dc8Seed,moving,r.stun?'stun':'run');
+ }else ctx.drawImage(c,-w*XP_HUNTER_FEET_X,-h,w,h);ctx.restore();return true}catch(e){return false}}
 function xpPlatform(s){try{if(s.k!=='p'||!SPR.xpPlatform||!SPR.xp('wood_platform'))return false;
  const w=s.w,h=Math.max(20,Math.min(30,w*.24)); // log thickness scales gently with ledge width; top edge = walking surface
  return SPR.xpPlatform(s.x+w/2,s.y,w+2,h)}catch(e){return false}}
@@ -1576,8 +1675,8 @@ skinUnlocked=function(s,st){const e=skinById(s);return e?_skinUnlockedQA(e,st):f
 function skinOwned(id){const s=skinById(id);if(!s)return false;if(s.tier==='Starter')return true;return SK.owned().includes(s.id)||skinUnlocked(s)}
 // wearSkin(id): equip an owned skin; wearing it again (or passing a starter / null) takes it off. Saved to localStorage 'dinoColossus_SkinWorn'.
 function wearSkin(id){const s=skinById(id);let next=null;
- if(s&&s.tier!=='Starter'&&skinOwned(s.id)&&LS.dinoColossus_SkinWorn!==s.id)next=s.id;
- try{if(next)LS.dinoColossus_SkinWorn=next;else delete LS.dinoColossus_SkinWorn}catch(e){}
+ if(s&&s.tier!=='Starter'&&skinOwned(s.id)&&skinSavedId()!==s.id)next=s.id;
+ try{if(next){LS.dinoColossus_SkinWorn=next;const own=SK.owned();if(!own.includes(next)){own.push(next);LS.dinoColossus_SkinsOwned=JSON.stringify(own)}}else delete LS.dinoColossus_SkinWorn}catch(e){}
  try{skinCheck()}catch(e){}
  return skinWorn()}
 function skinsList(){let own=[];try{own=skinCheck()}catch(e){own=SK.owned()}const worn=skinWorn();

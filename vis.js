@@ -119,7 +119,7 @@ const jget=(k,d)=>{try{const v=JSON.parse(LS[k]||'null');return v==null?d:v}catc
 const w2PlainObj=(v)=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const w2StarsOf=(v)=>{const n=Math.floor(+v);return isFinite(n)?Math.max(0,n):0};
 function w2OwnedOf(){const raw=jget(KO,[]);return new Set(Array.isArray(raw)?raw.filter(v=>typeof v==='string'):[])}
-function w2OnOf(){const d={c:'orig',h:'none',g:'none',k:'none',r:'none',p:'none'},raw=jget(KE,{});if(w2PlainObj(raw))for(const k in d){if(typeof raw[k]==='string')d[k]=raw[k]}return d}
+function w2OnOf(){const d={c:'orig',h:'none',g:'none',k:'none',r:'none',p:'none'},raw=jget(KE,{});if(w2PlainObj(raw))for(const k in d){if(typeof raw[k]==='string'&&TABS[k].some(it=>it.id===raw[k]))d[k]=raw[k]}return d}
 let stars=w2StarsOf(LS[KS]),owned=w2OwnedOf(),on=w2OnOf();
 const isOwned=(it)=>it.cost===0||owned.has(it.id);
 function saveDress(){try{LS[KS]=stars;LS[KO]=JSON.stringify([...owned]);LS[KE]=JSON.stringify(on)}catch(e){}}
@@ -329,22 +329,41 @@ function roarText(){if(G.bossHint&&G.boss&&!G.boss.gone)return;if(st.roarTxt>0&&
 function award(g){const n=starsFor(g.score,Math.max(0,(g.bossN||0)-(g.boss&&!g.boss.gone?1:0)));stars+=n;saveDress();const el=document.getElementById('dstars');if(el){el.textContent='+'+n+' ⭐ for Dress up! (you have '+stars+')';el.classList.remove('hide')}return n}
 
 // ---------- dress-up screen ----------
-function icon(kind,it){const c=mk(54,54),x=c.getContext('2d');x.imageSmoothingEnabled=false;
+function icon(kind,it){if(SPR.dc8&&(kind==='h'||kind==='g'||kind==='k')){const painted=SPR.dc8.icon(kind,it);if(painted)return painted}const c=mk(54,54),x=c.getContext('2d');x.imageSmoothingEnabled=true;
  if(kind==='k'||kind==='r'||kind==='p'){if(it.id==='none'){x.strokeStyle='#fff8';x.lineWidth=4;x.beginPath();x.arc(27,27,16,0,TAU);x.moveTo(16,38);x.lineTo(38,16);x.stroke();return c.toDataURL()}
   if(kind==='p'){x.drawImage(petSpr(it.id,0),7,7,40,40)}else if(kind==='k'){x.save();x.scale(3,3);x.translate(0,-1);back(x,true,it.id,0);x.restore()}else{const cols=it.id==='rainbow'?RB:it.id==='bubbles'?['#b3e5fc','#e1f5fe']:it.id==='stars'?['#fff','#ffee58']:['#fff59d','#ffd54f'];for(let j=0;j<9;j++){x.fillStyle=cols[j%cols.length];const r=it.id==='bubbles'?4+j%3:3;x.fillRect(8+j*4,40-j*3-(j%2)*4,r,r)}}
   return c.toDataURL()}
  if(kind==='c'){if(it.rb){RB.forEach((cc,j)=>{x.fillStyle=cc;x.beginPath();x.moveTo(27,27);x.arc(27,27,21,j/6*TAU,(j+1)/6*TAU);x.fill()});return c.toDataURL()}const p=it.G?it:DINO_PAL[typeof pick!=='undefined'?pick:0];x.fillStyle=OUT;x.beginPath();x.arc(27,27,22,0,TAU);x.fill();x.fillStyle=p.G;x.beginPath();x.arc(27,27,19,0,TAU);x.fill();x.fillStyle=p.B;x.beginPath();x.arc(30,32,10,0,TAU);x.fill();x.fillStyle='rgba(255,255,255,.7)';x.fillRect(16,16,8,4)}
  else{x.save();x.translate(kind==='h'?27:25,kind==='h'?44:24);x.scale(kind==='h'?4:5,kind==='h'?4:5);x.translate(-11,-2);if(kind==='h')hat(x,true,it.id,0);else{if(it.id==='none'){}else face(x,0,{g:it.id,h:'none'})}x.restore();if(it.id==='none'){x.strokeStyle='#fff8';x.lineWidth=4;x.beginPath();x.arc(27,27,16,0,TAU);x.moveTo(16,38);x.lineTo(38,16);x.stroke()}}
  return c.toDataURL()}
-function w2PreviewArt(i){try{const w=w2WornSkin();const art=w&&SPR.w2Skin?SPR.w2Skin(w.id):null;if(art)return art;if(SPR.pbStarter){const c=SPR.pbStarter(i);if(c)return c}}catch(e){}return null}
-function preview(){const c=document.getElementById('dprev');if(!c)return;const x=c.getContext('2d'),i=typeof pick!=='undefined'?pick:0;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);
- const sc=Math.floor(Math.min(c.width,c.height)/24),t=performance.now()/1000,bob=Math.abs(Math.sin(t*3))*-sc*.6,art=w2PreviewArt(i),painted=!!art,s=art||dinoSpr(i,0);
- x.imageSmoothingEnabled=painted;if(painted){try{x.imageSmoothingQuality='high'}catch(e){}}
- x.fillStyle='#0003';x.beginPath();x.ellipse(c.width/2,c.height-sc*2,sc*6,sc*1.2,0,0,TAU);x.fill();
- x.save();x.translate(c.width/2,c.height-sc*2+bob);
- if(painted){let ph=18*sc*1.18,pw=ph*s.width/s.height;const mx=c.width-sc*2;if(pw>mx){pw=mx;ph=pw*s.height/s.width}x.drawImage(s,-pw/2,-ph,pw,ph)}else x.drawImage(s,-9*sc,-18*sc,18*sc,18*sc);
- x.translate(0,-sc);x.scale(sc,sc);x.translate(-9,-16);face(x,i,{painted,g:on.g,h:on.h,k:on.k,grin:st.dgrin>0,blink:(t%3)<.12,t});x.restore();x.save();x.translate(c.width/2+sc*9,c.height-sc*3);if(on.p!=='none')x.drawImage(petSpr(on.p,(t*4|0)%2),0,-sc*8,sc*8,sc*8);x.restore();
- if(st.dgrin>0)st.dgrin--;if(!document.getElementById('dress').classList.contains('hide'))requestAnimationFrame(preview)}
+function w2PreviewArt(i){try{if(SPR.dc8){const a=SPR.dc8.player(i,'walk_0');if(a)return a}const w=w2WornSkin();const art=w&&SPR.w2Skin?SPR.w2Skin(w.id):null;if(art)return art;if(SPR.pbStarter){const c=SPR.pbStarter(i);if(c)return c}}catch(e){}return null}
+let w2PreviewRunning=false;
+function preview(){const c=document.getElementById('dprev');if(!c)return;
+ const x=c.getContext('2d'),i=typeof pick!=='undefined'?pick:0;
+ // Use a high-resolution backing store while keeping the CSS layout independent.
+ if(c.width!==600||c.height!==600){c.width=600;c.height=600}
+ x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);
+ const t=performance.now()/1000,art=w2PreviewArt(i),foot=c.height*.82;
+ x.fillStyle='rgba(20,12,6,.30)';x.beginPath();x.ellipse(c.width*.48,foot+4,c.width*.32,15,0,0,TAU);x.fill();
+ if(art){
+  const pwMax=c.width*(on.p!=='none'?.76:.84),phMax=c.height*.59;
+  const k=Math.min(pwMax/art.width,phMax/art.height),pw=art.width*k,ph=art.height*k;
+  const bob=calm?0:-Math.abs(Math.sin(t*2.4))*3;
+  const cx=c.width*(on.p!=='none'?.45:.5);
+  if(on.r!=='none'){
+   for(let j=0;j<7;j++){const u=(t*.45+j/7)%1,tx=cx-pw*.43-u*c.width*.08+Math.sin(j*2.4)*12,ty=foot-ph*.45-Math.sin(j*1.7)*ph*.23-u*25;
+    x.save();x.globalAlpha=(1-u)*.85;
+    const cols=on.r==='rainbow'?RB:on.r==='bubbles'?['#b9ecf5']:on.r==='stars'?['#ffe58a']:['#fff3bd','#ffd978'];
+    x.fillStyle=cols[j%cols.length];x.strokeStyle=cols[j%cols.length];x.lineWidth=3;
+    if(on.r==='bubbles'){x.beginPath();x.arc(tx,ty,5+j%3*2,0,TAU);x.stroke()}
+    else{x.beginPath();for(let z=0;z<8;z++){const a=z*Math.PI/4,r=z%2?3:9;x.lineTo(tx+Math.cos(a)*r,ty+Math.sin(a)*r)}x.closePath();x.fill()}
+    x.restore()}
+  }
+  SPR.dc8.draw(x,art,cx-pw/2,foot-ph+bob,pw,ph);
+ }else{const s=dinoSpr(i,0);x.drawImage(s,150,foot-300,300,300)}
+ if(on.p!=='none'){const pet=petSpr(on.p,(t*4|0)%2);x.imageSmoothingEnabled=true;x.drawImage(pet,c.width*.80,foot-105,105,105)}
+ if(st.dgrin>0)st.dgrin--;
+ if(!document.getElementById('dress').classList.contains('hide'))requestAnimationFrame(preview);else w2PreviewRunning=false}
 // ---------- WO-DC-W2-QA-VIS (2): Dress-Up "Skins" tab (data-t="s"): 20 earned painted skins + Default starter ----------
 const W2_SKIN_HINT={'skin.moss':'Clear 3 Jungle sections','skin.mudsplash':'Clear 3 Swamp sections','skin.sandstone':'Clear 3 Desert sections','skin.snowy':'Clear 3 Ice Age sections','skin.beach':'Clear 3 Beach sections',
  'skin.magma':'Reach a Volcanic boss zone','skin.glacial':'Clear 5 Ice Age sections with no hits','skin.amber':'Find 8 hidden caves','skin.canopy':'Clear 5 Jungle sections with no hits','skin.tidepool':'Clear 5 Beach sections with no hits',
@@ -358,9 +377,10 @@ function w2WearSkin(id){ // id null/'' -> default starter
  try{if(typeof wearSkin==='function'){wearSkin(id||null);return}}catch(e){}
  try{if(id)LS.dinoColossus_SkinWorn=id;else delete LS.dinoColossus_SkinWorn}catch(e){}}
 const w2SkinThumbC={};
-function w2SkinThumb(q){try{const art=SPR.w2Skin?SPR.w2Skin(q.id):null;if(!art)return null;if(w2SkinThumbC[q.id])return w2SkinThumbC[q.id];
- const c=mk(54,54),x=c.getContext('2d');x.imageSmoothingEnabled=true;try{x.imageSmoothingQuality='high'}catch(e){}
- const k=Math.min(50/art.width,50/art.height),dw=art.width*k,dh=art.height*k;x.drawImage(art,(54-dw)/2,(54-dh)/2,dw,dh);return w2SkinThumbC[q.id]=c.toDataURL()}catch(e){return null}}
+function w2SkinThumb(q){try{const key=q.id+'|'+(typeof pick!=='undefined'?pick:0);if(w2SkinThumbC[key])return w2SkinThumbC[key];
+ const art=q.tier==='Starter'?SPR.dc8.render(SPR.dc8.base(q.n-1,'walk_0'),'starter'):(SPR.w2Skin?SPR.w2Skin(q.id):null);if(!art)return null;
+ const c=mk(144,108),x=c.getContext('2d');x.imageSmoothingEnabled=true;try{x.imageSmoothingQuality='high'}catch(e){}
+ const k=Math.min(138/art.width,102/art.height),dw=art.width*k,dh=art.height*k;x.drawImage(art,(144-dw)/2,(108-dh)/2,dw,dh);return w2SkinThumbC[key]=c.toDataURL()}catch(e){return null}}
 function w2StarterThumb(){try{const i=typeof pick!=='undefined'?pick:0,art=SPR.pbStarter?SPR.pbStarter(i):null;if(!art)return null;if(w2SkinThumbC.starter!=null&&w2SkinThumbC.starterI===i)return w2SkinThumbC.starter;
  const c=mk(54,54),x=c.getContext('2d');x.imageSmoothingEnabled=true;try{x.imageSmoothingQuality='high'}catch(e){}
  const k=Math.min(50/art.width,50/art.height),dw=art.width*k,dh=art.height*k;x.drawImage(art,(54-dw)/2,(54-dh)/2,dw,dh);w2SkinThumbC.starterI=i;return w2SkinThumbC.starter=c.toDataURL()}catch(e){return null}}
@@ -368,31 +388,46 @@ const w2Esc=(v)=>String(v==null?'':v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'
 const W2_BLANK='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==';
 let w2ThumbTries=0;
 function w2RenderSkins(){const worn=w2WornSkin(),list=w2EarnedSkins();
- const st=w2StarterThumb();
- let h='<button type="button" data-id="__starter" class="'+(worn?'':'sel ')+'" aria-label="Default starter"><img src="'+(st||W2_BLANK)+'" alt="" draggable="false"><span>'+(worn?'Default starter':'✔ Default starter')+'</span></button>';
- for(const q of list){const op=w2SkinOpen(q),sel=!!worn&&worn.id===q.id,th=w2SkinThumb(q),nm=w2Esc(q.name||q.id);
-  const lab=op?(sel?'✔ ON':nm):'🔒 '+w2Esc(W2_SKIN_HINT[q.id]||('Earn: '+q.tier));
-  h+='<button type="button" data-id="'+w2Esc(q.id)+'" class="'+(sel?'sel ':'')+(op?'':'lock')+'" aria-label="'+nm+(op?'':', locked')+'" title="'+nm+'"><img src="'+(th||W2_BLANK)+'" alt="" draggable="false"'+(op?'':' style="filter:grayscale(1) brightness(.55)"')+'><span>'+lab+'</span></button>'}
+ const starters=SKINS.filter(q=>q.tier==='Starter');
+ let h='';
+ for(const q of starters.concat(list)){
+  const starter=q.tier==='Starter',op=starter||w2SkinOpen(q);
+  const sel=starter?(!worn&&(typeof pick!=='undefined'?pick:0)===q.n-1):!!worn&&worn.id===q.id;
+  const th=w2SkinThumb(q),nm=w2Esc(q.name||q.id),id=starter?q.id:q.id;
+  h+='<button type="button" data-id="'+w2Esc(id)+'" class="'+(sel?'sel ':'')+(op?'':'lock')+'" aria-pressed="'+(sel?'true':'false')+'" aria-label="'+nm+(op?'':', locked')+'" title="'+nm+'"><img src="'+(th||W2_BLANK)+'" alt="" draggable="false"'+(op?'':' style="filter:saturate(.25) brightness(.65)"')+'><span>'+(sel?'✔ ':'')+nm+'</span>'+(op?'':'<small>🔒 '+w2Esc(W2_SKIN_HINT[q.id]||('Earn: '+q.tier))+'</small>')+'</button>';
+ }
  document.getElementById('dgrid').innerHTML=h;
- if(w2ThumbTries<25&&(list.some(q=>!w2SkinThumb(q))||!st)){w2ThumbTries++;setTimeout(()=>{try{if(dtab==='s'&&!document.getElementById('dress').classList.contains('hide'))w2RenderSkins()}catch(e){}},400)}
+ if(w2ThumbTries<25&&list.some(q=>!w2SkinThumb(q))){w2ThumbTries++;setTimeout(()=>{try{if(dtab==='s'&&!document.getElementById('dress').classList.contains('hide'))w2RenderSkins()}catch(e){}},400)}
 }
-function w2SkinTap(e){const b=e.target.closest('button[data-id]');if(!b)return;const m=document.getElementById('dmsg'),id=b.dataset.id,worn=w2WornSkin();
- if(id==='__starter'){w2WearSkin(null);m.textContent='Default starter dino!'}
- else{const q=w2EarnedSkins().find(z=>z.id===id);if(!q)return;
+function w2SkinTap(e){const b=e.target.closest('button[data-id]');if(!b)return;const m=document.getElementById('dmsg'),id=b.dataset.id;
+ const starter=SKINS.find(q=>q.tier==='Starter'&&q.id===id);
+ if(id==='__starter'||starter){
+  w2WearSkin(null);
+  if(starter){pick=starter.n-1;try{LS.dinoColossus_Dino=pick}catch(_){}}
+  on.c='orig';saveDress();m.textContent=(starter?starter.name:'Default starter dino')+' on!';
+  if(typeof renderPick==='function')renderPick();
+ }else{const q=w2EarnedSkins().find(z=>z.id===id);if(!q)return;
   if(!w2SkinOpen(q)){m.textContent='🔒 '+q.name+': '+(W2_SKIN_HINT[q.id]||'keep playing to earn it')+'!';b.animate&&b.animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:250})}
-  else if(worn&&worn.id===q.id){w2WearSkin(null);m.textContent=q.name+' off. Default starter dino!'}
-  else{w2WearSkin(q.id);m.textContent=q.name+' on!';st.dgrin=30;if(tapped)play('sparkle')}}
+  else{
+   // Tapping an equipped item keeps it equipped; choose a starter to remove it.
+   const worn=w2WornSkin();if(!worn||worn.id!==q.id)w2WearSkin(q.id);
+   const now=w2WornSkin();
+   if(now&&now.id===q.id){on.c='orig';saveDress();m.textContent=q.name+' on!';st.dgrin=30;if(tapped)play('sparkle')}
+   else m.textContent='Could not equip '+q.name+'. Please try again.';
+  }}
  renderDress()}
 let dtab='c';
 function renderDress(){document.getElementById('dstarN').textContent=stars;
  document.querySelectorAll('#dtabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===dtab));
  if(dtab==='s'){w2RenderSkins();return}
  const L=TABS[dtab]||COLORS,cur=on[dtab];
- document.getElementById('dgrid').innerHTML=L.map(it=>{const own=isOwned(it),sel=cur===it.id;return '<button type="button" data-id="'+it.id+'" class="'+(sel?'sel ':'')+(own?'':'lock')+'" aria-label="'+it.n+'"><img src="'+icon(dtab,it)+'" alt="" draggable="false"><span>'+(own?(sel?'✔ ON':it.n):'🔒 ⭐'+it.cost)+'</span></button>'}).join('')}
+ document.getElementById('dgrid').innerHTML=L.map(it=>{const own=isOwned(it),sel=cur===it.id&&!(dtab==='c'&&w2WornSkin());return '<button type="button" data-id="'+it.id+'" class="'+(sel?'sel ':'')+(own?'':'lock')+'" aria-pressed="'+(sel?'true':'false')+'" aria-label="'+it.n+'"><img src="'+icon(dtab,it)+'" alt="" draggable="false"><span>'+(sel?'✔ ':'')+it.n+'</span>'+(own?'':'<small>🔒 ⭐'+it.cost+'</small>')+'</button>'}).join('')}
 function dressTap(e){if(dtab==='s'){w2SkinTap(e);return}const b=e.target.closest('button[data-id]');if(!b)return;const L=TABS[dtab],it=L.find(q=>q.id===b.dataset.id);if(!it)return;const m=document.getElementById('dmsg');
  if(!isOwned(it)){if(stars>=it.cost){stars-=it.cost;owned.add(it.id);on[dtab]=it.id;saveDress();m.textContent='🎉 You got '+it.n+'!';st.dgrin=60;if(tapped)play('cheer')}else{m.textContent='Need ⭐'+(it.cost-stars)+' more. Play to earn stars!';b.animate&&b.animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:250})}}
- else{on[dtab]=it.id;saveDress();m.textContent=it.n+' on!';st.dgrin=30;if(tapped)play('sparkle')}renderDress()}
-function openDress(){document.getElementById('dress').classList.remove('hide');document.getElementById('dmsg').textContent='Tap to unlock with ⭐ stars. Tap again to wear.';renderDress();requestAnimationFrame(preview)}
+ else{on[dtab]=it.id;saveDress();m.textContent=it.n+' on!';st.dgrin=30;if(tapped)play('sparkle')}
+ if(dtab==='c'&&on.c===it.id){w2WearSkin(null)}
+ renderDress()}
+function openDress(){document.getElementById('dress').classList.remove('hide');document.getElementById('dmsg').textContent='Tap an item to wear it. Earn stars in levels to unlock more.';renderDress();if(!w2PreviewRunning){w2PreviewRunning=true;requestAnimationFrame(preview)}}
 function setCalm(v){calm=!!v;try{LS.dinoColossus_Calm=calm?'1':'0'}catch(e){}const b=document.getElementById('calmb');if(b){b.textContent=calm?'🌙 Calm: ON':'✨ Calm: OFF';b.setAttribute('aria-pressed',calm)}if(calm){st.leaves.length=0}}
 function initUI(){const $=id=>document.getElementById(id);if(!$('dress'))return;
  $('dressb').onclick=openDress;$('dressx').onclick=()=>{$('dress').classList.add('hide');if(typeof renderPick==='function')renderPick()};
@@ -422,8 +457,8 @@ const w2Calm=()=>{try{return !!VIS.calm}catch(e){return false}};
 // Inline static descriptors copied from assets-v2/env/parallax_biomes_v2.json (no runtime manifest fetch -> 0 HTTP 404 in dist/).
 const W2_PLANES={sky:{sx:.05,vy:.05},far:{sx:.15,vy:.15},mid:{sx:.35,vy:.35},ground:{sx:1,vy:1},fg:{sx:1.25,vy:1.25,alpha:.35}};
 const W2_BIOMES={
- jungle:{sky:{day:['#4B79CF','#BFE3C8'],night:['#0F1A36','#20364D']}},
- swamp:{sky:{day:['#688A83','#B9CFC4'],night:['#101B1B','#223631']}},
+ jungle:{sky:{day:['#17658F','#278F78'],night:['#0F1A36','#20364D']}},
+ swamp:{sky:{day:['#245C60','#527D62'],night:['#101B1B','#223631']}},
  desert:{sky:{day:['#C59762','#F5D1A7'],night:['#1C1514','#3A2B26']}},
  ice_age:{sky:{day:['#8AB1D1','#DDF0FF'],night:['#0F1E33','#24425E']}},
  beach:{sky:{day:['#5BA0D1','#CDEEFF'],night:['#0D1C30','#1F3C54']}},
@@ -1728,8 +1763,6 @@ try{const v33pgPrev=VIS.pickupGlow;VIS.pickupGlow=function(){try{v33DrawPits()}c
 VIS.hero = function(pick, state, phase) {
   try {
     if (typeof SPR === "undefined" || typeof SPR.v33PlayerFrame !== "function" || !SPR.v33AnimReady()) return null;
-    if (typeof skinWorn === "function" && skinWorn()) return null;
-    if (typeof w2ActiveSkin === "function" && w2ActiveSkin()) return null;
     const st = String(state || "walk");
     let frameKey = "walk_0";
     if (st === "roll") frameKey = "roll";
@@ -1745,7 +1778,8 @@ VIS.hero = function(pick, state, phase) {
       }
     }
     const f = SPR.v33PlayerFrame(pick | 0, frameKey);
-    return (f && f.width > 0 && f.height > 0) ? f : null;
+    if(f && f.width > 0 && f.height > 0)return SPR.dc8 ? SPR.dc8.render(f,SPR.dc8.activeId()) : f;
+    return null;
   } catch (e) {
     return null;
   }

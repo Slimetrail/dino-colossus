@@ -1,7 +1,7 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'">
 <meta name="build" content="35">
-<title>Dino Colossus</title><meta name="theme-color" content="#1c1712"><link rel="stylesheet" href="slimesplash/splash.css?v=43"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><style>
+<title>Dino Colossus</title><meta name="theme-color" content="#1c1712"><link rel="stylesheet" href="slimesplash/splash.css?v=44"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><style>
 html,body{margin:0;height:100%;overflow:hidden;background:#1b1b2f;font-family:'Courier New',monospace;font-weight:bold;touch-action:none;user-select:none;-webkit-user-select:none}
 /* t2785u: in portrait, rotate the whole page 90deg so the landscape layout fills the screen. No turn-your-phone notice. */
 @media (orientation:portrait){
@@ -306,6 +306,61 @@ label.dc-i::before{width:24px;height:24px}
 .big:active,#start .big:active,#howbtns .big:active,#ppanel .big:active,#contq .big:active,#quitq .big:active,#opts .big:active,#dress .big:active,#end .big:active,.big.dc-pressed,#start .big.dc-pressed,#howbtns .big.dc-pressed,#ppanel .big.dc-pressed,#contq .big.dc-pressed,#quitq .big.dc-pressed,#opts .big.dc-pressed,#dress .big.dc-pressed,#end .big.dc-pressed{border-image:url(ui/frames/btn_big_pressed.png) 40 44 40 44 fill / 20px 22px 20px 22px stretch!important}
 .sm:active,#srow .sm:active,#diffs .sm:active,#start .sm:active,#dtabs button:active,.sm.dc-pressed,#srow .sm.dc-pressed,#diffs .sm.dc-pressed,#start .sm.dc-pressed,#dtabs button.dc-pressed{border-image:url(ui/frames/btn_small_pressed.png) 30 34 30 34 fill / 15px 17px 15px 17px stretch!important}
 #snd:active,#menub:active,#pauseb:active,#snd.dc-pressed,#menub.dc-pressed,#pauseb.dc-pressed{border-image:url(ui/frames/btn_square_pressed.png) 28 30 28 30 fill / 14px 15px 14px 15px stretch!important}
+/* vc8: clean Dress-up shop and Top 10 layout */
+html body #dress:not(.hide){display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:14px!important;padding:12px!important;box-sizing:border-box!important;overflow:hidden!important}
+html body #dress #dL{box-sizing:border-box;flex:0 0 clamp(190px,30%,380px)!important;width:clamp(190px,30%,380px)!important;min-width:0;align-self:stretch;justify-content:center!important;align-items:center!important;gap:8px;margin:0!important;padding:12px!important;background:rgba(20,15,11,.65);border:2px solid var(--st-edge);border-radius:16px;position:static!important;transform:none!important}
+html body #dress #dR{box-sizing:border-box;flex:0 1 700px!important;width:auto!important;max-width:700px;min-width:0!important;min-height:0!important;align-self:stretch;margin:0!important;padding:10px!important;display:flex!important;flex-direction:column!important;gap:6px;background:rgba(20,15,11,.65);border:2px solid var(--st-edge);border-radius:16px;position:static!important;transform:none!important;overflow:hidden}
+html body #dress #dL h2{font-size:clamp(18px,4vh,30px)!important;line-height:1.2;margin:0!important;color:#ffe08a}
+html body #dress #dprev{display:block;width:100%!important;height:auto!important;aspect-ratio:1/1;max-height:65%;min-height:0;flex:1 1 0;object-fit:contain;box-sizing:border-box;margin:0!important;border-radius:12px;image-rendering:auto}
+html body #dress #dstarline{margin:0!important;font-size:15px;color:#fff1cc}
+html body #dress #dtabs{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:4px!important;width:100%;flex:0 0 auto;margin:0!important;padding:0!important;overflow:visible}
+html body #dress #dtabs button{box-sizing:border-box!important;width:100%!important;min-width:0!important;min-height:44px!important;margin:0!important;padding:3px 2px!important;font-size:clamp(10px,1.35vw,15px)!important;line-height:1.15!important;white-space:normal!important;overflow-wrap:anywhere;text-align:center}
+html body #dress #dgrid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(92px,1fr))!important;gap:8px!important;flex:1 1 auto!important;min-height:0!important;max-height:none!important;max-width:none!important;width:100%!important;margin:0!important;padding:5px!important;align-content:start!important;justify-content:stretch!important;overflow-x:hidden!important;overflow-y:auto!important;box-sizing:border-box}
+html body #dress #dgrid button{box-sizing:border-box!important;width:100%!important;min-width:0!important;min-height:94px!important;margin:0!important;padding:5px 4px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px;font-size:12px!important;line-height:1.15!important;white-space:normal!important;overflow-wrap:anywhere;text-align:center}
+html body #dress #dgrid button img{width:100%!important;max-width:100px;height:52px!important;object-fit:contain;image-rendering:auto!important;flex:0 0 auto}
+html body #dress #dmsg{flex:0 0 auto;margin:0!important;min-height:0!important;max-height:36px;overflow:auto;font-size:13px!important;line-height:1.2;text-align:center}
+html body #dress #dmsg:empty{display:none}
+html body #dress #dressx{flex:0 0 auto;align-self:center;min-height:44px!important;margin:0!important;padding:4px 24px!important;font-size:16px!important}
+@media(max-height:460px){
+ html body #dress:not(.hide){padding:6px!important;gap:8px!important}
+ html body #dress #dL,html body #dress #dR{padding:6px!important;gap:4px}
+ html body #dress #dtabs button{font-size:10px!important}
+ html body #dress #dgrid{grid-template-columns:repeat(auto-fill,minmax(82px,1fr))!important;gap:5px!important}
+ html body #dress #dgrid button{min-height:78px!important;font-size:11px!important;padding:3px!important}
+ html body #dress #dgrid button img{height:42px!important}
+}
+html.dc-rot body #dress:not(.hide){padding:6px!important;gap:8px!important}
+html.dc-rot body #dress #dL,html.dc-rot body #dress #dR{padding:6px!important;gap:4px}
+html.dc-rot body #dress #dL h2{font-size:20px!important}
+html.dc-rot body #dress #dtabs button{font-size:10px!important}
+html.dc-rot body #dress #dgrid{grid-template-columns:repeat(auto-fill,minmax(82px,1fr))!important;gap:5px!important}
+html.dc-rot body #dress #dgrid button{min-height:78px!important;font-size:11px!important;padding:3px!important}
+
+html body .tpanel .thead{box-sizing:border-box;width:100%;min-width:0;display:flex!important;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px!important;padding:6px 10px!important}
+html body .tpanel .thead .ttl{flex:0 1 auto;min-width:0;font-size:clamp(16px,4.5vmin,34px)!important;line-height:1.15;white-space:normal;overflow-wrap:anywhere}
+html body .tpanel .thead .tabs{box-sizing:border-box;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px!important;flex:0 1 420px;width:min(100%,420px);min-width:0;max-width:100%;margin:0 0 0 auto!important;padding:2px}
+html body .tpanel .thead .tabs button{box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;min-height:44px!important;margin:0!important;padding:3px 5px!important;font-size:clamp(13px,3.8vmin,22px)!important;line-height:1.1!important;white-space:normal!important}
+html body .tpanel .twrap{overflow:auto}
+html body table.top td,html body table.top th{overflow-wrap:anywhere}
+html body #howtxt{text-align:left;line-height:1.35}
+html body #howtxt p{margin:8px 0;font-size:clamp(14px,2.2vh,18px)}
+html body #howtxt h3{margin:16px 0 6px;color:#ffe08a;font-size:18px}
+html body #ver{max-width:100%;white-space:normal;text-align:center}
+
+html body #dress #dtabs button{display:flex!important;align-items:center!important;justify-content:center!important;gap:3px!important;border:2px solid #8a6a3c!important;border-image:none!important;border-radius:8px!important;padding:2px 3px!important;font-size:12px!important;line-height:1!important;white-space:nowrap!important;overflow-wrap:normal!important;letter-spacing:0!important;text-indent:0!important}
+html body #dress #dtabs button.on{border-color:var(--st-gold-hi)!important;outline:none!important;background:#526334!important;color:#fff0b5!important}
+html body #dress #dtabs button::before{display:none!important;content:none!important}
+html body #dress #dtabs button::after{display:none!important;content:none!important}
+html body #dress #dtabs button img,html body #dress #dtabs button svg{display:none!important}
+html body #dress #dL{flex:0 0 28%!important;width:28%!important}
+html body #dress #dR{flex:0 1 720px!important;width:70%!important;max-width:720px!important}
+html body #dress #dprev{flex:1 1 0;height:0!important;max-height:none!important;aspect-ratio:auto!important}
+html body #dress #dgrid button{min-height:86px!important}
+html body #dress #dgrid button img{height:48px!important}
+@media (orientation:landscape) and (max-height:460px){
+ html body #start #slogo{display:none!important}
+}
+html.dc-rot body #start #slogo{display:none!important}
 </style><script>
 /* t2785u: expose the landscape game size while the page is CSS-rotated in portrait, and remap client coordinates. */
 (function(){
@@ -479,35 +534,41 @@ label.dc-i::before{width:24px;height:24px}
     held: function () { return { ctx: pausedCtx.length, media: pausedMedia.length }; }
   };
 })();
-/* WO-AUDIO-PAUSE-ON-BACKGROUND end */</script><script src="slimesplash/splash.js?v=43" data-base="slimesplash/" data-sound="1" data-keep-above="#updb,#updfail"></script>
+/* WO-AUDIO-PAUSE-ON-BACKGROUND end */</script><script src="slimesplash/splash.js?v=44" data-base="slimesplash/" data-sound="1" data-keep-above="#updb,#updfail"></script>
 <div id="sap"></div><canvas id="c"></canvas>
 <button id="snd" style="position:fixed;top:4px;right:4px;z-index:6;font-size:18px;background:#0008;border:0;border-radius:6px;padding:3px 6px;color:#fff">🔊</button><button id="menub" type="button" aria-label="menu" style="position:fixed;top:4px;right:52px;z-index:3;font-size:18px;background:#0008;border:0;border-radius:6px;padding:3px 6px;color:#fff">🏠</button><button id="pauseb" class="hide" type="button" aria-label="Pause" title="Pause (P / Esc)">⏸</button><div id="hud"><span>⭐<b id="score">0</b></span><span id="hearts"></span><span id="belly"></span><span id="goal"></span><span>💎<b id="gems">0</b></span><span>🗺️<b id="sec">1</b></span></div>
 <button class="cb" id="bl">◀</button><button class="cb" id="br">▶</button><button class="cb" id="bj">JUMP</button><button class="cb hide" id="bp"></button><button class="cb hide" id="ba" type="button"></button><button id="bs" class="hide">swap power</button>
 <div id="start" class="ov"><div id="sL"><div id="slogo" style="font-size:54px">🦖🌋</div><h1>Dino Colossus</h1></div><div id="sR">
 <p id="lastrun" class="hide" style="background:#0004;border-radius:10px;padding:4px 10px"></p><p id="starth">Pick your dino:</p><div id="dinos"></div><div id="dname" style="font-size:14px;margin-top:4px"></div>
-<div id="diffs" style="margin-top:6px"><button type="button" class="sm" data-d="easy" style="border:3px solid transparent;margin:2px">Easy</button><button type="button" class="sm" data-d="medium" style="border:3px solid transparent;margin:2px">Medium</button><button type="button" class="sm" data-d="hard" style="border:3px solid transparent;margin:2px">Hard</button></div></div><div id="sB"><p>🏆 Best (<span id="bestd">MEDIUM</span>): <b id="best">0</b></p><button class="big hide" id="cont" type="button" style="background:#1e88e5;box-shadow:0 6px #0d47a1;line-height:1.15">▶ CONTINUE</button><button class="big" id="go">PLAY</button><button class="big" id="instb" style="background:#ff9800;box-shadow:0 6px #b35c00;font-size:20px;padding:10px 26px">📲 Install app</button><div id="insth" class="hide" style="font-size:13px;max-width:320px;margin-top:6px;background:#0004;border-radius:10px;padding:6px 10px"></div><div id="srow"><button class="sm" id="dressb" type="button">👕 Dress up</button><button class="sm" id="howb">❓ How to play</button><button class="sm" id="topb">🏆 Top 10</button><button class="sm" id="calmb" type="button">✨ Calm: OFF</button><button class="sm" id="optb" type="button" style="background:#00897b;min-height:48px">⚙️ Sound</button></div><p id="ver" style="font-size:11px;opacity:.7;margin:4px 0 0">Build 31 · Version 11 (v35) · Designed and created by SlimeTrail Productions</p></div></div>
+<div id="diffs" style="margin-top:6px"><button type="button" class="sm" data-d="easy" style="border:3px solid transparent;margin:2px">Easy</button><button type="button" class="sm" data-d="medium" style="border:3px solid transparent;margin:2px">Medium</button><button type="button" class="sm" data-d="hard" style="border:3px solid transparent;margin:2px">Hard</button></div></div><div id="sB"><p>🏆 Best (<span id="bestd">MEDIUM</span>): <b id="best">0</b></p><button class="big hide" id="cont" type="button" style="background:#1e88e5;box-shadow:0 6px #0d47a1;line-height:1.15">▶ CONTINUE</button><button class="big" id="go">PLAY</button><button class="big" id="instb" style="background:#ff9800;box-shadow:0 6px #b35c00;font-size:20px;padding:10px 26px">📲 Install app</button><div id="insth" class="hide" style="font-size:13px;max-width:320px;margin-top:6px;background:#0004;border-radius:10px;padding:6px 10px"></div><div id="srow"><button class="sm" id="dressb" type="button">👕 Dress up</button><button class="sm" id="howb">❓ How to play</button><button class="sm" id="topb">🏆 Top 10</button><button class="sm" id="calmb" type="button">✨ Calm: OFF</button><button class="sm" id="optb" type="button" style="background:#00897b;min-height:48px">⚙️ Sound</button></div><p id="ver" style="font-size:11px;opacity:.7;margin:4px 0 0">Build 31 · Version 12 · Designed and created by SlimeTrail Productions</p></div></div>
 <div id="how" class="ov hide"><h2>How to play</h2><div id="howtxt">
-<p data-say="Hi! You are a big, hungry dino!">🦖 Hi! You are a big, hungry dino!</p>
-<p data-say="Tap the arrows to run. Tap jump to jump.">◀ ▶ Tap the arrows to run. Tap <b>JUMP</b> to jump.</p>
-<p data-say="Eat cave people and little animals. Yum!">🧍 Eat cave people and little animals. Yum!</p>
-<p data-say="Eat a lot, and your belly gets fat. You walk slow and waddle.">🍔 Eat a lot, and your belly gets FAT. You walk slow and waddle.</p>
-<p data-say="Eat even more, and you curl into a ball. Zoom! You roll super fast!">💨 Eat even more, and you curl into a ball. ZOOM! You roll super fast!</p>
-<p data-say="Run to a volcano. Your dino burps everyone in. Boom! They float down safe.">🌋 Run to a volcano. Your dino burps everyone in. BOOM! They float down safe. 🪂</p>
-<p data-say="Watch out for lava, rocks, and falling stars. Jump over them!">🔥 Watch out for lava, rocks, and falling stars. Jump over them!</p>
-<p data-say="Spear people poke from the side. Jump on their head and they pop. Do not run into the spear.">🗡️ Spear people poke from the side! Jump on their head and they pop. Do not run into the spear.</p>
-<p data-say="There are 20 boss dinos. Each one is a new dino, and each one is harder.">👑 There are 20 boss dinos! Each one is a new dino, and each one is harder.</p>
-<p data-say="Grab the falling weapons and tap attack. Or jump on its head when it is dizzy.">🔨 Grab the falling weapons and tap <b>ATTACK</b>. Or jump on its head when it is dizzy.</p>
-<p data-say="Beat a boss, then keep going. Beat all 20 to be the Dino Champion!">🏆 Beat a boss, then keep going. Beat all 20 to be the DINO CHAMPION!</p>
-<p data-say="If you close the game, tap continue to go on after your last boss.">▶ If you close the game, tap <b>CONTINUE</b> to go on after your last boss.</p>
-<p data-say="The house button stops the game and goes to the menu.">🏠 The house button stops the game and goes to the menu.</p>
-<p data-say="Bump the question blocks for a surprise.">❓ Bump the ? blocks for a surprise.</p>
-<p data-say="Bonk a brick block with your head to break it!">🧱 Bonk a brick block with your head to break it!</p>
-<p data-say="You start with 5 hearts and 5 lives.">❤️ You start with 5 hearts and 5 lives.</p>
-<p data-say="Get a top score, and put in your name!">🏆 Get a top score, and put in your name!</p>
-<p data-say="You can earn powers. Speed, big belly, and fire breath!">⚡ You can earn powers: speed, big belly, and fire breath!</p><div id="powers" style="font-size:14px"></div>
-<p style="font-size:13px;opacity:.8">Easy: the old Hard, everything is on! Medium: twice as tough. Hard: super tough! A silly human walks away from your dino. Chase it and eat it to see its silly trick (toot, bubble or pogo)! Levels get harder as you get close to a boss.</p>
-<p data-say="Computer: arrow keys, or W, A, S and D, to move. Space or Up to jump. E for power. F to attack. P or Escape to pause.">⌨️ Computer: arrow keys or <b>WASD</b> to move, Space or Up to jump, <b>E</b> for power, <b>F</b> to attack, <b>P</b> or <b>Esc</b> to pause.</p>
-<p data-say="Gamepad: left stick or D-pad to move, A to jump, X for power, B or Y to attack, Start to pause.">🎮 Gamepad: left stick or D-pad to move, A to jump, X for power, B or Y to attack, Start to pause.</p></div>
+<h3>Getting started</h3>
+<p data-say="Hi! You are a big, hungry dino!">🦖 You are a big, hungry dino!</p>
+<p data-say="Tap the arrows to run. Tap jump to jump.">◀ ▶ Use the <b>arrows</b> to run and tap <b>JUMP</b> to jump.</p>
+<p data-say="You start with five hearts and five lives.">❤️ You start with <b>5 hearts</b> and <b>5 lives</b>.</p>
+<h3>Eating and growing</h3>
+<p data-say="Eat cave people and little animals.">🧍 Eat cave people and little animals to fill your belly.</p>
+<p data-say="When your belly gets fat, you walk slowly and waddle.">🍔 A full belly makes you walk slowly and waddle.</p>
+<p data-say="Eat even more to curl into a ball and roll super fast.">💨 Eat even more to curl into a ball and roll super fast.</p>
+<p data-say="Run to the volcano to finish the level. Everyone you ate floats down safely.">🌋 Reach the <b>volcano</b> to finish the level. Everyone you ate floats down safely.</p>
+<p data-say="Bump question mark blocks for a surprise, and hit brick blocks from below to break them.">❓ Bump <b>?</b> blocks for a surprise. Hit brick blocks from below to break them.</p>
+<h3>Avoiding danger</h3>
+<p data-say="Jump over lava, rocks, and falling stars.">🔥 Jump over lava, rocks, and falling stars.</p>
+<p data-say="Avoid the spear cavemen. Jump on their heads or jump over them.">🗡️ Avoid the side of a <b>spear caveman</b>. Jump on his head or jump over him.</p>
+<p data-say="You can earn powers for speed, a bigger belly, and fire breath.">⚡ Collect powers: <b>speed</b>, <b>big belly</b>, and <b>fire breath</b>.</p>
+<div id="powers" style="font-size:14px"></div>
+<h3>Boss battles</h3>
+<p data-say="There are twenty boss fights, and each one gets harder.">👑 Win all <b>20 boss fights</b> to become the Dino Champion!</p>
+<p data-say="Grab a falling weapon and tap attack, or jump on the boss when it is dizzy.">🔨 Grab a falling weapon and tap <b>ATTACK</b>, or jump on the boss when it is dizzy.</p>
+<h3>Pausing and saving</h3>
+<p data-say="Tap pause at the top right to pause the game. From there you can resume, restart, or return to the title screen.">⏸ Tap <b>Pause</b> at the top right to pause. You can resume, restart, or return to the title screen.</p>
+<p data-say="Tap continue on the main menu to return to your last saved checkpoint.">▶ Tap <b>CONTINUE</b> on the main menu to return to your last saved checkpoint.</p>
+<p data-say="Get a high score and enter your name in the top ten.">🏆 Get a high score to add your name to the <b>Top 10</b>.</p>
+<h3>Other controls</h3>
+<p data-say="On a computer, use the arrow keys or A and D to move, Space or Up to jump, E for power, F to attack, and P or Escape to pause.">⌨️ <b>Computer:</b> Arrow keys or <b>A / D</b> to move, <b>Space</b> or <b>Up</b> to jump, <b>E</b> for power, <b>F</b> to attack, <b>P</b> or <b>Esc</b> to pause.</p>
+<p data-say="On a gamepad, use the left stick or D-pad to move, A to jump, X for power, B or Y to attack, and Start to pause.">🎮 <b>Gamepad:</b> Left stick or D-pad to move, <b>A</b> to jump, <b>X</b> for power, <b>B</b> or <b>Y</b> to attack, <b>Start</b> to pause.</p>
+<p>Choose <b>Easy</b>, <b>Medium</b>, or <b>Hard</b> on the main menu. Each difficulty is tougher than the one before it, and levels get harder as you approach a boss.</p>
+</div>
 <p id="readmsg" style="font-size:14px"></p><div id="howbtns"><button class="big" id="readb" type="button">🔊 Read to me</button><button class="big hide" id="stopb" type="button">⏹ Stop</button><button class="big" id="howx" type="button">Got it!</button></div></div>
 <div id="contq" class="ov hide" style="background:#000000e6;z-index:9"><h1 style="font-size:44px;margin:0">Continue?</h1><div id="contRing" style="--p:1;width:96px;height:96px;border-radius:50%;margin:8px auto;background:conic-gradient(#ffea00 calc(var(--p)*360deg),#fff3 0);display:flex;align-items:center;justify-content:center"><div style="width:76px;height:76px;border-radius:50%;background:#222;display:flex;align-items:center;justify-content:center"><b id="contN" style="font-size:40px;color:#ffea00">20</b></div></div><p style="font-size:16px">Yes = 5 new hearts and 5 lives, same level, keep your score!</p><div style="display:flex;gap:28px;margin-top:6px"><button class="big" id="contYes" type="button" style="min-width:150px;min-height:64px;font-size:28px;background:#43a047;box-shadow:0 6px #1b5e20">✅ YES</button><button class="big" id="contNo" type="button" style="min-width:150px;min-height:64px;font-size:28px;background:#e53935;box-shadow:0 6px #8e1c1c">❌ NO</button></div></div>
 <div id="quitq" class="ov hide" style="background:#000b"><h2>Go to the menu?</h2><p>Your run will end.</p><div><button class="big" id="quitYes" type="button" style="background:#ef5350;box-shadow:0 6px #8e1c1c">🏠 Yes, menu</button> <button class="big" id="quitNo" type="button">▶ No, keep playing</button></div></div>
@@ -529,7 +590,7 @@ async function back(){if(!('caches'in window))return false;var ks=(await caches.
   for(var s of src){var r=await c.match(s);if(!r||!r.ok){good=false;break}t=t.split('src="'+s+'"').join('src="'+URL.createObjectURL(new Blob([await r.text()],{type:'text/javascript'}))+'"')}
   if(!good)continue;history.replaceState(null,'',clean());document.open();document.write(t);document.close();window.__dcFellBack=k;return true}return false}
 document.write('<plaintext style="display:none">');back().then(function(d){if(!d)retry()},retry)})();</script>
-<script src="sprites.js?v=43"></script><script src="vis.js?v=43"></script><script src="game.js?v=43"></script><script src="intro.js?v=43"></script>
+<script src="sprites.js?v=44"></script><script src="vis.js?v=44"></script><script src="game.js?v=44"></script><script src="intro.js?v=44"></script>
 <script>if(!window.__dcFB&&(window.__dcBad||typeof G==='undefined'||typeof VIS==='undefined'||typeof SPR==='undefined'||typeof INTRO==='undefined'))location.replace(location.pathname+(location.search?location.search+'&':'?')+'fb=1');</script>
 <button type="button" id="updb" class="hide" style="position:fixed;left:8px;bottom:8px;z-index:40;min-height:48px;padding:8px 14px;font:700 14px system-ui,sans-serif;color:#fff;background:#2e7d32;border:2px solid #fff;border-radius:12px;box-shadow:0 3px 0 #1b4d1f">Update ready — tap to reload</button>
 <script>/* v22 update button (like Starstruck): re-check for a new version on open/focus and every 5 min. The new worker caches every file, then takes over; only then this button appears. Never on the first install, never during a run, never reloads by itself. */
