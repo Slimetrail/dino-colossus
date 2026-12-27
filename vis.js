@@ -357,7 +357,7 @@ const accent=()=>ACC[((G.cur||1)-1)%ACC.length];
 function hudBack(){const a=accent();rrect(4,4,VW-8,56,10,'rgba(10,12,40,.55)');ctx.fillStyle=a;ctx.fillRect(14,58,VW-28,3);document.documentElement.style.setProperty('--acc',a)}
 function hudFront(){ // score sparkles + level badge
  for(const s of st.sparks){if(!s.hud)continue;ctx.globalAlpha=Math.min(1,s.l/s.L*1.5);ctx.fillStyle=s.c;drawStar(s.x,s.y,s.r*1.6)}ctx.globalAlpha=1;
- if(st.hudPulse>0){ctx.globalAlpha=st.hudPulse;ctx.strokeStyle=accent();ctx.lineWidth=2;ctx.strokeRect(10,24,90,20);ctx.globalAlpha=1}
+ if(st.hudPulse>0){ctx.globalAlpha=st.hudPulse;ctx.strokeStyle=accent();ctx.lineWidth=2;ctx.strokeRect(Math.round(VW*0.24)-4,22,86,22);ctx.globalAlpha=1}
  // pop banners: LEVEL UP / BOSS BEATEN
  const c=st.cheer;if(c){const k=c.t/c.T,s=k<.15?k/.15*1.15:k<.25?1.15-(k-.15)*1.5:1,al=k>.8?(1-k)/.2:1,y=VH*.5;ctx.save();ctx.globalAlpha=al;ctx.translate(VW/2,y);ctx.scale(s,s);
   ctx.font='bold 30px "Courier New",monospace';const w=Math.min(VW*.8,ctx.measureText(c.txt).width+60);rrect(-w/2,-24,w,48,22,'#000000aa');rrect(-w/2+3,-21,w-6,42,19,c.col);ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(-w/2+14,-18,w-28,6);
@@ -438,13 +438,13 @@ function preview(){const c=document.getElementById('dprev');if(!c)return;
  if(st.dgrin>0)st.dgrin--;
  if(!document.getElementById('dress').classList.contains('hide'))requestAnimationFrame(preview);else w2PreviewRunning=false}
 // ---------- WO-DC-W2-QA-VIS (2): Dress-Up "Skins" tab (data-t="s"): 20 earned painted skins + Default starter ----------
-const W2_SKIN_HINT={'skin.moss':'Clear 3 Jungle sections','skin.mudsplash':'Clear 3 Swamp sections','skin.sandstone':'Clear 3 Desert sections','skin.snowy':'Clear 3 Ice Age sections','skin.beach':'Clear 3 Beach sections',
- 'skin.magma':'Reach a Volcanic boss zone','skin.glacial':'Clear 5 Ice Age sections with no hits','skin.amber':'Find 8 hidden caves','skin.canopy':'Clear 5 Jungle sections with no hits','skin.tidepool':'Clear 5 Beach sections with no hits',
- 'skin.raptor':'Beat 3 rivals in one run','skin.boneplate':'Clear 5 sections in a row with no hits','skin.silly':'Catch 22 silly cave-people','skin.night':'Clear 3 night sections',
- 'skin.meteor':'Hard mode: dodge 9 meteors','skin.lavaking':'Hard mode: survive 9 lava waves','skin.hardhide':'Hard mode: beat 25 bosses','skin.champion':'Win the Hard-mode finale','skin.fossilking':'Find 25 perfect caves','skin.comet':'Hard mode: 10 clean sections'};
+const W2_SKIN_HINT={'skin.moss':'🥚 6','skin.mudsplash':'🥚 12','skin.sandstone':'🥚 20','skin.snowy':'🥚 30','skin.beach':'🥚 42',
+ 'skin.magma':'🥚 56','skin.glacial':'🥚 72','skin.amber':'🥚 88','skin.canopy':'🥚 104','skin.tidepool':'🥚 120',
+ 'skin.raptor':'🥚 138','skin.boneplate':'🥚 156','skin.silly':'🥚 174','skin.night':'🥚 192',
+ 'skin.meteor':'🥚 210','skin.lavaking':'🥚 228','skin.hardhide':'🥚 246','skin.champion':'🥚 264','skin.fossilking':'🥚 282','skin.comet':'🥚 300'};
 function w2EarnedSkins(){try{if(typeof SKINS!=='undefined'&&Array.isArray(SKINS))return SKINS.filter(q=>q&&q.tier!=='Starter')}catch(e){}return []}
 function w2SkinOwnedList(){try{const a=JSON.parse(LS.dinoColossus_SkinsOwned||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
-function w2SkinOpen(q){try{if(w2SkinOwnedList().includes(q.id))return true;if(typeof skinUnlocked==='function')return !!skinUnlocked(q)}catch(e){}return false}
+function w2SkinOpen(q){try{if(q&&q.tier==='Starter')return true;if(typeof skinUnlocked==='function')return !!skinUnlocked(q)}catch(e){}return false}
 function w2WornSkin(){try{if(typeof skinWorn==='function')return skinWorn()||null;const id=LS.dinoColossus_SkinWorn;const q=w2EarnedSkins().find(z=>z.id===id);return q&&w2SkinOpen(q)?q:null}catch(e){return null}}
 function w2WearSkin(id){ // id null/'' -> default starter
  try{if(typeof wearSkin==='function'){wearSkin(id||null);return}}catch(e){}
@@ -467,7 +467,7 @@ function w2RenderSkins(){const worn=w2WornSkin(),list=w2EarnedSkins();
   const starter=q.tier==='Starter',op=starter||w2SkinOpen(q);
   const sel=starter?(!worn&&(typeof pick!=='undefined'?pick:0)===q.n-1):!!worn&&worn.id===q.id;
   const th=w2SkinThumb(q),nm=w2Esc(q.name||q.id),id=starter?q.id:q.id;
-  h+='<button type="button" data-id="'+w2Esc(id)+'" class="'+(sel?'sel ':'')+(op?'':'lock')+'" aria-pressed="'+(sel?'true':'false')+'" aria-label="'+nm+(op?'':', locked')+'" title="'+nm+'"><img src="'+(th||W2_BLANK)+'" alt="" draggable="false"'+(op?'':' style="filter:saturate(.25) brightness(.65)"')+'><span>'+(sel?'✔ ':'')+nm+'</span>'+(op?'':'<small>🔒 '+w2Esc(W2_SKIN_HINT[q.id]||('Earn: '+q.tier))+'</small>')+'</button>';
+  h+='<button type="button" data-id="'+w2Esc(id)+'" class="'+(sel?'sel ':'')+(op?'':'lock')+'" aria-pressed="'+(sel?'true':'false')+'" aria-label="'+nm+(op?'':', locked')+'" title="'+nm+'"><img src="'+(th||W2_BLANK)+'" alt="" draggable="false"'+(op?'':' style="filter:saturate(.25) brightness(.65)"')+'><span>'+(sel?'✔ ':'')+nm+'</span>'+(op?'':'<small>🔒 '+w2Esc(W2_SKIN_HINT[q.id]||('🥚 '+(q.eggs||0)))+'</small>')+'</button>';
  }
  document.getElementById('dgrid').innerHTML=h;
  if(w2ThumbTries<25&&list.some(q=>!w2SkinThumb(q))){w2ThumbTries++;setTimeout(()=>{try{if(dtab==='s'&&!document.getElementById('dress').classList.contains('hide'))w2RenderSkins()}catch(e){}},400)}
@@ -480,7 +480,7 @@ function w2SkinTap(e){const b=e.target.closest('button[data-id]');if(!b)return;c
   on.c='orig';saveDress();m.textContent=(starter?starter.name:'Default starter dino')+' on!';
   if(typeof renderPick==='function')renderPick();
  }else{const q=w2EarnedSkins().find(z=>z.id===id);if(!q)return;
-  if(!w2SkinOpen(q)){m.textContent='🔒 '+q.name+': '+(W2_SKIN_HINT[q.id]||'keep playing to earn it')+'!';b.animate&&b.animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:250})}
+  if(!w2SkinOpen(q)){const tot=(typeof DC_EGGS!=='undefined')?DC_EGGS.total():0;m.textContent='🔒 '+q.name+': Collect 🥚 '+(q.eggs||0)+' Dino Eggs ('+tot+'/'+(q.eggs||0)+')!';b.animate&&b.animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:250})}
   else{
    // Tapping an equipped item keeps it equipped; choose a starter to remove it.
    const worn=w2WornSkin();if(!worn||worn.id!==q.id)w2WearSkin(q.id);
@@ -490,7 +490,7 @@ function w2SkinTap(e){const b=e.target.closest('button[data-id]');if(!b)return;c
   }}
  renderDress()}
 let dtab='c';
-function renderDress(){document.getElementById('dstarN').textContent=stars;
+function renderDress(){document.getElementById('dstarN').textContent=stars;const en=document.getElementById('deggN');if(en)en.textContent=(typeof DC_EGGS!=='undefined')?DC_EGGS.total():0;
  document.querySelectorAll('#dtabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===dtab));
  if(dtab==='s'){w2RenderSkins();return}
  const L=TABS[dtab]||COLORS,cur=on[dtab];
@@ -1538,6 +1538,54 @@ function w2Draw5PointStar(x, y, rOuter, rInner, sx, fill, stroke) {
   ctx.restore();
 }
 
+const W2_EGG_SPOTS=['#43a047','#689f38','#d84315','#0288d1','#00897b','#ff6d00'];
+function w2DrawDinoEgg(c, el, idx) {
+  const ph = Number.isFinite(c.phase) ? c.phase : idx * 1.1;
+  const bob = c.bossEgg && (c.vy || c.vx) ? 0 : Math.sin(el * 4.4 + ph) * 2.8;
+  const cx = c.x, cy = c.y + bob;
+  const rx = c.bossEgg ? 11.5 : 10.5, ry = c.bossEgg ? 14.5 : 13.2;
+  const spotCol = c.bossEgg ? '#ff6d00' : W2_EGG_SPOTS[(c.biomeIdx || 0) % W2_EGG_SPOTS.length];
+  ctx.save();
+  if (c.already) ctx.globalAlpha = 0.34;
+  // Soft golden aura halo
+  ctx.fillStyle = c.bossEgg ? 'rgba(255,213,79,0.42)' : 'rgba(255,245,157,0.34)';
+  ctx.beginPath(); ctx.arc(cx, cy, ry * 1.18, 0, W2_TAU); ctx.fill();
+  // Egg silhouette (tapered top, rounder base)
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - ry);
+  ctx.bezierCurveTo(cx + rx * 0.92, cy - ry * 0.85, cx + rx * 1.12, cy + ry * 0.45, cx, cy + ry);
+  ctx.bezierCurveTo(cx - rx * 1.12, cy + ry * 0.45, cx - rx * 0.92, cy - ry * 0.85, cx, cy - ry);
+  ctx.closePath();
+  const eg = ctx.createRadialGradient(cx - rx * 0.3, cy - ry * 0.35, 2, cx, cy, ry * 1.25);
+  eg.addColorStop(0, '#fffdf5');
+  eg.addColorStop(0.55, '#f5e6c8');
+  eg.addColorStop(1, '#c9a97c');
+  ctx.fillStyle = eg;
+  ctx.fill();
+  ctx.strokeStyle = '#3b2412';
+  ctx.lineWidth = 2.0;
+  ctx.stroke();
+  // Prehistoric painted speckles
+  ctx.fillStyle = spotCol;
+  ctx.beginPath(); ctx.ellipse(cx - rx * 0.34, cy + ry * 0.16, 3.1, 2.4, -0.3, 0, W2_TAU); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(cx + rx * 0.36, cy - ry * 0.08, 2.6, 2.1, 0.4, 0, W2_TAU); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(cx + rx * 0.12, cy + ry * 0.46, 2.4, 1.8, 0.1, 0, W2_TAU); ctx.fill();
+  // Glossy specular highlight
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  ctx.beginPath(); ctx.ellipse(cx - rx * 0.32, cy - ry * 0.42, 2.2, 3.8, -0.35, 0, W2_TAU); ctx.fill();
+  // Animated sparkle glint
+  const glint = Math.sin(el * 6.5 + ph * 1.7);
+  if (!c.already && glint > 0.25) {
+    const gx = cx + rx * 0.52, gy = cy - ry * 0.62, gs = 4.2 * glint;
+    ctx.strokeStyle = '#fff9c4';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(gx - gs, gy); ctx.lineTo(gx + gs, gy);
+    ctx.moveTo(gx, gy - gs); ctx.lineTo(gx, gy + gs);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
 function w2DrawStarCoinsWorld() {
   try {
     if (typeof G === "undefined" || !G) return;
@@ -1555,6 +1603,8 @@ function w2DrawStarCoinsWorld() {
         const c = G.starCoins[i];
         if (!c || c.taken || c.got || c.collected || !Number.isFinite(c.x) || !Number.isFinite(c.y)) continue;
         if (c.x < camX - 32 || c.x > camX + vw + 32) continue;
+        if (c.egg) { w2DrawDinoEgg(c, el, i); continue; }
+        if (G.boss) continue;
         const bob = Math.sin(el * 4.2 + i * 0.9) * 2.4;
         const spin = Math.max(0.32, Math.abs(Math.cos(el * 3.8 + i * 0.7)));
         const cy = c.y + bob;
@@ -1685,7 +1735,7 @@ function w2DrawStarCoinsPainted() {
   try {
     if (typeof G === "undefined" || !G || typeof SPR === "undefined" || !SPR.pbDraw) return w2StarCoinsVec();
     const art = SPR.pb("star_coin");
-    if (!art || G.boss || G.inBonus || !Array.isArray(G.starCoins) || !G.starCoins.length) return w2StarCoinsVec();
+    if (!art || G.inBonus || !Array.isArray(G.starCoins) || !G.starCoins.length) return w2StarCoinsVec();
     const el = Number(G.el) || 0;
     if (w2StarCoinsLastFrame === el) return;
     w2StarCoinsLastFrame = el;
@@ -1697,6 +1747,8 @@ function w2DrawStarCoinsPainted() {
       const c = G.starCoins[i];
       if (!c || c.taken || c.got || c.collected || !Number.isFinite(c.x) || !Number.isFinite(c.y)) continue;
       if (c.x < camX - 32 || c.x > camX + vw + 32) continue;
+      if (c.egg) { w2DrawDinoEgg(c, el, i); continue; }
+      if (G.boss) continue;
       const ph = Number.isFinite(c.phase) ? c.phase : i * 0.9;
       const bob = Math.sin(el * 4.2 + ph) * 2.4;
       const cy = c.y + bob;

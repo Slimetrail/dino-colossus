@@ -1,7 +1,7 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'">
-<meta name="build" content="35">
-<title>Dino Colossus</title><meta name="theme-color" content="#1c1712"><link rel="stylesheet" href="slimesplash/splash.css?v=45"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><style>
+<meta name="build" content="36">
+<title>Dino Colossus</title><meta name="theme-color" content="#1c1712"><link rel="stylesheet" href="slimesplash/splash.css?v=46"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><style>
 html,body{margin:0;height:100%;overflow:hidden;background:#1b1b2f;font-family:'Courier New',monospace;font-weight:bold;touch-action:none;user-select:none;-webkit-user-select:none}
 /* t2785u: in portrait, rotate the whole page 90deg so the landscape layout fills the screen. No turn-your-phone notice. */
 @media (orientation:portrait){
@@ -87,7 +87,7 @@ table.top tbody tr:nth-child(even){background:#ffffff12}table.top tr.new{backgro
 #dstarline{font-size:22px;margin:4px 0;color:#fff59d}
 #dtabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:480px}#dtabs button{font:inherit;font-size:16px;min-height:48px;padding:0 12px;border-radius:24px;border:3px solid transparent;background:#fff3;color:#fff}#dtabs button.on{background:#2e7d32;border-color:#fff}
 #dgrid{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:470px;margin-top:6px;max-height:46vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
-#dgrid button{width:86px;min-height:76px;border-radius:14px;border:3px solid #fff5;background:#0003;color:#fff;font:inherit;font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px}
+#dgrid button{width:92px;height:auto;min-height:84px;border-radius:14px;border:3px solid #fff5;background:#0003;color:#fff;font:inherit;font-size:11px;line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 4px;box-sizing:border-box;overflow:hidden}#dgrid button span{display:block;max-width:100%;word-break:break-word}#dgrid button small{display:block;font-size:10.5px;line-height:1.15;opacity:.92;white-space:nowrap}
 #dgrid button img{width:44px;height:44px;image-rendering:pixelated}#dgrid button.sel{border-color:#ffea00;background:#2e7d32}#dgrid button.lock{opacity:.75}
 #opts{background:linear-gradient(#00897b,#004d40)}#opts label{display:block;font-size:20px;margin:10px 0 4px}
 #opts input[type=range]{-webkit-appearance:none;appearance:none;width:min(520px,80vw);height:48px;background:transparent}
@@ -96,7 +96,7 @@ table.top tbody tr:nth-child(even){background:#ffffff12}table.top tr.new{backgro
 #opts input[type=range]::-moz-range-thumb{width:44px;height:44px;border-radius:50%;background:#ffea00;border:4px solid #fff}
 #opts .pct{font-weight:bold}#optx{min-height:48px;margin-top:10px}
 #dressx{min-height:48px}#dmsg{font-size:15px;min-height:18px;margin:4px 0}
-@media (max-height:460px), (orientation:portrait) and (max-width:460px){#dgrid button{width:78px;min-height:64px}#dgrid button img{width:36px;height:36px}#dress h2{font-size:20px}#dress .big{margin-top:2px}#dtabs button{min-height:44px;font-size:14px}}
+@media (max-height:460px), (orientation:portrait) and (max-width:460px){#dgrid button{width:88px;height:auto;min-height:78px;padding:5px 3px}#dgrid button img{width:36px;height:36px}#dgrid button small{font-size:10px}#dress h2{font-size:20px}#dress .big{margin-top:2px}#dtabs button{min-height:44px;font-size:14px}}
 /* v27 (QA m1): Continue YES/NO fit on a really narrow landscape game width only (not an upright phone, whose game width is 100vh) */
 @media (orientation:landscape) and (max-width:400px){#contq>div:last-child{gap:10px!important}#contYes,#contNo{min-width:0!important;width:calc(50vw - 24px);max-width:150px;font-size:24px!important}}
 
@@ -111,7 +111,7 @@ html,body{background:#14100c;font-family:Georgia,'Times New Roman',serif;color:v
 .ov h1{text-shadow:0 2px 0 #3a2408,0 4px 0 #000a,0 0 14px #e8b84a33}
 #start h1{font-size:44px}
 /* carved stone panel behind the start screen columns on wide layouts */
-#how,#dress,#opts,#board,#end,#quitq,#contq,#pauseOverlay{background:var(--stone-tex),radial-gradient(ellipse at 50% 20%,#332a21 0,#221b15 60%,#120e0a 100%)}
+#how,#dress,#opts,#board,#end,#quitq,#contq,#pauseOverlay,#confirmRun{background:var(--stone-tex),radial-gradient(ellipse at 50% 20%,#332a21 0,#221b15 60%,#120e0a 100%)}
 /* stone buttons: chiseled bevel, bronze rim */
 .big,.sm,#srow .sm,#dtabs button,.tabs button,#howbtns .big{font-family:inherit;color:var(--st-text)!important;background:var(--stone-tex),linear-gradient(#4a3f33,#2c251e)!important;border:2px solid var(--st-edge)!important;border-radius:10px!important;
  box-shadow:inset 0 2px 0 #ffffff26,inset 0 -3px 0 #00000066,0 4px 0 #0d0a07!important;text-shadow:0 2px 0 #000a;letter-spacing:.5px}
@@ -149,7 +149,7 @@ button:focus-visible{outline:3px solid var(--st-gold-hi);outline-offset:2px}
 /* keep the always-visible Update button clear of the credits line and menu buttons */
 #updb{left:196px!important}
 /* modal screens sit above the always-visible Update button (z-index 40) so it never covers their controls; #start stays below it */
-#how,#dress,#opts,#board,#end,#champ,#quitq,#contq,#pauseOverlay{z-index:45!important}
+#how,#dress,#opts,#board,#end,#champ,#quitq,#contq,#pauseOverlay,#confirmRun{z-index:45!important}#confirmRun{z-index:50!important;background:#0f0c09ee!important}
 #sB{padding-bottom:58px}
 #howbtns{position:static!important;bottom:auto!important;flex:0 0 auto;width:min(760px,96%);box-sizing:border-box;margin-top:6px;padding:4px 8px!important;background:transparent!important;box-shadow:none!important;border-radius:0}
 #howbtns .big{margin-top:2px}
@@ -355,8 +355,9 @@ html body #dress #dtabs button img,html body #dress #dtabs button svg{display:no
 html body #dress #dL{flex:0 0 28%!important;width:28%!important}
 html body #dress #dR{flex:0 1 720px!important;width:70%!important;max-width:720px!important}
 html body #dress #dprev{flex:1 1 0;height:0!important;max-height:none!important;aspect-ratio:auto!important}
-html body #dress #dgrid button{min-height:86px!important}
-html body #dress #dgrid button img{height:48px!important}
+html body #dress #dgrid button{height:auto!important;min-height:96px!important;padding:5px 4px!important;font-size:11px!important;line-height:1.15!important;overflow:visible!important}
+html body #dress #dgrid button img{height:38px!important}
+html body #dress #dgrid button small{font-size:10.5px!important;line-height:1.2!important;margin-top:1px}
 @media (orientation:landscape) and (max-height:460px){
  html body #start #slogo{display:none!important}
 }
@@ -534,40 +535,36 @@ html.dc-rot body #start #slogo{display:none!important}
     held: function () { return { ctx: pausedCtx.length, media: pausedMedia.length }; }
   };
 })();
-/* WO-AUDIO-PAUSE-ON-BACKGROUND end */</script><script src="slimesplash/splash.js?v=45" data-base="slimesplash/" data-sound="1" data-keep-above="#updb,#updfail"></script>
+/* WO-AUDIO-PAUSE-ON-BACKGROUND end */</script><script src="slimesplash/splash.js?v=46" data-base="slimesplash/" data-sound="1" data-keep-above="#updb,#updfail"></script>
 <div id="sap"></div><canvas id="c"></canvas>
 <button id="snd" style="position:fixed;top:4px;right:4px;z-index:6;font-size:18px;background:#0008;border:0;border-radius:6px;padding:3px 6px;color:#fff">🔊</button><button id="menub" type="button" aria-label="menu" style="position:fixed;top:4px;right:52px;z-index:3;font-size:18px;background:#0008;border:0;border-radius:6px;padding:3px 6px;color:#fff">🏠</button><button id="pauseb" class="hide" type="button" aria-label="Pause" title="Pause (P / Esc)">⏸</button><div id="hud"><span>⭐<b id="score">0</b></span><span id="hearts"></span><span id="belly"></span><span id="goal"></span><span>💎<b id="gems">0</b></span><span>🗺️<b id="sec">1</b></span></div>
 <button class="cb" id="bl">◀</button><button class="cb" id="br">▶</button><button class="cb" id="bj">JUMP</button><button class="cb hide" id="bp"></button><button class="cb hide" id="ba" type="button"></button><button id="bs" class="hide">swap power</button>
 <div id="start" class="ov"><div id="sL"><div id="slogo" style="font-size:54px">🦖🌋</div><h1>Dino Colossus</h1></div><div id="sR">
 <p id="lastrun" class="hide" style="background:#0004;border-radius:10px;padding:4px 10px"></p><p id="starth">Pick your dino:</p><div id="dinos"></div><div id="dname" style="font-size:14px;margin-top:4px"></div>
-<div id="diffs" style="margin-top:6px"><button type="button" class="sm" data-d="easy" style="border:3px solid transparent;margin:2px">Easy</button><button type="button" class="sm" data-d="medium" style="border:3px solid transparent;margin:2px">Medium</button><button type="button" class="sm" data-d="hard" style="border:3px solid transparent;margin:2px">Hard</button></div></div><div id="sB"><p>🏆 Best (<span id="bestd">MEDIUM</span>): <b id="best">0</b></p><button class="big hide" id="cont" type="button" style="background:#1e88e5;box-shadow:0 6px #0d47a1;line-height:1.15">▶ CONTINUE</button><button class="big" id="go">PLAY</button><button class="big" id="instb" style="background:#ff9800;box-shadow:0 6px #b35c00;font-size:20px;padding:10px 26px">📲 Install app</button><div id="insth" class="hide" style="font-size:13px;max-width:320px;margin-top:6px;background:#0004;border-radius:10px;padding:6px 10px"></div><div id="srow"><button class="sm" id="dressb" type="button">👕 Dress up</button><button class="sm" id="howb">❓ How to play</button><button class="sm" id="topb">🏆 Top 10</button><button class="sm" id="calmb" type="button">✨ Calm: OFF</button><button class="sm" id="optb" type="button" style="background:#00897b;min-height:48px">⚙️ Sound</button></div><p id="ver" style="font-size:11px;opacity:.7;margin:4px 0 0">Build 31 · Version 13 · Designed and created by SlimeTrail Productions</p></div></div>
+<div id="diffs" style="margin-top:6px"><button type="button" class="sm" data-d="easy" style="border:3px solid transparent;margin:2px">Easy</button><button type="button" class="sm" data-d="medium" style="border:3px solid transparent;margin:2px">Medium</button><button type="button" class="sm" data-d="hard" style="border:3px solid transparent;margin:2px">Hard</button></div></div><div id="sB"><p>🏆 Best (<span id="bestd">MEDIUM</span>): <b id="best">0</b></p><button class="big hide" id="cont" type="button" style="background:#1e88e5;box-shadow:0 6px #0d47a1;line-height:1.15">▶ CONTINUE</button><button class="big" id="go">PLAY</button><button class="big" id="instb" style="background:#ff9800;box-shadow:0 6px #b35c00;font-size:20px;padding:10px 26px">📲 Install app</button><div id="insth" class="hide" style="font-size:13px;max-width:320px;margin-top:6px;background:#0004;border-radius:10px;padding:6px 10px"></div><div id="srow"><button class="sm" id="dressb" type="button">👕 Dress up</button><button class="sm" id="howb">❓ How to play</button><button class="sm" id="topb">🏆 Top 10</button><button class="sm" id="calmb" type="button">✨ Calm: OFF</button><button class="sm" id="optb" type="button" style="background:#00897b;min-height:48px">⚙️ Sound</button></div><p id="ver" style="font-size:11px;opacity:.7;margin:4px 0 0">v1.0.10 (Build 31 · Version 14) · Designed and created by SlimeTrail Productions</p></div></div>
 <div id="how" class="ov hide"><h2>How to play</h2><div id="howtxt">
 <h3>Getting started</h3>
 <p data-say="Hi! You are a big, hungry dino!">🦖 You are a big, hungry dino!</p>
-<p data-say="Tap the arrows to run. Tap jump to jump.">◀ ▶ Use the <b>arrows</b> to run and tap <b>JUMP</b> to jump.</p>
+<p data-say="Tap the arrows to run. Tap jump to jump, and hold jump a little longer to jump higher.">◀ ▶ Use the <b>arrows</b> to run and tap <b>JUMP</b> to jump (hold slightly longer for a higher jump).</p>
 <p data-say="You start with five hearts and five lives.">❤️ You start with <b>5 hearts</b> and <b>5 lives</b>.</p>
-<h3>Eating and growing</h3>
-<p data-say="Eat cave people and little animals.">🧍 Eat cave people and little animals to fill your belly.</p>
-<p data-say="When your belly gets fat, you walk slowly and waddle.">🍔 A full belly makes you walk slowly and waddle.</p>
-<p data-say="Eat even more to curl into a ball and roll super fast.">💨 Eat even more to curl into a ball and roll super fast.</p>
-<p data-say="Run to the volcano to finish the level. Everyone you ate floats down safely.">🌋 Reach the <b>volcano</b> to finish the level. Everyone you ate floats down safely.</p>
-<p data-say="Bump question mark blocks for a surprise, and hit brick blocks from below to break them.">❓ Bump <b>?</b> blocks for a surprise. Hit brick blocks from below to break them.</p>
+<h3>Eating, ferns, and growing</h3>
+<p data-say="Eat cave people and little animals to fill your belly. Plant-eating dinos heal one heart for every four ferns they eat.">🧍 Eat cave people and little animals to fill your belly. <b>Herbivore dinos</b> heal ❤️ <b>1 heart</b> for every <b>4 ferns</b> eaten!</p>
+<p data-say="When your belly gets full, you walk slowly and waddle. Eat even more to curl into a ball and roll super fast.">🍔 A full belly makes you waddle. Eat even more to <b>roll super fast</b>!</p>
+<p data-say="Run to the volcano to finish the level. Everyone you ate parachutes down safely for a dance party.">🌋 Reach the <b>volcano</b> to finish the level. Everyone you ate floats down safely!</p>
+<p data-say="Bump question mark blocks for a surprise, and hit cracked blocks from below to open secret bonus caves.">❓ Bump <b>?</b> blocks for a surprise. Hit <b>cracked blocks</b> from below to open secret bonus caves!</p>
+<h3>Dino Eggs, skins, and bonus rounds</h3>
+<p data-say="Find three Dino Eggs hidden in every level and five eggs from each defeated boss to unlock twenty new skins in Dress up.">🥚 Find <b>3 physical Dino Eggs</b> in every level and <b>5 eggs</b> from each defeated boss (340 total) to unlock all <b>20 Skins</b> in Dress up!</p>
+<p data-say="Every third level launches a safe Parachute People Catch bonus round for extra points.">🪂 Every 3rd level launches a safe <b>Parachute People Catch</b> bonus round for extra points!</p>
 <h3>Avoiding danger</h3>
-<p data-say="Jump over lava, rocks, and falling stars.">🔥 Jump over lava, rocks, and falling stars.</p>
-<p data-say="Avoid the spear cavemen. Jump on their heads or jump over them.">🗡️ Avoid the side of a <b>spear caveman</b>. Jump on his head or jump over him.</p>
-<p data-say="You can earn powers for speed, a bigger belly, and fire breath.">⚡ Collect powers: <b>speed</b>, <b>big belly</b>, and <b>fire breath</b>.</p>
+<p data-say="Jump over lava, rocks, and falling stars. Avoid spear cavemen or jump on their heads.">🔥 Jump over lava, rocks, and falling stars. Jump over <b>spear cavemen</b> or stomp their heads.</p>
+<p data-say="Collect powers like speed, big belly, and fire breath.">⚡ Collect powers: <b>speed</b>, <b>big belly</b>, and <b>fire breath</b>.</p>
 <div id="powers" style="font-size:14px"></div>
 <h3>Boss battles</h3>
-<p data-say="There are twenty boss fights, and each one gets harder.">👑 Win all <b>20 boss fights</b> to become the Dino Champion!</p>
-<p data-say="Grab a falling weapon and tap attack, or jump on the boss when it is dizzy.">🔨 Grab a falling weapon and tap <b>ATTACK</b>, or jump on the boss when it is dizzy.</p>
+<p data-say="Win all twenty boss fights to become the Dino Champion! Grab a falling weapon and tap attack, or jump on the boss when it is dizzy.">👑 Win all <b>20 boss fights</b> to become the Dino Champion! Grab a falling weapon and tap <b>ATTACK</b>, or stomp the boss when it is dizzy.</p>
 <h3>Pausing and saving</h3>
-<p data-say="Tap pause at the top right to pause the game. From there you can resume, restart, or return to the title screen.">⏸ Tap <b>Pause</b> at the top right to pause. You can resume, restart, or return to the title screen.</p>
-<p data-say="Tap continue on the main menu to return to your last saved checkpoint.">▶ Tap <b>CONTINUE</b> on the main menu to return to your last saved checkpoint.</p>
+<p data-say="Tap pause at the top right to pause. Returning to the title screen keeps your saved checkpoint. Restart and New Game ask before replacing a saved run.">⏸ Tap <b>Pause</b> at the top right. <b>Title</b> keeps your saved checkpoint automatically; <b>Restart</b> and <b>New Game</b> ask before replacing a saved run.</p>
+<p data-say="Tap continue on the main menu to return to your last saved checkpoint, or pick Easy, Medium, or Hard for a new run.">▶ Tap <b>CONTINUE</b> on the main menu to resume your checkpoint, or pick <b>Easy</b>, <b>Medium</b>, or <b>Hard</b>.</p>
 <p data-say="Get a high score and enter your name in the top ten.">🏆 Get a high score to add your name to the <b>Top 10</b>.</p>
-<h3>Other controls</h3>
-<p data-say="On a computer, use the arrow keys or A and D to move, Space or Up to jump, E for power, F to attack, and P or Escape to pause.">⌨️ <b>Computer:</b> Arrow keys or <b>A / D</b> to move, <b>Space</b> or <b>Up</b> to jump, <b>E</b> for power, <b>F</b> to attack, <b>P</b> or <b>Esc</b> to pause.</p>
-<p data-say="On a gamepad, use the left stick or D-pad to move, A to jump, X for power, B or Y to attack, and Start to pause.">🎮 <b>Gamepad:</b> Left stick or D-pad to move, <b>A</b> to jump, <b>X</b> for power, <b>B</b> or <b>Y</b> to attack, <b>Start</b> to pause.</p>
-<p>Choose <b>Easy</b>, <b>Medium</b>, or <b>Hard</b> on the main menu. Each difficulty is tougher than the one before it, and levels get harder as you approach a boss.</p>
 </div>
 <p id="readmsg" style="font-size:14px"></p><div id="howbtns"><button class="big" id="readb" type="button">🔊 Read to me</button><button class="big hide" id="stopb" type="button">⏹ Stop</button><button class="big" id="howx" type="button">Got it!</button></div></div>
 <div id="contq" class="ov hide" style="background:#000000e6;z-index:9"><h1 style="font-size:44px;margin:0">Continue?</h1><div id="contRing" style="--p:1;width:96px;height:96px;border-radius:50%;margin:8px auto;background:conic-gradient(#ffea00 calc(var(--p)*360deg),#fff3 0);display:flex;align-items:center;justify-content:center"><div style="width:76px;height:76px;border-radius:50%;background:#222;display:flex;align-items:center;justify-content:center"><b id="contN" style="font-size:40px;color:#ffea00">20</b></div></div><p style="font-size:16px">Yes = 5 new hearts and 5 lives, same level, keep your score!</p><div style="display:flex;gap:28px;margin-top:6px"><button class="big" id="contYes" type="button" style="min-width:150px;min-height:64px;font-size:28px;background:#43a047;box-shadow:0 6px #1b5e20">✅ YES</button><button class="big" id="contNo" type="button" style="min-width:150px;min-height:64px;font-size:28px;background:#e53935;box-shadow:0 6px #8e1c1c">❌ NO</button></div></div>
@@ -576,8 +573,9 @@ html.dc-rot body #start #slogo{display:none!important}
 <div id="end" class="ov hide"><div id="endL"><h1>Game over!</h1><p style="font-size:28px">⭐ <b id="final">0</b></p><p id="nb"></p><p id="estats" style="font-size:16px"></p><p id="dstars" class="hide" style="font-size:16px;color:#fff59d"></p>
 <div id="ini" class="hide"><p><b>🎉 TOP 10! Pick your 3 letters</b></p><div id="iniCols"></div><button class="big" id="iniSave" type="button">✔ OK</button></div>
 </div><div id="endR" class="hide"><div id="endBoard"></div><p class="hint">👆 Tap anywhere to pick a new dino</p></div></div>
-<div id="opts" class="ov hide"><h2 style="margin:0">⚙️ Sound</h2><label for="volm">🎵 Music: <span class="pct" id="volmP">100%</span></label><input type="range" id="volm" min="0" max="100" step="5" aria-label="Music volume"><label for="vols">💥 Sound effects: <span class="pct" id="volsP">40%</span></label><input type="range" id="vols" min="0" max="100" step="5" aria-label="Sound effects volume"><button class="big" id="optx" type="button">✔ Done</button></div><div id="dress" class="ov hide"><div id="dL"><h2 style="margin:0">👕 Dress up</h2><canvas id="dprev" width="200" height="200"></canvas><p id="dstarline">⭐ <b id="dstarN">0</b> stars</p></div><div id="dR"><div id="dtabs"><button type="button" data-t="c">🎨 Colors</button><button type="button" data-t="h">🎩 Hats</button><button type="button" data-t="g">🕶️ Glasses</button><button type="button" data-t="k">🦸 Capes</button><button type="button" data-t="r">✨ Trails</button><button type="button" data-t="p">🐣 Pets</button><button type="button" data-t="s">🦖 Skins</button></div><div id="dgrid"></div><p id="dmsg"></p><button class="big" id="dressx" type="button">✔ Done</button></div></div>
+<div id="opts" class="ov hide"><h2 style="margin:0">⚙️ Sound</h2><label for="volm">🎵 Music: <span class="pct" id="volmP">100%</span></label><input type="range" id="volm" min="0" max="100" step="5" aria-label="Music volume"><label for="vols">💥 Sound effects: <span class="pct" id="volsP">40%</span></label><input type="range" id="vols" min="0" max="100" step="5" aria-label="Sound effects volume"><button class="big" id="optx" type="button">✔ Done</button></div><div id="dress" class="ov hide"><div id="dL"><h2 style="margin:0">👕 Dress up</h2><canvas id="dprev" width="200" height="200"></canvas><p id="dstarline">⭐ <b id="dstarN">0</b> stars · 🥚 <b id="deggN">0</b>/340</p></div><div id="dR"><div id="dtabs"><button type="button" data-t="c">🎨 Colors</button><button type="button" data-t="h">🎩 Hats</button><button type="button" data-t="g">🕶️ Glasses</button><button type="button" data-t="k">🦸 Capes</button><button type="button" data-t="r">✨ Trails</button><button type="button" data-t="p">🐣 Pets</button><button type="button" data-t="s">🦖 Skins</button></div><div id="dgrid"></div><p id="dmsg"></p><button class="big" id="dressx" type="button">✔ Done</button></div></div>
 <div id="pauseOverlay" class="ov hide" role="dialog" aria-modal="true" aria-labelledby="pauseT"><div id="ppanel"><h1 id="pauseT">Paused</h1><div id="pcd" class="hide" aria-live="assertive">3</div><div id="prow" class="prow"><button class="big" id="pauseResume" type="button">▶ Resume</button><button class="big" id="pauseRestart" type="button">↻ Restart</button><button class="big" id="pauseTitle" type="button">🏠 Title</button></div></div></div>
+<div id="confirmRun" class="ov hide" role="dialog" aria-modal="true" aria-labelledby="confirmRunT"><div id="ppanel"><h2 id="confirmRunT" style="margin:0;color:#ffd84a">Replace saved run?</h2><p id="confirmRunMsg" style="margin:4px 0 8px">Your saved checkpoint will be erased.</p><div class="prow"><button class="big" id="confirmRunYes" type="button" style="background:#ef5350">✔ Yes</button><button class="big" id="confirmRunNo" type="button">◀ Cancel</button></div></div></div>
 <div id="board" class="ov hide"><div id="boardList"></div><p class="hint">👆 Tap anywhere to go back</p></div>
 <script>/* v27 (QA B2): the game only runs with a complete set of files. If a game file is missing (a half-finished update), the page reloads in "fallback" mode (?fb=1):
 it stops reading this page and starts the last complete saved version instead; if there is none, a clear "Try again" button shows. */
@@ -590,7 +588,7 @@ async function back(){if(!('caches'in window))return false;var ks=(await caches.
   for(var s of src){var r=await c.match(s);if(!r||!r.ok){good=false;break}t=t.split('src="'+s+'"').join('src="'+URL.createObjectURL(new Blob([await r.text()],{type:'text/javascript'}))+'"')}
   if(!good)continue;history.replaceState(null,'',clean());document.open();document.write(t);document.close();window.__dcFellBack=k;return true}return false}
 document.write('<plaintext style="display:none">');back().then(function(d){if(!d)retry()},retry)})();</script>
-<script src="sprites.js?v=45"></script><script src="vis.js?v=45"></script><script src="game.js?v=45"></script><script src="intro.js?v=45"></script>
+<script src="sprites.js?v=46"></script><script src="vis.js?v=46"></script><script src="game.js?v=46"></script><script src="intro.js?v=46"></script>
 <script>if(!window.__dcFB&&(window.__dcBad||typeof G==='undefined'||typeof VIS==='undefined'||typeof SPR==='undefined'||typeof INTRO==='undefined'))location.replace(location.pathname+(location.search?location.search+'&':'?')+'fb=1');</script>
 <button type="button" id="updb" class="hide" style="position:fixed;left:8px;bottom:8px;z-index:40;min-height:48px;padding:8px 14px;font:700 14px system-ui,sans-serif;color:#fff;background:#2e7d32;border:2px solid #fff;border-radius:12px;box-shadow:0 3px 0 #1b4d1f">Update ready — tap to reload</button>
 <script>/* v22 update button (like Starstruck): re-check for a new version on open/focus and every 5 min. The new worker caches every file, then takes over; only then this button appears. Never on the first install, never during a run, never reloads by itself. */
@@ -616,7 +614,7 @@ b.onclick=async()=>{if(dp){dp.prompt();const r=await dp.userChoice;dp=null;if(r.
  var open=false,counting=false,cdT=0;
  function g(){return (typeof G!=='undefined'&&G)?G:null}
  function shown(id){var e=document.getElementById(id);return e&&!e.classList.contains('hide')}
- function modalOpen(){return ['quitq','contq','start','end','how','board','champ','dress','opts'].some(shown)}
+ function modalOpen(){return ['quitq','contq','start','end','how','board','champ','dress','opts','confirmRun'].some(shown)}
  function canPause(){var G0=g();return !!(G0&&G0.running&&!G0.dying&&!G0.champ&&!modalOpen())}
  function syncBtn(){var on=canPause()&&!open&&!counting;pb.classList.toggle('hide',!on)}
  function pause(){if(!canPause())return;var G0=g();G0.running=false;G0.paused=1;open=true;counting=false;
@@ -629,9 +627,10 @@ b.onclick=async()=>{if(dp){dp.prompt();const r=await dp.userChoice;dp=null;if(r.
    clearInterval(cdT);counting=false;closeOv();var G0=g();
    if(G0&&G0.paused&&!G0.dying&&!shown('quitq')&&!shown('contq')){G0.paused=0;G0.running=true}
    syncBtn()},1000)}
- function restart(){if(!open)return;clearInterval(cdT);counting=false;closeOv();try{clearRun();start()}catch(e){}syncBtn()}
+ function doRestart(){clearInterval(cdT);counting=false;closeOv();try{clearRun();start()}catch(e){}syncBtn()}
+ function restart(){if(!open)return;if(typeof dcConfirmReplaceRun==='function'){dcConfirmReplaceRun('Restart from Level 1-1?','Your saved checkpoint will be erased and a fresh run will start.',doRestart,function(){})}else doRestart()}
  function title(){if(!open)return;clearInterval(cdT);counting=false;closeOv();var G0=g();
-  try{if(G0){G0.running=false;G0.paused=0}clearRun();finishRun();showPicker()}catch(e){}syncBtn()}
+  try{if(G0){G0.running=false;G0.paused=0;if(typeof saveRun==='function')saveRun()}finishRun();showPicker()}catch(e){}syncBtn()}
  pb.addEventListener('click',function(e){e.preventDefault();pause()});
  bR.addEventListener('click',resume);bS.addEventListener('click',restart);bT.addEventListener('click',title);
  addEventListener('keydown',function(e){
