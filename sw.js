@@ -2,7 +2,7 @@
 // Network-first for navigations (./, index.html), version.json, and game *.js so phones never serve stale HTML/JS;
 // cache-first for static art/audio (assets-v2/, icons/, sounds/, slimesplash/) with 100% offline fallback.
 const VER = "44";
-const CACHE = "dinocol-v36";
+const CACHE = "dinocol-v37";
 const OWN_CACHE = /^dinocol-/;
 
 // Every runtime file of the v35 build. Query strings (?v=35, ?v=1) are ignored on lookup, so entries carry no query.
